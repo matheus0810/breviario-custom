@@ -30,7 +30,7 @@ As respostas ficam 6 h em cache na memória do servidor.
 server.js            rotas Express (exporta o app para a Vercel)
 src/fontes.js        busca, cache e higienização dos textos
 src/util.js          datas (fuso de Brasília), escape e cor litúrgica
-src/views/           layout, liturgia diária e Liturgia das Horas
+src/views/           layout, liturgia diária, Liturgia das Horas e ornamentos (SVG)
 public/missal.css    todo o visual
 public/missal.js     data, setas ←/→, tamanho do texto e janela de anexos
 ```

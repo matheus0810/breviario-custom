@@ -1,0 +1,148 @@
+/*
+ * Ornamentos em SVG à maneira dos livros litúrgicos impressos:
+ * gravura de cabeceira com medalhão, vinhetas finais e símbolos.
+ * Cores vêm do CSS (currentColor e classes), para acompanhar o tema.
+ */
+
+/* Ramagem: haste ondulada com folhas e flores de quatro pétalas. */
+function ramagem() {
+    const folhas = [];
+    const flores = [];
+    // pontos ao longo da haste (x, y, ângulo da folha)
+    const pontos = [
+        [34, 46, -40], [58, 70, 40], [86, 48, -35], [112, 72, 35],
+        [140, 48, -40], [166, 70, 40], [194, 50, -30], [218, 68, 30]
+    ];
+    pontos.forEach(([x, y, a], i) => {
+        folhas.push(`<path class="folha" d="M0 0c6-6 16-6 22 0c-6 6-16 6-22 0z" transform="translate(${x} ${y}) rotate(${a})"/>`);
+        if (i % 2 === 1) {
+            flores.push(`<g class="flor" transform="translate(${x + 10} ${y > 60 ? 90 : 30})">
+                <circle r="4.2" cx="0" cy="-4.4"/><circle r="4.2" cx="4.4" cy="0"/><circle r="4.2" cx="0" cy="4.4"/><circle r="4.2" cx="-4.4" cy="0"/>
+                <circle class="miolo" r="2.4"/></g>`);
+        }
+    });
+    return `
+        <path class="haste" d="M14 60c14-26 30-26 44 0s30 26 44 0 30-26 44 0 30 26 44 0 30-26 44 0"/>
+        <path class="gavinha" d="M58 60c4-20 18-28 28-24M146 60c4-20 18-28 28-24M102 60c4 20 18 28 28 24M190 60c4 20 18 28 28 24"/>
+        ${folhas.join('')}
+        ${flores.join('')}`;
+}
+
+const SIMBOLOS = {
+    /* Cálice com a hóstia radiante — Liturgia Diária */
+    calice: `
+        <g class="raios">${Array.from({ length: 16 }, (_, i) => {
+            const a = (i * Math.PI) / 8;
+            const r1 = 13, r2 = i % 2 ? 22 : 27;
+            return `<line x1="${(300 + r1 * Math.cos(a)).toFixed(1)}" y1="${(44 + r1 * Math.sin(a)).toFixed(1)}" x2="${(300 + r2 * Math.cos(a)).toFixed(1)}" y2="${(44 + r2 * Math.sin(a)).toFixed(1)}"/>`;
+        }).join('')}</g>
+        <circle class="hostia" cx="300" cy="44" r="10"/>
+        <path class="cruz-rubra" d="M298.6 37h2.8v5.6h5.6v2.8h-5.6v5.6h-2.8v-5.6h-5.6v-2.8h5.6z"/>
+        <path class="metal" d="M284 58h32c0 13-7 20-16 21-9-1-16-8-16-21z"/>
+        <path class="metal" d="M298 79h4v6h-4z"/><ellipse class="metal" cx="300" cy="87" rx="5" ry="3"/>
+        <path class="metal" d="M298 89h4v5h-4z"/><path class="metal" d="M287 101c2-5 7-7 13-7s11 2 13 7z"/>`,
+
+    /* Monograma IHS com cruz e raios — Invitatório */
+    ihs: `
+        <g class="raios">${Array.from({ length: 24 }, (_, i) => {
+            const a = (i * Math.PI) / 12;
+            const r2 = i % 2 ? 34 : 40;
+            return `<line x1="${(300 + 26 * Math.cos(a)).toFixed(1)}" y1="${(62 + 26 * Math.sin(a)).toFixed(1)}" x2="${(300 + r2 * Math.cos(a)).toFixed(1)}" y2="${(62 + r2 * Math.sin(a)).toFixed(1)}"/>`;
+        }).join('')}</g>
+        <text class="monograma" x="300" y="71" text-anchor="middle">IHS</text>
+        <path class="cruz-rubra" d="M298.5 38h3v6h5v3h-5v8h-3v-8h-5v-3h5z"/>
+        <path class="cravos" d="M292 80l2 9 1-9zM299 80l1 10 1-10zM305 80l1 9 2-9z"/>`,
+
+    /* Sol nascente sobre o horizonte — Laudes */
+    sol: `
+        <g class="raios">${Array.from({ length: 13 }, (_, i) => {
+            const a = Math.PI + (i * Math.PI) / 12;
+            const r2 = i % 2 ? 32 : 40;
+            return `<line x1="${(300 + 20 * Math.cos(a)).toFixed(1)}" y1="${(74 + 20 * Math.sin(a)).toFixed(1)}" x2="${(300 + r2 * Math.cos(a)).toFixed(1)}" y2="${(74 + r2 * Math.sin(a)).toFixed(1)}"/>`;
+        }).join('')}</g>
+        <path class="astro" d="M283 74a17 17 0 0 1 34 0z"/>
+        <path class="horizonte" d="M262 74h76M270 80h60M280 86h40M290 92h20"/>`,
+
+    /* Círio aceso — Vésperas (hora do lucernário) */
+    cirio: `
+        <ellipse class="halo" cx="300" cy="36" rx="16" ry="20"/>
+        <path class="chama" d="M300 22c6 8 7 14 3 19-2 2-4 2-6 0-4-5-3-11 3-19z"/>
+        <path class="pavio" d="M300 41v4"/>
+        <rect class="cera" x="293" y="45" width="14" height="42" rx="1"/>
+        <path class="cruz-rubra" d="M299 54h2v5h4v2h-4v8h-2v-8h-4v-2h4z"/>
+        <path class="metal" d="M284 87h32l-4 6h-24zM296 93h8v6h-8zM286 103c3-3 8-4 14-4s11 1 14 4z"/>`,
+
+    /* Lua crescente e estrelas — Completas */
+    lua: `
+        <circle class="astro" cx="296" cy="62" r="23"/><circle class="sombra-lua" cx="307" cy="55" r="20"/>
+        ${[[318, 46, 4.5], [325, 70, 3.2], [282, 32, 3], [276, 88, 2.6], [322, 92, 2.4]].map(([x, y, r]) =>
+            `<path class="estrela" d="M${x} ${y - r * 2}l${r * 0.5} ${r * 1.5} ${r * 1.5} ${r * 0.5}-${r * 1.5} ${r * 0.5}-${r * 0.5} ${r * 1.5}-${r * 0.5}-${r * 1.5}-${r * 1.5}-${r * 0.5} ${r * 1.5}-${r * 0.5}z"/>`).join('')}`
+};
+
+/** Gravura de cabeceira: painel escuro com ramagens e medalhão central. */
+function cabeceira(simbolo = 'calice') {
+    return `<figure class="cabeceira" aria-hidden="true">
+    <svg viewBox="0 0 600 124" preserveAspectRatio="xMidYMid meet">
+        <defs>
+            <pattern id="hachura" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line class="hachura" x1="0" y1="0" x2="0" y2="3"/>
+            </pattern>
+        </defs>
+        <rect class="painel" x="4" y="4" width="592" height="116"/>
+        <rect class="painel-hachura" x="4" y="4" width="592" height="116" fill="url(#hachura)"/>
+        <rect class="filete-ouro" x="9" y="9" width="582" height="106"/>
+        <g class="ramos">
+            <g transform="translate(12 2)">${ramagem()}</g>
+            <g transform="translate(588 2) scale(-1 1)">${ramagem()}</g>
+        </g>
+        <rect class="filete" x="1" y="1" width="598" height="122"/>
+        <g class="medalhao">
+            <path class="quadrifolio" d="M300 2c20 0 30 14 30 26 12 0 26 10 26 32s-14 32-26 32c0 12-10 30-30 30s-30-18-30-30c-12 0-26-10-26-32s14-32 26-32c0-12 10-26 30-26z"/>
+            <path class="quadrifolio-interno" d="M300 8c16 0 24 11 24 23 11 0 22 8 22 29s-11 29-22 29c0 11-8 27-24 27s-24-16-24-27c-11 0-22-8-22-29s11-29 22-29c0-12 8-23 24-23z"/>
+            ${SIMBOLOS[simbolo] || SIMBOLOS.calice}
+        </g>
+    </svg>
+</figure>`;
+}
+
+/** Vinheta final (cul-de-lampe), em forma de triângulo invertido. */
+function vinhetaFinal() {
+    return `<div class="vinheta" aria-hidden="true">
+    <svg viewBox="0 0 160 70" width="160" height="70">
+        <path class="v-linha" d="M10 6h140"/>
+        <path class="v-folha" d="M80 10c-18 0-34 4-46 12 14-2 30 0 46 8 16-8 32-10 46-8-12-8-28-12-46-12z"/>
+        <path class="v-ramo" d="M40 30c10 0 26 4 40 14 14-10 30-14 40-14"/>
+        <path class="v-folha" d="M80 34c-8 6-16 8-24 8 8 4 16 8 24 16 8-8 16-12 24-16-8 0-16-2-24-8z"/>
+        <path class="v-cruz" d="M78 56h4v3h3v3h-3v6h-4v-6h-3v-3h3z"/>
+        <circle class="v-ponto" cx="34" cy="22" r="2.2"/><circle class="v-ponto" cx="126" cy="22" r="2.2"/>
+        <circle class="v-ponto" cx="54" cy="44" r="1.8"/><circle class="v-ponto" cx="106" cy="44" r="1.8"/>
+    </svg>
+</div>`;
+}
+
+const DIAS_LATIM = ['Dominica', 'Feria II', 'Feria III', 'Feria IV', 'Feria V', 'Feria VI', 'Sabbato'];
+
+/** Tempo litúrgico em latim, a partir do nome em português. */
+function tempoLatim(texto) {
+    const t = String(texto || '').toLowerCase();
+    if (t.includes('advento')) return 'Tempus Adventus';
+    if (t.includes('natal') || t.includes('epifania')) return 'Tempus Nativitatis';
+    if (t.includes('quaresma') || t.includes('cinzas')) return 'Tempus Quadragesimæ';
+    if (t.includes('santa') && t.includes('semana')) return 'Hebdomada Sancta';
+    if (t.includes('páscoa') || t.includes('pascal') || t.includes('pentecostes')) return 'Tempus Paschale';
+    if (t.includes('comum')) return 'Tempus per annum';
+    return 'Proprium de Tempore';
+}
+
+/** Cabeçalho corrente, como no alto das páginas do missal. */
+function cabecalhoCorrente(esquerda, direita, data) {
+    const [a, m, d] = data.split('-').map(Number);
+    const dia = DIAS_LATIM[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+    return `<div class="corrente" aria-hidden="true">
+        <span>${esquerda}</span>
+        <span class="corrente-cruz">✠</span>
+        <span>${direita || dia}</span>
+    </div>`;
+}
+
+module.exports = { cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim };

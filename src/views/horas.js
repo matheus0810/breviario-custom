@@ -1,11 +1,12 @@
 const { escapar, dataPorExtenso } = require('../util');
 const { fleurao, navegacaoDatas } = require('./layout');
+const { cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim } = require('./ornamentos');
 
 const HORAS = [
-    { slug: 'invitatorio', nome: 'Invitatório', latim: 'Invitatorium' },
-    { slug: 'laudes', nome: 'Laudes', latim: 'Ad Laudes' },
-    { slug: 'vesperas', nome: 'Vésperas', latim: 'Ad Vesperas' },
-    { slug: 'completas', nome: 'Completas', latim: 'Ad Completorium' }
+    { slug: 'invitatorio', nome: 'Invitatório', latim: 'Invitatorium', simbolo: 'ihs' },
+    { slug: 'laudes', nome: 'Laudes', latim: 'Ad Laudes', simbolo: 'sol' },
+    { slug: 'vesperas', nome: 'Vésperas', latim: 'Ad Vesperas', simbolo: 'cirio' },
+    { slug: 'completas', nome: 'Completas', latim: 'Ad Completorium', simbolo: 'lua' }
 ];
 
 function seletorHoras(data, ativa) {
@@ -68,8 +69,10 @@ function paginaHoras({ data, hora, oficio }) {
     const celebracao = [dia.celebracao, dia.memoria_facultativa].filter(Boolean).map(escapar).join(' · ');
 
     return `
+        ${cabecalhoCorrente(`<span class="corrente-extra">Liturgia Horarum · </span>${tempoLatim(dia.tempo || dia.titulo)}`, '', data)}
         ${navegacaoDatas('/liturgia', data, { hora })}
         ${seletorHoras(data, hora)}
+        ${cabeceira(info.simbolo)}
         <header class="abertura">
             <p class="rotulo-latim">${info.latim}</p>
             <h1 class="titulo-pagina">${info.nome}</h1>
@@ -85,7 +88,7 @@ function paginaHoras({ data, hora, oficio }) {
             ${oficio.html}
         </article>
         ${apendice(oficio.anexos)}
-        ${fleurao('final')}`;
+        ${vinhetaFinal()}`;
 }
 
 module.exports = { paginaHoras, HORAS };

@@ -1,5 +1,6 @@
 const { escapar } = require('../util');
 const { fleurao, navegacaoDatas } = require('./layout');
+const { cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim } = require('./ornamentos');
 
 /** Escapa o texto e põe os números de versículo em sobrescrito vermelho. */
 function versiculos(texto) {
@@ -89,7 +90,9 @@ function paginaDiaria({ data, liturgia }) {
     const l = liturgia;
     const antifonas = l.antifonas || {};
     return `
+        ${cabecalhoCorrente(tempoLatim(l.liturgia), '', data)}
         ${navegacaoDatas('/', data)}
+        ${cabeceira('calice')}
         <header class="abertura">
             <p class="rotulo-latim">Proprium Missæ</p>
             <h1 class="titulo-pagina">${escapar(l.liturgia || 'Liturgia do dia')}</h1>
@@ -114,7 +117,7 @@ function paginaDiaria({ data, liturgia }) {
             ${antifona('Communio', 'Antífona da Comunhão', antifonas.comunhao)}
             ${oracao('Post communionem', 'Depois da Comunhão', l.comunhao)}
         </div>
-        ${fleurao('final')}`;
+        ${vinhetaFinal()}`;
 }
 
 module.exports = { paginaDiaria };
