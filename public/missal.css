@@ -1,0 +1,669 @@
+/* ==========================================================================
+   Breviário — folha de estilo de missal
+   Papel creme, tinta negra, rubricas em vermelho, capitulares iluminadas
+   e filetes duplos à maneira das sacras de altar.
+   ========================================================================== */
+
+:root {
+    --papel: #efe5d0;
+    --folha: #fbf6ea;
+    --folha-sombra: #f3ead8;
+    --tinta: #1c1612;
+    --tinta-suave: #4a3f36;
+    --rubro: #a3201b;
+    --rubro-vivo: #c8341f;
+    --ouro: #a47a2c;
+    --ouro-claro: #d8b86a;
+    --filete: rgba(163, 32, 27, 0.7);
+    --cor-liturgica: #2f6b3a;
+
+    --fonte-texto: 'EB Garamond', 'Garamond', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --fonte-titulo: 'Cinzel', 'Trajan Pro', 'EB Garamond', Georgia, serif;
+    --fonte-gotica: 'UnifrakturMaguntia', 'Cinzel', serif;
+
+    --escala: 1;
+    --largura: 44rem;
+}
+
+body[data-cor="verde"]    { --cor-liturgica: #2f6b3a; }
+body[data-cor="roxo"]     { --cor-liturgica: #5a2a6e; }
+body[data-cor="rosa"]     { --cor-liturgica: #c46a8c; }
+body[data-cor="vermelho"] { --cor-liturgica: #a3171c; }
+body[data-cor="branco"]   { --cor-liturgica: #e9dcb8; }
+body[data-cor="preto"]    { --cor-liturgica: #231f1d; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    font-size: calc(100% * var(--escala));
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--tinta);
+    background-color: var(--papel);
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 238, 0.9), transparent 60%),
+        radial-gradient(ellipse at 50% 120%, rgba(120, 82, 40, 0.18), transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    font-family: var(--fonte-texto);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    font-feature-settings: 'liga', 'onum';
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+a { color: var(--rubro); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--rubro-vivo); }
+:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
+
+.sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Fitas marcadoras
+   -------------------------------------------------------------------------- */
+.fitas {
+    position: absolute;
+    top: 0;
+    right: max(1.25rem, calc(50% - var(--largura) / 2 - 1rem));
+    display: flex;
+    gap: 5px;
+    z-index: 5;
+    pointer-events: none;
+}
+.fita {
+    display: block;
+    width: 14px;
+    height: 128px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+    box-shadow: inset -3px 0 4px rgba(0, 0, 0, 0.18);
+    background-image: linear-gradient(90deg, rgba(255,255,255,.16), transparent 40%, rgba(0,0,0,.12));
+}
+.fita-cor   { background-color: var(--cor-liturgica); height: 150px; }
+.fita-rubra { background-color: #8e1b1a; height: 112px; }
+.fita-ouro  { background-color: var(--ouro); height: 132px; }
+body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12), 0 0 0 1px rgba(164,122,44,.45); }
+
+/* --------------------------------------------------------------------------
+   Frontispício (cabeçalho)
+   -------------------------------------------------------------------------- */
+.frontispicio {
+    text-align: center;
+    padding: 2.2rem 1rem 1.2rem;
+}
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--tinta);
+    text-decoration: none;
+}
+.marca:hover { color: var(--tinta); }
+.marca-nome {
+    font-family: var(--fonte-gotica);
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: 0.01em;
+}
+.marca-cruz { color: var(--rubro); font-size: 1.1rem; }
+
+.abas {
+    margin-top: 1.1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.1rem;
+    flex-wrap: wrap;
+}
+.aba {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: var(--tinta-suave);
+    padding: 0.3rem 0.2rem 0.45rem;
+    border-bottom: 3px double transparent;
+}
+.aba-latim {
+    font-family: var(--fonte-titulo);
+    font-size: 0.62rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--rubro);
+    opacity: 0.75;
+}
+.aba-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+}
+.aba:hover { color: var(--tinta); }
+.aba.ativa { color: var(--tinta); border-bottom-color: var(--rubro); }
+.aba.ativa .aba-latim { opacity: 1; }
+.aba-sep { color: var(--rubro); font-size: 0.8rem; }
+
+/* --------------------------------------------------------------------------
+   Folha com moldura de sacra (filetes duplos e cruzes nos cantos)
+   -------------------------------------------------------------------------- */
+.folha {
+    position: relative;
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: 0.9rem;
+    background: var(--folha);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.7) inset,
+        0 2px 3px rgba(60, 40, 20, 0.12),
+        0 18px 40px -18px rgba(60, 40, 20, 0.35);
+}
+.folha::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(120, 80, 30, 0.07), transparent 4%, transparent 96%, rgba(120, 80, 30, 0.07));
+}
+.moldura {
+    position: relative;
+    border: 1px solid var(--filete);
+    outline: 3px double var(--filete);
+    outline-offset: 4px;
+    padding: 2.6rem 3.4rem 2.4rem;
+    margin: 5px;
+}
+.moldura::before,
+.moldura::after {
+    content: '✠';
+    position: absolute;
+    top: -0.95rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 0.6rem;
+    background: var(--folha);
+    color: var(--rubro);
+    font-size: 1rem;
+    line-height: 1.8rem;
+}
+.moldura::after { top: auto; bottom: -0.95rem; }
+
+/* --------------------------------------------------------------------------
+   Elementos comuns
+   -------------------------------------------------------------------------- */
+.fleurao { display: flex; justify-content: center; margin: 1.3rem 0; }
+.fleurao svg { max-width: 70%; height: auto; overflow: visible; }
+.fleurao line { stroke: var(--rubro); stroke-width: 0.8; }
+.fleurao path { fill: var(--rubro); }
+.fleurao .cruz { fill: var(--tinta); }
+.fleurao.pequeno svg { width: 140px; }
+.fleurao.final { margin-top: 2.4rem; }
+
+.rotulo-latim {
+    margin: 0 0 0.2rem;
+    font-family: var(--fonte-titulo);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rubro);
+}
+
+.titulo-pagina {
+    margin: 0.1rem 0 0.4rem;
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 4.6vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: var(--rubro);
+    text-wrap: balance;
+}
+
+.abertura { text-align: center; margin-bottom: 0.6rem; }
+.abertura .cor-liturgica { margin-top: 0.4rem; }
+.subtitulo { margin: 0; font-style: italic; font-size: 1.15rem; color: var(--tinta-suave); text-wrap: balance; }
+.celebracao { margin: 0.35rem 0 0; font-weight: 500; }
+.detalhes { margin: 0.2rem 0 0; font-size: 0.95rem; color: var(--tinta-suave); }
+.cor-liturgica {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.7rem 0 0;
+    font-family: var(--fonte-titulo);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+}
+.amostra {
+    width: 0.8rem;
+    height: 0.8rem;
+    transform: rotate(45deg);
+    background: var(--cor-liturgica);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+}
+
+.r { color: var(--rubro); font-weight: 600; }
+
+.botao {
+    display: inline-block;
+    padding: 0.55rem 1.3rem;
+    border: 1px solid var(--rubro);
+    outline: 1px solid var(--rubro);
+    outline-offset: 2px;
+    font-family: var(--fonte-titulo);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   Navegação entre datas
+   -------------------------------------------------------------------------- */
+.datas {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr 2.6rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin: -0.6rem 0 1.6rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(163, 32, 27, 0.25);
+}
+.datas-seta {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    font-size: 1.9rem;
+    line-height: 1;
+    padding-bottom: 0.2rem;
+    color: var(--rubro);
+    text-decoration: none;
+    transition: background-color .15s;
+}
+.datas-seta:hover { background: rgba(163, 32, 27, 0.08); }
+.datas-centro { text-align: center; margin: 0; }
+.datas-extenso { display: block; font-size: 1.12rem; font-style: italic; cursor: pointer; }
+.datas-acoes { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 0.9rem; margin-top: 0.25rem; }
+.datas-campo {
+    font: 0.85rem var(--fonte-texto);
+    color: var(--tinta-suave);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dotted var(--rubro);
+    padding: 0.1rem 0.2rem;
+}
+.datas-hoje {
+    font-family: var(--fonte-titulo);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Liturgia diária (Missal / Lecionário)
+   -------------------------------------------------------------------------- */
+.bloco { margin: 2.3rem 0 0; }
+.cab-secao { text-align: center; margin-bottom: 0.9rem; }
+.cab-secao h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: 1.18rem;
+    letter-spacing: 0.06em;
+    color: var(--rubro);
+}
+.referencia {
+    margin: 0.15rem 0 0;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--rubro);
+}
+
+.texto p,
+.estrofe-salmo {
+    margin: 0 0 0.75em;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+}
+.texto::after { content: ''; display: table; clear: both; }
+
+.vers {
+    font-size: 0.62em;
+    color: var(--rubro);
+    font-weight: 600;
+    margin-right: 0.12em;
+    vertical-align: 0.55em;
+    line-height: 0;
+    font-feature-settings: 'lnum';
+}
+
+.titulo-leitura {
+    margin: 0 0 0.8rem;
+    font-style: italic;
+    color: var(--rubro);
+    text-align: center;
+}
+.titulo-leitura .cruz { font-style: normal; }
+
+/* Capitular iluminada — quadro escuro com letra rubra e lavor dourado */
+.capitular {
+    float: left;
+    display: grid;
+    place-items: center;
+    width: 3.05rem;
+    height: 3.05rem;
+    margin: 0.32rem 0.55rem 0 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    font-size: 2.45rem;
+    line-height: 1;
+    padding-top: 0.08em;
+    color: #e2552f;
+    background-color: #221a15;
+    background-image:
+        radial-gradient(circle at 50% 50%, rgba(216,184,106,.35) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 0 0, rgba(216,184,106,.28) 0 1px, transparent 1.6px),
+        linear-gradient(45deg, transparent 46%, rgba(216,184,106,.14) 47% 53%, transparent 54%),
+        linear-gradient(-45deg, transparent 46%, rgba(216,184,106,.14) 47% 53%, transparent 54%);
+    background-size: 8px 8px, 8px 8px, 16px 16px, 16px 16px;
+    border: 1px solid var(--ouro);
+    outline: 1px solid #221a15;
+    outline-offset: 1px;
+    text-shadow: 0 0 1px #000, 0 1px 0 rgba(0,0,0,.6);
+}
+.oracao .capitular,
+.salmo .capitular {
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--rubro);
+    text-shadow: none;
+    width: auto;
+    height: auto;
+    font-size: 2.65rem;
+    margin: 0.12rem 0.3rem 0 0;
+    padding: 0;
+}
+
+.resposta { margin: 0.5rem 0 0; }
+.antifona .texto-antifona { margin: 0; text-align: center; font-style: italic; text-wrap: pretty; }
+.antifona .texto-antifona .r { font-style: normal; }
+
+.salmo .refrao { text-align: center; font-weight: 600; margin: 0 0 1rem; }
+.salmo .estrofes { max-width: 34rem; margin: 0 auto; }
+.salmo .estrofe-salmo { text-align: left; hyphens: manual; margin-bottom: 0.9rem; }
+.salmo .refrao-curto { white-space: nowrap; }
+
+.divisao {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.8rem 0 0.4rem;
+    font-family: var(--fonte-titulo);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--rubro);
+    text-align: center;
+}
+.divisao::before,
+.divisao::after {
+    content: '';
+    flex: 1;
+    height: 4px;
+    border-top: 1px solid var(--filete);
+    border-bottom: 1px solid var(--filete);
+}
+
+/* --------------------------------------------------------------------------
+   Liturgia das Horas (Breviário)
+   -------------------------------------------------------------------------- */
+.horas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0 0 2rem;
+    border: 1px solid var(--filete);
+    outline: 1px solid var(--filete);
+    outline-offset: 2px;
+}
+.hora {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.65rem 0.3rem 0.6rem;
+    text-decoration: none;
+    color: var(--tinta);
+    text-align: center;
+    transition: background-color .15s;
+}
+.hora + .hora { border-left: 1px solid var(--filete); }
+.hora-latim {
+    font-family: var(--fonte-titulo);
+    font-size: 0.55rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rubro);
+}
+.hora-nome { font-family: var(--fonte-titulo); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.05em; }
+.hora:hover { background: rgba(163, 32, 27, 0.06); color: var(--tinta); }
+.hora.ativa { background: var(--rubro); color: var(--folha); }
+.hora.ativa .hora-latim { color: var(--ouro-claro); }
+
+.escolha-salmo,
+.atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.8rem;
+    font-family: var(--fonte-titulo);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rubro);
+}
+.escolha-salmo select {
+    font: 1rem var(--fonte-texto);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tinta);
+    background: var(--folha);
+    border: 1px solid var(--filete);
+    padding: 0.3rem 0.6rem;
+}
+.atalhos .atalho { text-decoration: none; border-bottom: 1px solid currentColor; }
+
+/* Texto do Ofício vindo do Lírio Católico */
+.oficio { line-height: 1.55; }
+.oficio p { margin: 0 0 0.9em; }
+.oficio .estrofe { margin: 0 0 1em; }
+.oficio .rubrica { color: var(--rubro); }
+.oficio .rubrica.titulo {
+    display: block;
+    margin: 2.1rem 0 0.7rem;
+    font-family: var(--fonte-titulo);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-align: center;
+}
+.oficio .rubrica.titulo::before,
+.oficio .rubrica.titulo::after { content: ' ✠ '; font-size: 0.7em; vertical-align: 0.12em; }
+.oficio .versiculo { font-weight: 600; }
+.oficio sup { font-size: 0.62em; line-height: 0; vertical-align: 0.55em; font-weight: 600; }
+.oficio .nota {
+    display: inline;
+    font-size: 0.86em;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--rubro);
+}
+.oficio .sinal { color: var(--rubro); font-weight: 600; }
+.oficio b { font-weight: 600; }
+.oficio i { color: var(--tinta-suave); }
+.oficio a.lh-extra { text-decoration: underline dotted; }
+.oficio u { text-decoration: none; }
+.oficio > div > p:first-child > b:only-child {
+    display: block;
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    letter-spacing: 0.14em;
+    font-size: 0.85rem;
+    color: var(--tinta-suave);
+}
+
+.apendice { margin-top: 2.6rem; text-align: center; }
+.apendice h2 {
+    margin: 0 0 1.1rem;
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--rubro);
+}
+.anexo {
+    text-align: left;
+    border-top: 1px solid rgba(163, 32, 27, 0.3);
+}
+.anexo:last-of-type { border-bottom: 1px solid rgba(163, 32, 27, 0.3); }
+.anexo summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 0.7rem 0.2rem;
+    font-family: var(--fonte-titulo);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rubro);
+}
+.anexo summary::-webkit-details-marker { display: none; }
+.anexo summary::before { content: '✠'; display: inline-block; margin-right: 0.6rem; transition: transform .2s; }
+.anexo[open] summary::before { transform: rotate(45deg); }
+.anexo-corpo { padding: 0 0.2rem 1rem; }
+
+/* Janela de anexos */
+.janela {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: min(88vh, 60rem);
+    padding: 0.6rem;
+    border: 0;
+    background: var(--folha);
+    color: var(--tinta);
+    box-shadow: 0 30px 80px rgba(20, 10, 5, 0.45);
+}
+.janela::backdrop { background: rgba(28, 20, 14, 0.62); }
+.janela-moldura {
+    border: 1px solid var(--filete);
+    outline: 3px double var(--filete);
+    outline-offset: 3px;
+    margin: 4px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(min(88vh, 60rem) - 2rem);
+}
+.janela-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    border-bottom: 1px solid rgba(163, 32, 27, 0.3);
+}
+.janela-topo h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--rubro);
+}
+.janela-fechar {
+    border: 0;
+    background: none;
+    color: var(--rubro);
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 0.3rem;
+}
+.janela-corpo { overflow-y: auto; padding: 1.1rem 1.4rem 1.4rem; }
+
+/* Avisos */
+.aviso { text-align: center; padding: 1rem 0 0.5rem; }
+
+/* --------------------------------------------------------------------------
+   Colofão (rodapé)
+   -------------------------------------------------------------------------- */
+.colofao {
+    max-width: var(--largura);
+    margin: 0 auto;
+    padding: 0.6rem 1rem 3rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--tinta-suave);
+}
+.colofao p { margin: 0 0 0.9rem; }
+.tamanho { display: inline-flex; gap: 0.4rem; }
+.tamanho button {
+    font: 600 0.8rem var(--fonte-titulo);
+    color: var(--rubro);
+    background: transparent;
+    border: 1px solid var(--filete);
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+}
+.tamanho button:hover { background: rgba(163, 32, 27, 0.07); }
+
+/* --------------------------------------------------------------------------
+   Telas estreitas
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+    body { font-size: 1.12rem; }
+    .frontispicio { padding-top: 1.6rem; }
+    .marca-nome { font-size: 2.1rem; }
+    .fitas { right: 1rem; }
+    .fita { width: 10px; height: 84px; }
+    .fita-cor { height: 100px; }
+    .fita-ouro { height: 90px; }
+    .folha { padding: 0.45rem; margin: 0 0.5rem; }
+    .moldura { padding: 1.9rem 1.1rem 1.8rem; outline-offset: 3px; margin: 4px; }
+    .abas { gap: 0.55rem; flex-wrap: nowrap; }
+    .aba-nome { font-size: 0.78rem; letter-spacing: 0.03em; }
+    .aba-latim { font-size: 0.55rem; }
+    .datas-extenso { font-size: 1rem; }
+    .horas { grid-template-columns: repeat(2, 1fr); }
+    .hora:nth-child(3) { border-left: 0; }
+    .hora:nth-child(n+3) { border-top: 1px solid var(--filete); }
+    .capitular { width: 2.6rem; height: 2.6rem; font-size: 2.05rem; }
+    .texto p { text-align: left; }
+}
+
+@media (max-width: 380px) {
+    .aba-sep { display: none; }
+    .datas { grid-template-columns: 2.2rem 1fr 2.2rem; }
+}
+
+/* --------------------------------------------------------------------------
+   Impressão
+   -------------------------------------------------------------------------- */
+@media print {
+    body { background: #fff; font-size: 11pt; }
+    .fitas, .abas, .datas, .horas, .escolha-salmo, .tamanho, .janela { display: none !important; }
+    .folha { box-shadow: none; max-width: none; }
+    .anexo { break-inside: avoid; }
+}

@@ -1,1 +1,43 @@
+# Breviário
 
+Liturgia diária e Liturgia das Horas com a estética de um missal romano:
+papel creme, rubricas em vermelho, capitulares iluminadas e molduras de filete
+duplo como as sacras de altar.
+
+## Páginas
+
+| Endereço | Conteúdo |
+| --- | --- |
+| `/` | Liturgia diária: antífonas, orações, leituras, salmo e evangelho da Missa |
+| `/liturgia?hora=…` | Liturgia das Horas: `invitatorio`, `laudes`, `vesperas`, `completas` |
+
+As duas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`
+escolhe o salmo. Sem `hora`, abre a hora adequada ao horário de Brasília.
+As Completas trazem o Exame de Consciência, o Ato Penitencial e os demais
+textos complementares (abrem numa janela; sem JavaScript, no apêndice).
+
+## Fontes
+
+- Liturgia diária: <https://liturgia.up.railway.app/>
+- Liturgia das Horas: JSON do [Lírio Católico](https://www.liriocatolico.com.br/liturgia_horas/)
+  (direto; se falhar, pelo proxy `r.jina.ai`)
+
+As respostas ficam 6 h em cache na memória do servidor.
+
+## Estrutura
+
+```
+server.js            rotas Express (exporta o app para a Vercel)
+src/fontes.js        busca, cache e higienização dos textos
+src/util.js          datas (fuso de Brasília), escape e cor litúrgica
+src/views/           layout, liturgia diária e Liturgia das Horas
+public/missal.css    todo o visual
+public/missal.js     data, setas ←/→, tamanho do texto e janela de anexos
+```
+
+## Rodar localmente
+
+```bash
+npm install
+npm start   # http://localhost:3000
+```

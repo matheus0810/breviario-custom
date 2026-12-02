@@ -1,0 +1,58 @@
+(function () {
+    'use strict';
+
+    /* Tamanho do texto, lembrado neste navegador */
+    var CHAVE = 'breviario:escala';
+    var raiz = document.documentElement;
+    function aplicar(escala) { raiz.style.setProperty('--escala', String(escala)); }
+    var escala = 1;
+    try { escala = parseFloat(localStorage.getItem(CHAVE)) || 1; } catch (e) { /* armazenamento indisponível */ }
+    aplicar(escala);
+
+    document.addEventListener('click', function (evento) {
+        var botao = evento.target.closest('[data-tamanho]');
+        if (!botao) return;
+        escala = Math.min(1.5, Math.max(0.85, Math.round((escala + Number(botao.dataset.tamanho) * 0.08) * 100) / 100));
+        aplicar(escala);
+        try { localStorage.setItem(CHAVE, String(escala)); } catch (e) { /* ignora */ }
+    });
+
+    /* Campos que enviam o formulário ao mudar (data, salmo invitatório) */
+    document.querySelectorAll('[data-auto-envio]').forEach(function (campo) {
+        campo.addEventListener('change', function () {
+            if (campo.value) campo.form.submit();
+        });
+    });
+
+    /* Setas do teclado mudam o dia */
+    document.addEventListener('keydown', function (evento) {
+        if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+        var alvo = evento.target;
+        if (alvo.closest('input, select, textarea, dialog[open]')) return;
+        var link = document.querySelector('[data-tecla="' + evento.key + '"]');
+        if (link) window.location.href = link.href;
+    });
+
+    /* Anexos do Ofício abrem numa janela; sem JS, os links levam ao apêndice */
+    var janela = document.getElementById('janela-anexo');
+    if (janela && typeof janela.showModal === 'function') {
+        var titulo = document.getElementById('janela-titulo');
+        var corpo = document.getElementById('janela-corpo');
+
+        document.addEventListener('click', function (evento) {
+            var link = evento.target.closest('a[data-anexo]');
+            if (!link) return;
+            var anexo = document.getElementById('anexo-' + link.dataset.anexo);
+            if (!anexo) return;
+            evento.preventDefault();
+            titulo.textContent = anexo.querySelector('summary').textContent;
+            corpo.innerHTML = anexo.querySelector('.anexo-corpo').innerHTML;
+            janela.showModal();
+            corpo.scrollTop = 0;
+        });
+
+        janela.addEventListener('click', function (evento) {
+            if (evento.target === janela || evento.target.closest('[data-fechar]')) janela.close();
+        });
+    }
+}());

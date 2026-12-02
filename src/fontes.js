@@ -1,13 +1,13 @@
 /*
  * Fontes de dados externas.
  *  - Liturgia diária: API pública liturgia.up.railway.app
- *  - Liturgia das Horas: arquivos JSON do Lírio Católico, lidos através do r.jina.ai
+ *  - Liturgia das Horas: arquivos JSON do Lírio Católico
+ *    (lidos diretamente; se falhar, através do proxy r.jina.ai)
  */
 
 const LITURGIA_DIARIA_API = 'https://liturgia.up.railway.app/';
 const LIRIO_BASE = 'www.liriocatolico.com.br/liturgia_horas/dados';
 const LIRIO_PROXY = 'https://r.jina.ai/http://';
-const INVITATORIO_DATA_RESERVA = '2026-09-22';
 
 const TEMPO_LIMITE = 15000;
 const VALIDADE_CACHE = 6 * 60 * 60 * 1000;
@@ -39,78 +39,101 @@ function liturgiaDiaria(data) {
 /* ---------- Liturgia das Horas (Lírio Católico) ---------- */
 
 async function lirioJson(caminho) {
-    const bruto = await buscarTexto(`${LIRIO_PROXY}${LIRIO_BASE}/${caminho}`);
-    const marcador = 'Markdown Content:';
-    const inicio = bruto.indexOf(marcador);
-    return JSON.parse(inicio >= 0 ? bruto.slice(inicio + marcador.length).trim() : bruto);
+    try {
+        return JSON.parse(await buscarTexto(`https://${LIRIO_BASE}/${caminho}`));
+    } catch {
+        const bruto = await buscarTexto(`${LIRIO_PROXY}${LIRIO_BASE}/${caminho}`);
+        const marcador = 'Markdown Content:';
+        const inicio = bruto.indexOf(marcador);
+        return JSON.parse(inicio >= 0 ? bruto.slice(inicio + marcador.length).trim() : bruto);
+    }
 }
 
-function lirioDia(data) {
-    const ano = data.slice(0, 4);
-    return comCache(`lirio:${data}`, () => lirioJson(`${ano}/${data}.json`));
-}
+const lirioDia = (data) => comCache(`lirio:${data}`, () => lirioJson(`${data.slice(0, 4)}/${data}.json`));
+const lirioInvitatorio = () => comCache('lirio:invitatorio', () => lirioJson('invitatorio.json'));
+const lirioExtras = () => comCache('lirio:extras', () => lirioJson('extras.json'));
 
-function lirioIndiceInvitatorio() {
-    return comCache('lirio:invitatorio', () => lirioJson('invitatorio.json'));
-}
-
-function lirioExtras() {
-    return comCache('lirio:extras', () => lirioJson('extras.json'));
-}
-
-/** Remove scripts, manipuladores de evento e botões do HTML de terceiros. */
+/** Remove scripts, manipuladores de evento e elementos indesejados do HTML de terceiros. */
 function higienizarHtml(html) {
     return String(html || '')
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/<style[\s\S]*?<\/style>/gi, '')
-        .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-        .replace(/<button[\s\S]*?<\/button>/gi, '')
+        .replace(/<(script|style|iframe|object|embed|button|form)[\s\S]*?<\/\1>/gi, '')
+        .replace(/<(script|style|iframe|object|embed|link|meta)[^>]*>/gi, '')
         .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
         .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '');
 }
 
+/** Retira o título repetido que abre o texto de algumas horas ("Laudes", "COMPLETAS"…). */
+function retirarTituloInicial(html) {
+    return html
+        .replace(/^\s*<div>\s*<div class="estrofe">\s*[^<]{2,40}\s*<\/div>/i, '<div>')
+        .replace(/^\s*<div>\s*<p>\s*<b>[^<]{2,40}<br>\s*<\/b>\s*(<br>\s*)?/i, '<div><p>');
+}
+
+/** Destaca em vermelho os sinais de mediação (*, †) e tira a quebra de linha após os títulos. */
+function ornarSalmodia(html) {
+    return html
+        .replace(/<sup>([\s\S]*?)<\/sup>/gi, (trecho, interno) =>
+            interno.replace(/<[^>]+>/g, '').trim().length > 4 ? `<span class="nota">${interno}</span>` : trecho)
+        .replace(/(<span class="rubrica titulo">[\s\S]*?<\/span>)\s*<br\s*\/?>/gi, '$1')
+        .replace(/>([^<]*)</g, (_, texto) => '>' + texto
+            .replace(/\*/g, '<span class="sinal">*</span>')
+            .replace(/†/g, '<span class="sinal">†</span>') + '<');
+}
+
+/** Dá rótulo aos links de anexos vazios e descobre quais anexos a hora cita. */
+function prepararAnexos(html) {
+    const anexos = [];
+    const saida = html.replace(/<a class="lh-extra"([^>]*)>([\s\S]*?)<\/a>/gi, (_, atributos, interno) => {
+        const id = (atributos.match(/data-url="([^"]+)"/) || [])[1];
+        let titulo = (atributos.match(/data-titulo="([^"]+)"/) || [])[1] || 'Texto complementar';
+        if (/nuncdimittis/i.test(id || '')) titulo = 'Nunc dimittis em latim';
+        if (!id) return interno;
+        let indice = anexos.findIndex((a) => a.id === id);
+        if (indice < 0) indice = anexos.push({ id, titulo }) - 1;
+        const texto = interno.replace(/<[^>]+>/g, '').trim() ? interno : `<span class="rubrica">${titulo}</span>`;
+        return `<a class="lh-extra" href="#anexo-${indice}" data-anexo="${indice}">${texto}</a>`;
+    });
+    return { html: saida, anexos };
+}
+
 /**
  * Devolve os dados de uma hora:
- *   { titulo, cor, html, salmos?: [{id, rotulo, html}], salmoAtivo?, extras? }
+ *   { dia, nome, html, anexos: [{indice, titulo, html}], salmos?, salmoAtivo? }
+ * No Invitatório, `salmoEscolhido` seleciona o salmo (94, 23, 66 ou 99).
  */
-async function horaDoOficio(data, hora, salmoEscolhido) {
+async function horaDoOficio(data, slug, salmoEscolhido) {
     const dia = await lirioDia(data);
     const horas = Array.isArray(dia.horas) ? dia.horas : [];
-    const base = { titulo: dia.titulo || dia.dia_liturgico || '', cor: dia.cor || '' };
+    const hora = horas.find((h) => h.slug === slug);
+    if (!hora || !hora.html) throw new Error(`Hora "${slug}" indisponível em ${data}`);
 
-    if (hora === 'invitatorio') {
-        let horaInv = horas.find((h) => h.slug === 'invitatorio');
-        if (!horaInv || !Array.isArray(horaInv.salmos)) {
-            const reserva = await lirioDia(INVITATORIO_DATA_RESERVA);
-            horaInv = (reserva.horas || []).find((h) => h.slug === 'invitatorio') || horaInv;
-        }
-        if (!horaInv) throw new Error('Invitatório indisponível');
-
-        const indice = await lirioIndiceInvitatorio().catch(() => ({}));
-        const salmos = (horaInv.salmos || [])
-            .filter((s) => !s.estrofe)
-            .map((s) => ({ id: s.id, rotulo: s.rotulo, html: higienizarHtml(indice[s.texto_id] || '') }))
-            .filter((s) => s.html);
+    let bruto = hora.html;
+    let salmos;
+    let salmoAtivo;
+    if (slug === 'invitatorio' && Array.isArray(hora.salmos) && hora.salmos.length) {
+        const indice = await lirioInvitatorio().catch(() => ({}));
+        salmos = hora.salmos
+            .filter((s) => !s.estrofe && indice[s.texto_id])
+            .map((s) => ({ id: s.id, rotulo: s.rotulo, texto_id: s.texto_id }));
         const ativo = salmos.find((s) => s.id === salmoEscolhido) || salmos.find((s) => s.id === '94s') || salmos[0];
-        return { ...base, html: ativo ? ativo.html : higienizarHtml(horaInv.html), salmos, salmoAtivo: ativo && ativo.id };
-    }
-
-    const selecionada = horas.find((h) => h.slug === hora);
-    if (!selecionada || !selecionada.html) throw new Error(`Hora "${hora}" indisponível`);
-    const resultado = { ...base, html: higienizarHtml(selecionada.html) };
-
-    if (hora === 'completas') {
-        try {
-            const extras = await lirioExtras();
-            resultado.extras = [
-                { id: 'oficio/outros/exameconsciencia.htm', titulo: 'Exame de Consciência', html: higienizarHtml(extras['oficio/outros/exameconsciencia.htm']?.html) },
-                { id: 'oficio/outros/atopenitencial.htm', titulo: 'Ato Penitencial', html: higienizarHtml(extras['oficio/outros/atopenitencial.htm']?.html) }
-            ].filter((e) => e.html);
-        } catch {
-            resultado.extras = [];
+        if (ativo) {
+            bruto = indice[ativo.texto_id];
+            salmoAtivo = ativo.id;
         }
     }
-    return resultado;
+
+    const preparado = prepararAnexos(ornarSalmodia(retirarTituloInicial(higienizarHtml(bruto))));
+    let anexos = [];
+    if (preparado.anexos.length) {
+        const extras = await lirioExtras().catch(() => ({}));
+        anexos = preparado.anexos.map((a, indice) => {
+            const item = extras[a.id];
+            const conteudo = typeof item === 'string' ? item : item && item.html;
+            return { indice, titulo: a.titulo, html: conteudo ? ornarSalmodia(higienizarHtml(conteudo)) : '' };
+        }).filter((a) => a.html);
+    }
+
+    return { dia, nome: hora.nome, html: preparado.html, anexos, salmos, salmoAtivo };
 }
 
 /** Endereço público da hora no Lírio Católico (para quando a leitura falhar). */
