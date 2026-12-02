@@ -80,14 +80,58 @@ function ornarSalmodia(html) {
             .replace(/†/g, '<span class="sinal">†</span>') + '<');
 }
 
+const CANTICOS = { laudes: 'Benedictus', vesperas: 'Magnificat', completas: 'Nunc dimittis' };
+const SINAL_CRUZ = '<span class="sinal-cruz" title="Sinal da cruz">✠</span>';
+
+/**
+ * Ornamentos litúrgicos no texto da hora:
+ *  - ✠ na margem onde se faz o sinal da cruz;
+ *  - capitular no início do hino;
+ *  - cartela dourada na abertura do cântico evangélico e fecho após o Glória.
+ */
+function ornarOficio(html, slug) {
+    let saida = html
+        .replace(/(<b class="rubrica versiculo">℣\.<\/b>\s*)(Vinde, ó Deus|Abri os meus lábios)/g, `${SINAL_CRUZ}$1$2`)
+        .replace(/(<span class="rubrica titulo">\s*Hino[^<]*<\/span>)((?:\s|<br\s*\/?>|<\/?b>)*)([A-ZÁÉÍÓÚÂÊÔÃÕÀÇ])/,
+            '$1$2<span class="capitular-hino" aria-hidden="true">$3</span><span class="sr">$3</span>');
+
+    const latim = CANTICOS[slug];
+    if (!latim) return saida;
+    const abertura = /<span class="rubrica(?: titulo)?">\s*Cântico evangélico(?:\s*\([^)]*\))?/i;
+    const m = saida.match(abertura);
+    if (!m) return saida;
+    saida = saida.replace(abertura,
+        `<span class="cantico-cartela">${SINAL_CRUZ}<span class="cantico-latim">${latim}</span><span class="cantico-nome">Cântico evangélico</span>`);
+    // fecho: depois do primeiro "Amém" que segue o Glória do cântico
+    const inicio = saida.indexOf('cantico-cartela');
+    const gloria = saida.slice(inicio).search(/Glória ao Pai e ao Filho/);
+    if (gloria >= 0) {
+        const aPartir = inicio + gloria;
+        const amem = saida.slice(aPartir).search(/Amém\.?/);
+        if (amem >= 0) {
+            const fim = aPartir + amem + saida.slice(aPartir + amem).match(/Amém\.?/)[0].length;
+            saida = `${saida.slice(0, fim)}<span class="cantico-fecho" aria-hidden="true"></span>${saida.slice(fim)}`;
+        }
+    }
+    return saida;
+}
+
 /** Dá rótulo aos links de anexos vazios e descobre quais anexos a hora cita. */
 function prepararAnexos(html) {
     const anexos = [];
+    // ids que já têm um link com texto: os links vazios repetidos são descartados
+    const comTexto = new Set();
+    html.replace(/<a class="lh-extra"([^>]*)>([\s\S]*?)<\/a>/gi, (_, atributos, interno) => {
+        const id = (atributos.match(/data-url="([^"]+)"/) || [])[1];
+        if (id && interno.replace(/<[^>]+>/g, '').trim()) comTexto.add(id);
+    });
     const saida = html.replace(/<a class="lh-extra"([^>]*)>([\s\S]*?)<\/a>/gi, (_, atributos, interno) => {
         const id = (atributos.match(/data-url="([^"]+)"/) || [])[1];
         let titulo = (atributos.match(/data-titulo="([^"]+)"/) || [])[1] || 'Texto complementar';
         if (/nuncdimittis/i.test(id || '')) titulo = 'Nunc dimittis em latim';
         if (!id) return interno;
+        const vazio = !interno.replace(/<[^>]+>/g, '').trim();
+        if (vazio && comTexto.has(id)) return '';
         let indice = anexos.findIndex((a) => a.id === id);
         if (indice < 0) indice = anexos.push({ id, titulo }) - 1;
         const texto = interno.replace(/<[^>]+>/g, '').trim() ? interno : `<span class="rubrica">${titulo}</span>`;
@@ -122,7 +166,7 @@ async function horaDoOficio(data, slug, salmoEscolhido) {
         }
     }
 
-    const preparado = prepararAnexos(ornarSalmodia(retirarTituloInicial(higienizarHtml(bruto))));
+    const preparado = prepararAnexos(ornarOficio(ornarSalmodia(retirarTituloInicial(higienizarHtml(bruto))), slug));
     let anexos = [];
     if (preparado.anexos.length) {
         const extras = await lirioExtras().catch(() => ({}));
