@@ -1,6 +1,7 @@
 # Breviário
 
-Liturgia diária e Liturgia das Horas com a estética de um missal romano:
+Liturgia diária e Liturgia das Horas com a estética de um missal romano
+aberto sobre um damasco na cor litúrgica do dia:
 papel creme, rubricas em vermelho, capitulares iluminadas e molduras de filete
 duplo como as sacras de altar.
 

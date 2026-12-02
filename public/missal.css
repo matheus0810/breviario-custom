@@ -1,7 +1,7 @@
 /* ==========================================================================
    Breviário — folha de estilo de missal
-   Papel creme, tinta negra, rubricas em vermelho, capitulares iluminadas
-   e filetes duplos à maneira das sacras de altar.
+   A folha de papel creme repousa sobre um damasco na cor litúrgica do dia;
+   rubricas em vermelho, capitulares iluminadas e moldura de sacra.
    ========================================================================== */
 
 :root {
@@ -26,12 +26,27 @@
     --largura: 44rem;
 }
 
-body[data-cor="verde"]    { --cor-liturgica: #2f6b3a; }
-body[data-cor="roxo"]     { --cor-liturgica: #5a2a6e; }
-body[data-cor="rosa"]     { --cor-liturgica: #c46a8c; }
-body[data-cor="vermelho"] { --cor-liturgica: #a3171c; }
-body[data-cor="branco"]   { --cor-liturgica: #e9dcb8; }
-body[data-cor="preto"]    { --cor-liturgica: #231f1d; }
+/* --cor-liturgica: fita e amostra; --tecido: o damasco do fundo */
+body                      { --tecido: #243a2b; --sobre-tecido: #f1e3bf; --sobre-tecido-suave: rgba(241, 227, 191, 0.72); --realce: var(--ouro-claro); }
+body[data-cor="verde"]    { --cor-liturgica: #2f6b3a; --tecido: #233a2a; }
+body[data-cor="roxo"]     { --cor-liturgica: #5a2a6e; --tecido: #36213f; }
+body[data-cor="rosa"]     { --cor-liturgica: #c46a8c; --tecido: #6a3448; }
+body[data-cor="vermelho"] { --cor-liturgica: #a3171c; --tecido: #561618; }
+body[data-cor="preto"]    { --cor-liturgica: #231f1d; --tecido: #1b1816; }
+body[data-cor="branco"]   {
+    --cor-liturgica: #e9dcb8;
+    --tecido: #cdb98c;
+    --sobre-tecido: #2a1e14;
+    --sobre-tecido-suave: rgba(42, 30, 20, 0.72);
+    --realce: var(--rubro);
+}
+body[data-cor="branco"] {
+    background-image:
+        radial-gradient(ellipse 70% 55% at 50% 8%, rgba(255, 240, 200, 0.45), transparent 70%),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(80, 55, 20, 0.30) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='168' viewBox='0 0 120 168'%3E%3Cg fill='none' stroke='%236b4a14' stroke-opacity='.18' stroke-width='2'%3E%3Cpath d='M0 0C46 38 46 130 0 168M120 0C74 38 74 130 120 168'/%3E%3Cpath d='M0 0C46 38 46 130 0 168M120 0C74 38 74 130 120 168' transform='translate%2860 0%29' stroke-opacity='.05'/%3E%3C/g%3E%3Cg fill='%236b4a14' fill-opacity='.16'%3E%3Cg transform='translate%280 90%29 scale%281%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%28120 90%29 scale%281%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%2860 6%29 scale%280.7%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%2860 174%29 scale%280.7%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%2860 90%29'%3E%3Cellipse rx='3.4' ry='7' transform='rotate%280%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%2845%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%2890%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28135%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28180%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28225%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28270%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28315%29 translate%280 -7%29'/%3E%3Ccircle r='3'/%3E%3C/g%3E%3Ccircle cx='30' cy='40' r='2'/%3E%3Ccircle cx='90' cy='40' r='2'/%3E%3Ccircle cx='30' cy='128' r='2'/%3E%3Ccircle cx='90' cy='128' r='2'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v1H0zM0 3h6v1H0z' fill='%23000' fill-opacity='.06'/%3E%3C/svg%3E");
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -43,11 +58,14 @@ html {
 body {
     margin: 0;
     color: var(--tinta);
-    background-color: var(--papel);
+    background-color: var(--tecido);
     background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 238, 0.9), transparent 60%),
-        radial-gradient(ellipse at 50% 120%, rgba(120, 82, 40, 0.18), transparent 60%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        radial-gradient(ellipse 70% 55% at 50% 8%, rgba(255, 214, 150, 0.20), transparent 70%),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.38) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='168' viewBox='0 0 120 168'%3E%3Cg fill='none' stroke='%23f3d9a0' stroke-opacity='.10' stroke-width='2'%3E%3Cpath d='M0 0C46 38 46 130 0 168M120 0C74 38 74 130 120 168'/%3E%3Cpath d='M0 0C46 38 46 130 0 168M120 0C74 38 74 130 120 168' transform='translate%2860 0%29' stroke-opacity='.05'/%3E%3C/g%3E%3Cg fill='%23f3d9a0' fill-opacity='.085'%3E%3Cg transform='translate%280 90%29 scale%281%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%28120 90%29 scale%281%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%2860 6%29 scale%280.7%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%2860 174%29 scale%280.7%29'%3E%3Cpath d='M0-30C9-18 9-6 0 6-9-6-9-18 0-30z'/%3E%3Cpath d='M-2-2C-14-5-24-14-17-26c3 9 8 14 15 18z'/%3E%3Cpath d='M2-2C14-5 24-14 17-26c-3 9-8 14-15 18z'/%3E%3Crect x='-11' y='4' width='22' height='4' rx='1'/%3E%3Cpath d='M-2 9c-4 9-11 11-16 7 7 0 11-3 16-7zM2 9c4 9 11 11 16 7-7 0-11-3-16-7zM-2 9l2 11 2-11z'/%3E%3C/g%3E%3Cg transform='translate%2860 90%29'%3E%3Cellipse rx='3.4' ry='7' transform='rotate%280%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%2845%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%2890%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28135%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28180%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28225%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28270%29 translate%280 -7%29'/%3E%3Cellipse rx='3.4' ry='7' transform='rotate%28315%29 translate%280 -7%29'/%3E%3Ccircle r='3'/%3E%3C/g%3E%3Ccircle cx='30' cy='40' r='2'/%3E%3Ccircle cx='90' cy='40' r='2'/%3E%3Ccircle cx='30' cy='128' r='2'/%3E%3Ccircle cx='90' cy='128' r='2'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h6v1H0zM0 3h6v1H0z' fill='%23000' fill-opacity='.10'/%3E%3Cpath d='M0 0v6h1V0z' fill='%23fff' fill-opacity='.025'/%3E%3C/svg%3E");
+    background-size: auto, auto, 120px 168px, 6px 6px;
+    background-attachment: fixed, fixed, scroll, scroll;
     font-family: var(--fonte-texto);
     font-size: 1.2rem;
     line-height: 1.6;
@@ -90,7 +108,8 @@ a:hover { color: var(--rubro-vivo); }
 .fita-cor   { background-color: var(--cor-liturgica); height: 150px; }
 .fita-rubra { background-color: #8e1b1a; height: 112px; }
 .fita-ouro  { background-color: var(--ouro); height: 132px; }
-body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12), 0 0 0 1px rgba(164,122,44,.45); }
+.fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.18), inset 2px 0 0 rgba(216,184,106,.7), inset -2px 0 0 rgba(216,184,106,.7); filter: brightness(1.25) saturate(1.1); }
+.fitas { filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
 
 /* --------------------------------------------------------------------------
    Frontispício (cabeçalho)
@@ -103,17 +122,18 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    color: var(--tinta);
+    color: var(--sobre-tecido);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     text-decoration: none;
 }
-.marca:hover { color: var(--tinta); }
+.marca:hover { color: var(--sobre-tecido); }
 .marca-nome {
     font-family: var(--fonte-gotica);
     font-size: 2.6rem;
     line-height: 1;
     letter-spacing: 0.01em;
 }
-.marca-cruz { color: var(--rubro); font-size: 1.1rem; }
+.marca-cruz { color: var(--realce); font-size: 1.1rem; }
 
 .abas {
     margin-top: 1.1rem;
@@ -128,7 +148,7 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     flex-direction: column;
     align-items: center;
     text-decoration: none;
-    color: var(--tinta-suave);
+    color: var(--sobre-tecido-suave);
     padding: 0.3rem 0.2rem 0.45rem;
     border-bottom: 3px double transparent;
 }
@@ -137,8 +157,8 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     font-size: 0.62rem;
     letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: var(--rubro);
-    opacity: 0.75;
+    color: var(--realce);
+    opacity: 0.8;
 }
 .aba-nome {
     font-family: var(--fonte-titulo);
@@ -146,10 +166,10 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     font-size: 0.95rem;
     letter-spacing: 0.08em;
 }
-.aba:hover { color: var(--tinta); }
-.aba.ativa { color: var(--tinta); border-bottom-color: var(--rubro); }
+.aba:hover { color: var(--sobre-tecido); }
+.aba.ativa { color: var(--sobre-tecido); border-bottom-color: var(--realce); }
 .aba.ativa .aba-latim { opacity: 1; }
-.aba-sep { color: var(--rubro); font-size: 0.8rem; }
+.aba-sep { color: var(--realce); font-size: 0.8rem; }
 
 /* --------------------------------------------------------------------------
    Folha com moldura de sacra (faixa ornamental com rosetas nos cantos)
@@ -160,15 +180,22 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     max-width: var(--largura);
     margin: 0 auto;
     padding: 0.9rem;
-    background: var(--folha);
+    background-color: var(--folha);
+    background-image:
+        radial-gradient(circle at 8% 94%, rgba(150, 105, 50, 0.10), transparent 9%),
+        radial-gradient(circle at 93% 6%, rgba(150, 105, 50, 0.08), transparent 7%),
+        radial-gradient(circle at 88% 72%, rgba(150, 105, 50, 0.05), transparent 4%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     box-shadow:
+        inset 0 0 70px rgba(150, 110, 60, 0.16),
         0 1px 0 rgba(255,255,255,.7) inset,
         3px 3px 0 -1px #f4ecda,
         3px 3px 0 0 #c9a961,
         6px 6px 0 -1px #f1e7d1,
         6px 6px 0 0 #b8954d,
-        0 2px 3px rgba(60, 40, 20, 0.12),
-        0 22px 44px -16px rgba(60, 40, 20, 0.4);
+        0 2px 4px rgba(0, 0, 0, 0.25),
+        0 30px 60px -18px rgba(0, 0, 0, 0.6);
 }
 .folha::before {
     content: '';
@@ -282,9 +309,9 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
 .cabeceira .painel { fill: #1e1813; }
 .cabeceira .hachura { stroke: #4a3a2c; stroke-width: 1.1; }
 .cabeceira .painel-hachura { opacity: 0.55; }
-.cabeceira .filete-ouro { fill: none; stroke: var(--ouro-claro); stroke-width: 0.8; }
+.cabeceira .filete-ouro { fill: none; stroke: url(#dourado); stroke-width: 0.8; }
 .cabeceira .filete { fill: none; stroke: var(--tinta); stroke-width: 1.2; }
-.cabeceira .haste { fill: none; stroke: var(--ouro-claro); stroke-width: 1.8; stroke-linecap: round; }
+.cabeceira .haste { fill: none; stroke: url(#dourado-h); stroke-width: 1.8; stroke-linecap: round; }
 .cabeceira .gavinha { fill: none; stroke: var(--ouro-claro); stroke-width: 1; opacity: 0.75; }
 .cabeceira .folha { fill: #e3d3a6; }
 .cabeceira .flor circle { fill: #c8341f; }
@@ -294,16 +321,16 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
 .cabeceira .raios line { stroke: var(--ouro); stroke-width: 1.3; stroke-linecap: round; }
 .cabeceira .hostia { fill: #fffaf0; stroke: var(--ouro); stroke-width: 1; }
 .cabeceira .cruz-rubra { fill: var(--rubro); }
-.cabeceira .metal { fill: var(--ouro-claro); stroke: #7a5a1c; stroke-width: 0.7; }
+.cabeceira .metal { fill: url(#dourado); stroke: #7a5a1c; stroke-width: 0.7; }
 .cabeceira .monograma { font-family: var(--fonte-titulo); font-weight: 700; font-size: 23px; letter-spacing: 1px; fill: var(--rubro); }
 .cabeceira .cravos { fill: var(--tinta); }
-.cabeceira .astro { fill: var(--ouro); stroke: #7a5a1c; stroke-width: 1; }
+.cabeceira .astro { fill: url(#dourado); stroke: #7a5a1c; stroke-width: 1; }
 .cabeceira .horizonte { fill: none; stroke: var(--rubro); stroke-width: 1.4; stroke-linecap: round; }
 .cabeceira .halo { fill: var(--ouro-claro); opacity: 0.35; }
 .cabeceira .chama { fill: #e2552f; stroke: #b83a1d; stroke-width: 0.5; }
 .cabeceira .pavio { stroke: var(--tinta); stroke-width: 1.2; }
 .cabeceira .cera { fill: #fffaf0; stroke: var(--ouro); stroke-width: 1; }
-.cabeceira .estrela { fill: var(--ouro); }
+.cabeceira .estrela { fill: url(#dourado); }
 .cabeceira .sombra-lua { fill: var(--folha); }
 
 /* Vinheta final (cul-de-lampe) */
@@ -421,15 +448,19 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     line-height: 1;
     padding-top: 0.06em;
     color: #f7e6b8;
-    background-color: var(--azul);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22%3E%3Cpath d=%22M1 13c0-7 5-12 12-12%22 stroke=%22%23d8b86a%22 fill=%22none%22 stroke-width=%22.7%22 opacity=%22.6%22/%3E%3Ccircle cx=%2212.5%22 cy=%221.5%22 r=%221%22 fill=%22%23d8b86a%22 opacity=%22.8%22/%3E%3Ccircle cx=%224%22 cy=%226.5%22 r=%22.9%22 fill=%22%23fbf6ea%22 opacity=%22.55%22/%3E%3C/svg%3E"), radial-gradient(circle at 50% 45%, rgba(255,255,255,.12), transparent 70%);
-    background-size: 14px 14px, 100% 100%;
-    border: 2px solid var(--ouro-claro);
-    box-shadow: 0 0 0 1px var(--ouro), inset 0 0 0 1px rgba(0,0,0,.35), 1px 2px 0 rgba(60,40,20,.25);
+    --campo: var(--azul);
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22%3E%3Cpath d=%22M1 13c0-7 5-12 12-12%22 stroke=%22%23d8b86a%22 fill=%22none%22 stroke-width=%22.7%22 opacity=%22.6%22/%3E%3Ccircle cx=%2212.5%22 cy=%221.5%22 r=%221%22 fill=%22%23d8b86a%22 opacity=%22.8%22/%3E%3Ccircle cx=%224%22 cy=%226.5%22 r=%22.9%22 fill=%22%23fbf6ea%22 opacity=%22.55%22/%3E%3C/svg%3E") padding-box,
+        radial-gradient(circle at 50% 45%, rgba(255,255,255,.14), transparent 70%) padding-box,
+        linear-gradient(var(--campo), var(--campo)) padding-box,
+        linear-gradient(135deg, #f6e3a4 0%, #b48a34 35%, #f3dc95 52%, #8a6420 78%, #d8b86a 100%) border-box;
+    background-size: 14px 14px, 100% 100%, 100% 100%, 100% 100%;
+    border: 2.5px solid transparent;
+    box-shadow: 0 0 0 1px #6d4f17, inset 0 0 0 1px rgba(0,0,0,.35), 1px 2px 0 rgba(60,40,20,.25);
     text-shadow: 0 1px 0 #0d1a36, 0 0 1px #0d1a36;
 }
 .evangelho .capitular {
-    background-color: #8f1b17;
+    --campo: #8f1b17;
     color: #f7e6b8;
     text-shadow: 0 1px 0 #3d0806, 0 0 1px #3d0806;
 }
@@ -667,19 +698,23 @@ body[data-cor="branco"] .fita-cor { box-shadow: inset -3px 0 4px rgba(0,0,0,.12)
     padding: 0.6rem 1rem 3rem;
     text-align: center;
     font-size: 0.88rem;
-    color: var(--tinta-suave);
+    color: var(--sobre-tecido-suave);
 }
+.colofao a { color: var(--sobre-tecido); }
+.colofao .fleurao line { stroke: var(--realce); }
+.colofao .fleurao path { fill: var(--realce); }
+.colofao .fleurao .cruz { fill: var(--sobre-tecido); }
 .colofao p { margin: 0 0 0.9rem; }
 .tamanho { display: inline-flex; gap: 0.4rem; }
 .tamanho button {
     font: 600 0.8rem var(--fonte-titulo);
-    color: var(--rubro);
+    color: var(--sobre-tecido);
     background: transparent;
-    border: 1px solid var(--filete);
+    border: 1px solid var(--sobre-tecido-suave);
     padding: 0.3rem 0.7rem;
     cursor: pointer;
 }
-.tamanho button:hover { background: rgba(163, 32, 27, 0.07); }
+.tamanho button:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* --------------------------------------------------------------------------
    Telas estreitas

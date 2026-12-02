@@ -84,6 +84,13 @@ function cabeceira(simbolo = 'calice') {
     return `<figure class="cabeceira" aria-hidden="true">
     <svg viewBox="0 0 600 124" preserveAspectRatio="xMidYMid meet">
         <defs>
+            <linearGradient id="dourado" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f6e3a4"/><stop offset=".35" stop-color="#b48a34"/>
+                <stop offset=".55" stop-color="#f3dc95"/><stop offset=".8" stop-color="#8a6420"/><stop offset="1" stop-color="#d8b86a"/>
+            </linearGradient>
+            <linearGradient id="dourado-h" x1="0" y1="0" x2="250" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#b48a34"/><stop offset=".3" stop-color="#f3dc95"/><stop offset=".6" stop-color="#c79a45"/><stop offset="1" stop-color="#f6e3a4"/>
+            </linearGradient>
             <pattern id="hachura" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line class="hachura" x1="0" y1="0" x2="0" y2="3"/>
             </pattern>
