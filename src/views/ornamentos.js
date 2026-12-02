@@ -132,6 +132,7 @@ const DIAS_LATIM = ['Dominica', 'Feria II', 'Feria III', 'Feria IV', 'Feria V', 
 /** Tempo litúrgico em latim, a partir do nome em português. */
 function tempoLatim(texto) {
     const t = String(texto || '').toLowerCase();
+    if (/(^|\s)(s\.|são|santo|santa|santos|santas|beato|beata|nossa senhora|virgem maria|apóstolo|mártir|protomártir)(\s|,|$)/.test(t)) return 'Proprium Sanctorum';
     if (t.includes('advento')) return 'Tempus Adventus';
     if (t.includes('natal') || t.includes('epifania')) return 'Tempus Nativitatis';
     if (t.includes('quaresma') || t.includes('cinzas')) return 'Tempus Quadragesimæ';
