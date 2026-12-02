@@ -25,6 +25,8 @@ textos complementares (abrem numa janela; sem JavaScript, no apêndice).
 
 As respostas ficam 6 h em cache na memória do servidor.
 
+Os evangelistas (`public/evangelistas/`) são recortes de uma foto de vitral de acervo público.
+
 ## Estrutura
 
 ```

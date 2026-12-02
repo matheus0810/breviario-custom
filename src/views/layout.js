@@ -80,7 +80,7 @@ function layout({ titulo, secao, cor = 'verde', conteudo, descricao = '' }) {
     </main>
     <footer class="colofao">
         ${fleurao('pequeno')}
-        <p>Textos litúrgicos: tradução oficial da CNBB. Liturgia das Horas via <a href="https://www.liriocatolico.com.br/liturgia_horas/" rel="noopener">Lírio Católico</a>.</p>
+        <p>Textos litúrgicos: tradução oficial da CNBB. Liturgia das Horas via <a href="https://www.liriocatolico.com.br/liturgia_horas/" rel="noopener">Lírio Católico</a>. Vitral dos evangelistas: acervo público.</p>
         <div class="tamanho" role="group" aria-label="Tamanho do texto">
             <button type="button" data-tamanho="-1" aria-label="Diminuir texto">A−</button>
             <button type="button" data-tamanho="1" aria-label="Aumentar texto">A+</button>

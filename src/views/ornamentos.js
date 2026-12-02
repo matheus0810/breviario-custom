@@ -129,78 +129,21 @@ function cabeceira(simbolo = 'calice', { anjos = false } = {}) {
 </figure>`;
 }
 
-/* Asas abertas atrás da figura (comuns aos quatro viventes) */
-const ASAS = `<path class="ev-asa" d="M42 46C30 30 14 30 8 42c6 2 7 9 12 14-3 6 0 12 6 16 4-10 10-17 16-21z"/>
-    <path class="ev-asa" d="M58 46c12-16 28-16 34-4-6 2-7 9-12 14 3 6 0 12-6 16-4-10-10-17-16-21z"/>
-    <path class="ev-pena" d="M36 42c-8-6-16-6-22-2M34 50c-6-3-11-2-14 0M64 42c8-6 16-6 22-2M66 50c6-3 11-2 14 0"/>`;
-
+/* Evangelistas: recortes de um vitral (acervo público), em public/evangelistas/ */
 const EVANGELISTAS = {
-    mt: {
-        nome: 'S. Matthæus', simbolo: 'o anjo',
-        figura: `${ASAS}
-            <circle class="ev-nimbo" cx="50" cy="30" r="13"/>
-            <path class="ev-corpo" d="M40 44c4-3 16-3 20 0l7 40H33z"/>
-            <path class="ev-prega" d="M46 48l-4 34M54 48l4 34"/>
-            <rect class="ev-livro" x="41" y="57" width="18" height="13" rx="1"/>
-            <path class="ev-livro-cruz" d="M49 59h2v4h3v2h-3v3h-2v-3h-3v-2h3z"/>
-            <circle class="ev-carne" cx="50" cy="31" r="8"/>
-            <path class="ev-cabelo" d="M42 30c0-7 5-10 8-10s8 3 8 10c-2-3-5-5-8-5s-6 2-8 5z"/>`
-    },
-    mc: {
-        nome: 'S. Marcus', simbolo: 'o leão',
-        figura: `${ASAS}
-            <circle class="ev-nimbo" cx="50" cy="46" r="27"/>
-            <path class="ev-juba" d="${Array.from({ length: 28 }, (_, i) => {
-                const a = (i * Math.PI) / 14 - Math.PI / 2;
-                const r = i % 2 ? 17 : 23;
-                return `${i ? 'L' : 'M'}${(50 + r * Math.cos(a)).toFixed(1)} ${(48 + r * Math.sin(a)).toFixed(1)}`;
-            }).join('')}Z"/>
-            <circle class="ev-carne" cx="40" cy="36" r="3.5"/><circle class="ev-carne" cx="60" cy="36" r="3.5"/>
-            <path class="ev-carne" d="M50 33c8 0 12 6 12 13 0 8-5 15-12 15s-12-7-12-15c0-7 4-13 12-13z"/>
-            <circle class="ev-olho" cx="45.5" cy="44" r="1.4"/><circle class="ev-olho" cx="54.5" cy="44" r="1.4"/>
-            <path class="ev-traco" d="M47 51h6l-3 3zM50 54v2M46 57c2 1.5 6 1.5 8 0"/>`
-    },
-    lc: {
-        nome: 'S. Lucas', simbolo: 'o touro',
-        figura: `${ASAS}
-            <circle class="ev-nimbo" cx="50" cy="44" r="22"/>
-            <path class="ev-chifre" d="M39 34C29 31 24 22 28 14c2 9 8 14 14 17zM61 34c10-3 15-12 11-20-2 9-8 14-14 17z"/>
-            <ellipse class="ev-carne" cx="33" cy="42" rx="6" ry="3" transform="rotate(-20 33 42)"/>
-            <ellipse class="ev-carne" cx="67" cy="42" rx="6" ry="3" transform="rotate(20 67 42)"/>
-            <path class="ev-carne" d="M38 32c6-4 18-4 24 0 2 14-2 28-6 37-4 5-8 5-12 0-4-9-8-23-6-37z"/>
-            <ellipse class="ev-focinho" cx="50" cy="64" rx="8" ry="6"/>
-            <circle class="ev-olho" cx="44" cy="44" r="1.5"/><circle class="ev-olho" cx="56" cy="44" r="1.5"/>
-            <circle class="ev-olho" cx="47" cy="64" r="1.2"/><circle class="ev-olho" cx="53" cy="64" r="1.2"/>`
-    },
-    jo: {
-        nome: 'S. Ioannes', simbolo: 'a águia',
-        figura: `
-            <circle class="ev-nimbo" cx="50" cy="31" r="12"/>
-            <path class="ev-asa" d="M44 46C34 37 20 33 9 37l5 6-5 6 7 4-4 7 8 2-2 7c12-4 22-9 26-14z"/>
-            <path class="ev-asa" d="M56 46c10-9 24-13 35-9l-5 6 5 6-7 4 4 7-8 2 2 7c-12-4-22-9-26-14z"/>
-            <path class="ev-pena" d="M40 47c-8-4-18-5-25-3M40 53c-7-2-14-2-20 0M60 47c8-4 18-5 25-3M60 53c7-2 14-2 20 0"/>
-            <path class="ev-corpo" d="M43 70l-4 15 6-4 5 6 5-6 6 4-4-15z"/>
-            <ellipse class="ev-carne" cx="50" cy="56" rx="8" ry="16"/>
-            <path class="ev-traco" d="M46 50c2 2 6 2 8 0M45 57c3 2 7 2 10 0M46 64c2 2 6 2 8 0"/>
-            <circle class="ev-carne" cx="50" cy="33" r="7"/>
-            <path class="ev-bico" d="M56 32l7 2-6 3z"/>
-            <circle class="ev-olho" cx="52.5" cy="31.5" r="1.3"/>`
-    }
+    mt: { nome: 'S. Matthæus', simbolo: 'o homem alado' },
+    mc: { nome: 'S. Marcus', simbolo: 'o leão alado' },
+    lc: { nome: 'S. Lucas', simbolo: 'o touro alado' },
+    jo: { nome: 'S. Ioannes', simbolo: 'a águia' }
 };
 
-/** Medalhão com o símbolo do evangelista, a partir da referência (Mt, Mc, Lc, Jo). */
+/** Vitral com o símbolo do evangelista, a partir da referência (Mt, Mc, Lc, Jo). */
 function evangelista(referencia) {
-    const sigla = (String(referencia || '').trim().match(/^(Mt|Mc|Lc|Jo)\b/i) || [])[1];
-    const ev = sigla && EVANGELISTAS[sigla.toLowerCase()];
+    const sigla = ((String(referencia || '').trim().match(/^(Mt|Mc|Lc|Jo)\b/i) || [])[1] || '').toLowerCase();
+    const ev = EVANGELISTAS[sigla];
     if (!ev) return '';
     return `<figure class="evangelista">
-        <svg viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="${ev.nome}: ${ev.simbolo}">
-            <circle class="ev-fundo" cx="50" cy="50" r="47"/>
-            <circle class="ev-aro" cx="50" cy="50" r="47"/>
-            <circle class="ev-aro-interno" cx="50" cy="50" r="43"/>
-            ${ev.figura}
-        </svg>
-        <figcaption>${ev.nome}</figcaption>
+        <img src="/static/evangelistas/${sigla}.webp" width="150" height="148" alt="${ev.nome}: ${ev.simbolo}, em vitral" loading="lazy" decoding="async">
     </figure>`;
 }
 

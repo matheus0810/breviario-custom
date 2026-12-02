@@ -785,39 +785,16 @@ a:hover { color: var(--rubro-vivo); }
 }
 
 .evangelista {
-    margin: 0 auto 0.5rem;
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.4rem;
 }
-.evangelista svg { display: block; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.3)); }
-.evangelista figcaption {
-    margin-top: 0.35rem;
-    font-family: var(--fonte-titulo);
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    color: var(--rubro);
+.evangelista img {
+    display: block;
+    width: 150px;
+    height: auto;
+    filter: drop-shadow(0 3px 5px rgba(30, 20, 10, 0.35));
 }
-.ev-fundo { fill: #1e1813; }
-.ev-aro { fill: none; stroke: url(#dourado); stroke-width: 3; }
-.ev-aro-interno { fill: none; stroke: var(--ouro); stroke-width: 0.8; }
-.ev-nimbo { fill: rgba(216, 184, 106, 0.22); stroke: var(--ouro-claro); stroke-width: 1.5; }
-.ev-asa { fill: url(#dourado); stroke: #5e4413; stroke-width: 0.6; }
-.ev-pena, .anjo-pena { fill: none; stroke: #5e4413; stroke-width: 0.7; }
-.ev-carne { fill: #efe0b6; stroke: #5e4413; stroke-width: 0.6; }
-.ev-corpo { fill: #e3d3a6; stroke: #5e4413; stroke-width: 0.6; }
-.ev-prega { fill: none; stroke: #9a8352; stroke-width: 0.7; }
-.ev-livro { fill: var(--rubro); stroke: var(--ouro-claro); stroke-width: 0.9; }
-.ev-livro-cruz { fill: var(--ouro-claro); }
-.ev-cabelo { fill: #a47a2c; }
-.ev-juba { fill: url(#dourado); stroke: #5e4413; stroke-width: 0.6; }
-.ev-olho { fill: #1e1813; }
-.ev-traco { fill: none; stroke: #3a2a1a; stroke-width: 0.8; stroke-linecap: round; }
-.ev-chifre { fill: #f3e6c4; stroke: #5e4413; stroke-width: 0.6; }
-.ev-focinho { fill: #d9c49a; stroke: #5e4413; stroke-width: 0.6; }
-.ev-bico { fill: var(--ouro-claro); stroke: #5e4413; stroke-width: 0.5; }
 
 .cabeceira .anjo-nimbo { fill: rgba(216, 184, 106, 0.22); stroke: url(#dourado); stroke-width: 1.4; }
 .cabeceira .anjo-asa { fill: url(#dourado); stroke: #5e4413; stroke-width: 0.6; }
