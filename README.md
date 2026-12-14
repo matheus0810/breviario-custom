@@ -10,12 +10,15 @@ duplo como as sacras de altar.
 | Endereço | Conteúdo |
 | --- | --- |
 | `/` | Liturgia diária: antífonas, orações, leituras, salmo e evangelho da Missa |
+| `/missa` | Ordinário da Missa com o próprio do dia (por ora, Ritos Iniciais até o Glória) |
 | `/liturgia?hora=…` | Liturgia das Horas: `invitatorio`, `laudes`, `vesperas`, `completas` |
 
-As duas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`
+Todas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`
 escolhe o salmo. Sem `hora`, abre a hora adequada ao horário de Brasília.
 As Completas trazem o Exame de Consciência, o Ato Penitencial e os demais
 textos complementares (abrem numa janela; sem JavaScript, no apêndice).
+Em `/missa`, o Glória aparece ou não conforme o dia (solenidades, festas,
+oitavas e domingos fora do Advento e da Quaresma).
 
 ## Fontes
 
@@ -33,7 +36,7 @@ Os evangelistas (`public/evangelistas/`) são recortes de uma foto de vitral de 
 server.js            rotas Express (exporta o app para a Vercel)
 src/fontes.js        busca, cache e higienização dos textos
 src/util.js          datas (fuso de Brasília), escape e cor litúrgica
-src/views/           layout, liturgia diária, Liturgia das Horas e ornamentos (SVG)
+src/views/           layout, liturgia diária, Ordinário da Missa, Liturgia das Horas e ornamentos (SVG)
 public/missal.css    todo o visual
 public/missal.js     data, setas ←/→, tamanho do texto e janela de anexos
 ```

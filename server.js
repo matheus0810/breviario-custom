@@ -5,6 +5,7 @@ const { normalizarData, corLiturgica } = require('./src/util');
 const { liturgiaDiaria, horaDoOficio, urlLirio } = require('./src/fontes');
 const { layout, paginaErro, navegacaoDatas } = require('./src/views/layout');
 const { paginaDiaria } = require('./src/views/diaria');
+const { paginaMissa } = require('./src/views/missa');
 const { paginaHoras, HORAS } = require('./src/views/horas');
 
 const app = express();
@@ -40,6 +41,29 @@ app.get('/', async (req, res) => {
             secao: 'diaria',
             navegacao: navegacaoDatas('/', data),
             mensagem: 'Não foi possível carregar as leituras deste dia agora. Tente novamente em instantes.'
+        }));
+    }
+});
+
+app.get('/missa', async (req, res) => {
+    const data = normalizarData(req.query.data);
+    try {
+        const liturgia = await liturgiaDiaria(data);
+        res.set('Cache-Control', 'public, max-age=0, s-maxage=3600');
+        res.send(layout({
+            titulo: `Ordinário da Missa — ${liturgia.liturgia || data}`,
+            secao: 'diaria',
+            cor: corLiturgica(liturgia.cor),
+            descricao: `Ordinário da Missa com o próprio do dia — ${liturgia.liturgia || ''}`,
+            conteudo: paginaMissa({ data, liturgia })
+        }));
+    } catch (erro) {
+        console.error('Ordinário da Missa:', erro);
+        res.status(502).send(paginaErro({
+            titulo: 'Ordinário da Missa',
+            secao: 'diaria',
+            navegacao: navegacaoDatas('/missa', data),
+            mensagem: 'Não foi possível carregar a liturgia deste dia agora. Tente novamente em instantes.'
         }));
     }
 });

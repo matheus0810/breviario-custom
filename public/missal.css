@@ -835,6 +835,60 @@ a:hover { color: var(--rubro-vivo); }
 /* --------------------------------------------------------------------------
    Telas estreitas
    -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   Ordinário da Missa — rubricas rubras, falas do sacerdote e do povo
+   -------------------------------------------------------------------------- */
+.alternar-modo { margin: 0.2rem 0 0; }
+.alternar-modo .botao {
+    color: var(--rubro);
+    background: linear-gradient(#fffaf0, #f4e9d2);
+    transition: background .2s, color .2s;
+}
+.alternar-modo .botao::before,
+.alternar-modo .botao::after { content: '✠'; margin: 0 0.6em; font-size: 0.85em; }
+.alternar-modo .botao:hover,
+.alternar-modo .botao:focus-visible { background: var(--rubro); color: #fbf6ea; }
+
+.ordo .rubrica {
+    margin: 0.9rem 0 0.45rem;
+    color: var(--rubro);
+    font-style: italic;
+    font-size: 0.94em;
+    line-height: 1.45;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+}
+.ordo .rubrica .negro { color: var(--tinta); }
+.ordo .rubrica.ou { margin: 0.6rem 0 0.3rem; text-align: center; }
+.ordo .rubrica.interna { margin: 0.1rem 0 0.25rem 1.4em; font-size: 0.88em; }
+.ordo .rubrica.abre { margin-top: 1.4rem; }
+.ordo .rubrica.aviso-dia { text-align: center; }
+.ordo .rubrica.fecho-ordo { margin-top: 2.2rem; text-align: center; }
+.ordo .ordo-secao .cab-secao { margin-bottom: 0.4rem; }
+
+.ordo .fala {
+    margin: 0 0 0.3rem;
+    padding-left: 1.4em;
+    text-indent: -1.4em;
+    text-wrap: pretty;
+}
+.ordo .fala.povo { font-weight: 600; }
+.ordo .fala.povo .r { font-weight: 600; }
+.ordo .fala.latim { font-style: italic; padding-left: 0; text-indent: 0; }
+.ordo .fala.latim .r { font-style: normal; }
+.ordo .fala .sinal-cruz { text-indent: 0; }
+.ordo .confissao p { margin: 0 0 0.2rem; font-weight: 600; text-align: left; hyphens: manual; }
+.ordo .confissao .rubrica { font-weight: 400; }
+.ordo .hino-gloria p { margin-bottom: 0.55em; }
+.ordo .hino-gloria .capitular {
+    background: none; border: 0; box-shadow: none; text-shadow: none;
+    color: var(--rubro); width: auto; height: auto;
+    font-size: 2.65rem; margin: 0.12rem 0.3rem 0 0; padding: 0;
+}
+.ordo .outras-formulas { margin-top: 1.2rem; }
+.ordo .outras-formulas summary { font-size: 0.75rem; }
+
 @media (max-width: 720px) {
     body { font-size: 1.12rem; }
     .frontispicio { padding-top: 1.6rem; }

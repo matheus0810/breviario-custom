@@ -99,6 +99,7 @@ function paginaDiaria({ data, liturgia }) {
             <h1 class="titulo-pagina">${tituloRubroNegro(escapar(l.liturgia || 'Liturgia do dia'))}</h1>
             ${l.cor ? `<p class="cor-liturgica"><span class="amostra" aria-hidden="true"></span>Cor litúrgica: ${escapar(l.cor)}</p>` : ''}
             ${fleurao()}
+            <p class="alternar-modo"><a class="botao" href="/missa?data=${escapar(data)}">Exibir liturgia da Missa</a></p>
         </header>
 
         <div class="corpo-missal">
@@ -121,4 +122,4 @@ function paginaDiaria({ data, liturgia }) {
         ${vinhetaFinal()}`;
 }
 
-module.exports = { paginaDiaria };
+module.exports = { paginaDiaria, antifona, cabecalho };
