@@ -1245,24 +1245,18 @@ a:hover { color: var(--rubro-vivo); }
     line-height: 1.15;
     letter-spacing: 0.01em;
 }
-.canon-texto .segunda { font-variant: small-caps; font-size: 1.02em; letter-spacing: .03em; }
 .cruz-canon { color: #c63a2e; font-size: 0.95em; margin: 0 0.05em; cursor: help; }
 .canon-texto .n, .canon-pagina .n { color: #c63a2e; font-weight: 600; }
-.capitular-canon {
-    float: left;
-    width: 10.5rem;
-    margin: 0.45rem 1rem 0.4rem 0;
-    padding: 4px;
-    background: #fdf9ef;
-    border: 1px solid #b8261c;
-    outline: 2px solid #b48a34;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 5px #fdf9ef, 0 0 0 6px rgba(184, 38, 28, .6), 2px 4px 10px rgba(40, 25, 10, .3);
-}
-.capitular-canon img { display: block; width: 100%; height: auto; }
-.capitular-tipo {
-    width: auto; padding: 0; border: 0; outline: 0; box-shadow: none; background: none;
-    font-family: 'IM Fell French Canon', serif; font-size: 4.55em; line-height: 0.82; color: #b8261c;
+/* Capitulares lombardas das sacras (letra em SVG) */
+.versal { float: left; display: block; }
+.versal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.versal .vs-letra { font-family: 'UnifrakturCook', 'UnifrakturMaguntia', serif; font-weight: 700; font-size: 112px; }
+.versal-grande { width: 4.5em; height: 4.5em; margin: 0.1em 0.3em 0 -0.15em; }
+.versal-pequena { width: 2.9em; height: 2.9em; margin: 0.06em 0.18em 0.1em -0.1em; }
+.primeira, .canon-texto .segunda {
+    color: #b8261c;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
 }
 .filigrana-margem {
     position: absolute;
@@ -1288,31 +1282,9 @@ a:hover { color: var(--rubro-vivo); }
 }
 .canon-secao::before, .canon-secao::after { content: '—'; margin: 0 0.6em; opacity: .6; }
 .canon-secao-dia { font-style: italic; font-variant: normal; letter-spacing: 0; }
-.inicial {
-    color: #b8261c;
-    font-family: 'IM Fell French Canon', 'IM Fell DW Pica', serif;
-    font-size: 1.45em;
-    line-height: 0.8;
-}
 .parens { color: #b8261c; }
 .canon-conclusao { margin: 0.35rem 0 0; text-align: right; font-size: 1.12em; }
-.canon-consagracao {
-    margin: 0.7rem 0 0.4rem;
-    text-align: center;
-    font-size: 1.55em;
-    line-height: 1.5;
-    text-wrap: balance;
-}
-[lang="pt-BR"] .canon-consagracao { font-size: 1.06em; letter-spacing: 0.03em; line-height: 1.75; }
 .canon-misterio { margin: 0.3rem 0 0; text-align: center; font-size: 1.35em; font-style: italic; }
-.canon-doxologia {
-    margin: 0.6rem 0 0.4rem;
-    text-align: center;
-    font-size: 1.45em;
-    line-height: 1.5;
-}
-.canon-doxologia::first-letter { color: #b8261c; font-family: 'IM Fell French Canon', serif; font-size: 1.5em; }
-.canon-vinheta { margin: 1.4rem 0 0.4rem; text-align: center; color: #b8261c; font-size: 1.1em; word-spacing: 0.9em; white-space: nowrap; }
 .n-item { font-weight: 700; font-style: normal; }
 .canon-outras { margin: 0.5rem 0 0.2rem; }
 .canon-outras summary {
@@ -1324,6 +1296,89 @@ a:hover { color: var(--rubro-vivo); }
 }
 .canon-pagina-comunhao { margin-top: 3.4rem; }
 .canon-pater::after { content: ''; display: block; clear: both; }
+/* Consagração como sacra de altar */
+.sacra-altar {
+    position: relative;
+    margin: 1rem -1rem 0.3rem;
+    padding: 9px;
+    background: linear-gradient(180deg, #3a1d15, #24120d);
+    border: 10px solid #7d1a12;
+    border-image: repeating-linear-gradient(45deg, #8e1a12 0 6px, #d9b45a 6px 8px, #1c1612 8px 14px, #d9b45a 14px 16px) 10;
+    box-shadow: 0 0 0 1px #5e100a, 0 8px 22px rgba(40, 25, 10, .32);
+}
+.sa-triptico {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 9px;
+    align-items: end;
+    padding: 10px 10px 0;
+}
+.sa-arco {
+    margin: 0;
+    padding: 4px;
+    background: linear-gradient(160deg, #f6e3a4, #b48a34 45%, #f3dc95 60%, #8a6420);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C0 20 22 7 50 0C78 7 100 20 100 40V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C0 20 22 7 50 0C78 7 100 20 100 40V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.sa-arco img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C0 20 22 7 50 0C78 7 100 20 100 40V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V40C0 20 22 7 50 0C78 7 100 20 100 40V100Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.sa-lateral { aspect-ratio: 3 / 4.2; }
+.sa-lateral:first-child img { object-position: 50% 30%; }
+.sa-lateral:last-child img { object-position: 50% 12%; }
+.sa-central { aspect-ratio: 3 / 4.4; }
+.sa-campo {
+    margin-top: 9px;
+    padding: 1.3rem 1.6rem 1.4rem;
+    background: #fbf4e2;
+    border: 1px solid #b8261c;
+    box-shadow: inset 0 0 0 3px #fbf4e2, inset 0 0 0 4px rgba(184, 38, 28, .6);
+}
+.sa-campo > .canon-rubrica:first-child { margin-top: 0; }
+.sacra-altar .canon-texto { font-size: 1.22em; }
+.sa-abertura { margin: 0.55rem 0 0.15rem; text-align: center; font-size: 1.22em; }
+.sa-fecho { margin-top: 0.3rem; }
+.sa-palavras {
+    margin: 0.1rem 0 0.3rem;
+    text-align: center;
+    color: #b8261c;
+    font-family: 'Libre Caslon Text', 'IM Fell DW Pica', serif;
+    font-weight: 700;
+    font-size: 1.26em;
+    line-height: 1.38;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    hyphens: none;
+    -webkit-hyphens: none;
+}
+@media (min-width: 900px) {
+    .sacra-altar { margin-left: -3.4rem; margin-right: -3.4rem; }
+    .sa-campo { padding-left: 2.4rem; padding-right: 2.4rem; }
+}
+.sa-divisa { position: relative; margin: 1.1rem 12% 0.6rem; border-top: 1px solid rgba(184, 38, 28, .7); height: 0; }
+.sa-divisa::after {
+    content: '✠';
+    position: absolute; left: 50%; top: -0.72em;
+    transform: translateX(-50%);
+    padding: 0 0.5em;
+    background: #fbf4e2;
+    color: #b8261c;
+}
+.sa-credito { margin: 0.5rem 0 0.8rem; text-align: center; font-size: 0.68em; font-style: italic; color: var(--tinta-suave); }
+.sa-simples { margin-top: 0.6rem; }
+.sa-simples .sa-campo { margin-top: 0; }
+.canon-doxologia {
+    margin: 0;
+    text-align: center;
+    font-size: 1.4em;
+    line-height: 1.5;
+}
+.canon-doxologia::first-line { color: #b8261c; }
 .canon-rubrica-fim { margin: 0.9rem 0 0.3rem; break-before: avoid; }
 .canon-aclamacao { margin: 0; text-align: center; font-weight: 600; font-size: 1.12em; break-inside: avoid; }
 .reclamante {
@@ -1385,9 +1440,7 @@ a:hover { color: var(--rubro-vivo); }
     .orelha { display: none; }
     .canon-corrente { font-size: 0.5rem; letter-spacing: 0.14em; }
     .capitular-canon { width: 5.6rem; margin-right: 0.7rem; }
-    .canon-consagracao { font-size: 1.3em; }
-    [lang="pt-BR"] .canon-consagracao { font-size: 0.98em; letter-spacing: 0.01em; }
-    .faixa-canon .fc-titulo { font-size: 1.9rem; }
+        [lang="pt-BR"]     .faixa-canon .fc-titulo { font-size: 1.9rem; }
 
     .sacra-prefacio { margin: 2.4rem -0.4rem 0; padding: 1.8rem 1rem 1.6rem; }
     .bilingue { grid-template-columns: 1fr; }

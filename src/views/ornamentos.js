@@ -272,21 +272,10 @@ function gravuraCanon() {
 }
 
 /*
- * Título, capitulares e margem do Cânon — recortes de iluminuras verdadeiras
- * (Cleveland Museum of Art, domínio público CC0):
- *  - “T” do Te igitur, faixa e barra de folhagem: Missal Caporali, fol. 186,
- *    Bartolomeo Caporali, Perúgia, 1469 (2006.154.186.a);
- *  - “P” com um sacerdote que celebra a Missa: folha de missal de Beauvais,
- *    c. 1300 (1982.141).
+ * Faixas do título e barra de folhagem da margem do Cânon — recortes do Missal
+ * Caporali, fol. 186 (Bartolomeo Caporali, Perúgia, 1469; Cleveland Museum of
+ * Art, 2006.154.186.a, domínio público CC0).
  */
-const CAPITULARES = {
-    T: { src: '/static/canon/capitular-t.webp', w: 380, h: 481 },
-    P: { src: '/static/canon/capitular-p.webp', w: 380, h: 377 },
-    // “P” do Pai-Nosso: um homem ajoelhado fala com Deus Pai — Bíblia de Toulouse(?),
-    // c. 1275–1300, fol. 440v (2008.2.440.b)
-    Pater: { src: '/static/canon/capitular-pater.webp', w: 380, h: 403 },
-};
-
 /** Título “Canon Missæ” entre duas faixas de folhagem iluminada. */
 function faixaCanon(titulo = '<span class="rubra">C</span>anon <span class="rubra">M</span>issæ') {
     const faixa = '<img class="fc-faixa" src="/static/canon/faixa.webp" width="1000" height="81" alt="" loading="lazy" decoding="async">';
@@ -297,11 +286,22 @@ function faixaCanon(titulo = '<span class="rubra">C</span>anon <span class="rubr
 </div>`;
 }
 
-/** Capitular iluminada do Cânon, emoldurada. */
-function capitularCanon(letra) {
-    const c = CAPITULARES[letra];
-    if (!c) return `<span class="capitular-canon capitular-tipo" aria-hidden="true">${letra}</span>`;
-    return `<span class="capitular-canon capitular-${letra.toLowerCase()}" aria-hidden="true"><img src="${c.src}" width="${c.w}" height="${c.h}" alt="" loading="lazy" decoding="async"></span>`;
+/*
+ * Capitular “lombarda” das sacras de altar: letra gótica vermelha, em degradê,
+ * com filete branco por dentro e contorno escuro. Cada uma leva ids próprios,
+ * porque o texto em português ou em latim fica oculto (display: none) e um
+ * degradê definido num bloco oculto não seria pintado no outro.
+ */
+let versais = 0;
+function capitularCanon(letra, tamanho = 'grande') {
+    const id = `vg${++versais}`;
+    const t = (extra) => `<text x="60" y="99" text-anchor="middle" class="vs-letra" ${extra}>${letra}</text>`;
+    return `<span class="versal versal-${tamanho}" aria-hidden="true"><svg viewBox="0 0 120 120">
+        <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d23c2b"/><stop offset=".55" stop-color="#b3241a"/><stop offset="1" stop-color="#8e1a12"/></linearGradient></defs>
+        ${t('fill="none" stroke="#fdf9ef" stroke-width="7"')}
+        ${t(`fill="url(#${id})" stroke="#5e100a" stroke-width="1.6" paint-order="stroke"`)}
+        ${t('class="vs-letra vs-filete" fill="none" stroke="#fff3e6" stroke-width=".9" transform="translate(60 60) scale(.93) translate(-60 -60)"')}
+    </svg></span>`;
 }
 
 /** Barra de folhagem iluminada que desce pela margem do texto. */

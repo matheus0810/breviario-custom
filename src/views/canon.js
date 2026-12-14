@@ -23,15 +23,43 @@ const cruz = '<span class="cruz-canon" title="Sinal da cruz">✠</span>';
 const N = '<span class="n">N.</span>';
 /** Parênteses vermelhos: o que se pode omitir. */
 const par = (t) => `<span class="parens">(</span>${t}<span class="parens">)</span>`;
-/** Primeira letra de cada oração em vermelho, como nos missais impressos. */
-const ini = (t) => `<span class="inicial">${t[0]}</span>${t.slice(1)}`;
+/**
+ * Início de cada oração, como nas sacras: capitular lombarda vermelha de duas
+ * linhas e o resto da primeira palavra em versaletes vermelhos.
+ */
+const ini = (t) => {
+    const m = t.match(/^(\S)([^\s,:;.<]*)([\s\S]*)$/);
+    return `${capitularCanon(m[1], 'pequena')}<span class="sr">${m[1]}</span><span class="primeira">${m[2]}</span>${m[3]}`;
+};
 const conclusao = (t) => `<p class="canon-conclusao">${par(t)}</p>`;
 const aclamacao = (t) => `<p class="canon-aclamacao"><span class="r">℟.</span> ${t}</p>`;
-const consagracao = (linhas) => `<p class="canon-consagracao">${linhas.join('<br>')}</p>`;
+/** Palavras do Senhor, como nas sacras: a abertura em preto e a fórmula em versais vermelhas. */
+const consagracao = (abertura, linhas, fecho = '') => `
+        <p class="sa-abertura">${abertura}</p>
+        <p class="sa-palavras">${linhas.join('<br>')}</p>
+        ${fecho ? `<p class="sa-abertura sa-fecho">${fecho}</p>` : ''}`;
 const misterio = (t) => `<p class="canon-misterio">${t}</p>`;
-const doxologia = (linhas) => `<p class="canon-doxologia">${linhas.join('<br>')}</p>`;
-const vinheta = '<p class="canon-vinheta" aria-hidden="true">✠ ✠ ✠</p>';
-const capitular = (chave, letra, resto, html) => `${capitularCanon(chave)}<span class="sr">${letra}</span><span class="segunda">${resto}</span>${html}`;
+const doxologia = (linhas) => `<div class="sacra-altar sa-simples"><div class="sa-campo"><p class="canon-doxologia">${linhas.join('<br>')}</p></div></div>`;
+const capitular = (letra, resto, html) => `${capitularCanon(letra)}<span class="sr">${letra}</span><span class="segunda">${resto}</span>${html}`;
+
+/*
+ * A consagração como uma sacra de altar: moldura, tríptico de arcos góticos com
+ * iluminuras verdadeiras (Cleveland Museum of Art, domínio público CC0) e o
+ * relato da instituição no campo de pergaminho.
+ */
+const ARCOS = [
+    { img: 'sacra-ceia', w: 640, h: 510, lado: 'lateral', alt: 'A Última Ceia' },
+    { img: 'sacra-gregorio', w: 560, h: 830, lado: 'central', alt: 'A Missa de São Gregório: Cristo aparece sobre o altar no momento da consagração' },
+    { img: 'sacra-ressurreicao', w: 420, h: 808, lado: 'lateral', alt: 'A Ressurreição' }
+];
+const sacra = (conteudo) => `
+        <div class="sacra-altar">
+            <div class="sa-triptico">
+                ${ARCOS.map((a) => `<figure class="sa-arco sa-${a.lado}"><img src="/static/canon/${a.img}.webp" width="${a.w}" height="${a.h}" alt="${a.alt}" loading="lazy" decoding="async"></figure>`).join('')}
+            </div>
+            <div class="sa-campo">${conteudo}</div>
+        </div>
+        <p class="sa-credito">A Última Ceia, Simon Bening, Bruges, c. 1525–30 · A Missa de São Gregório, Horas de Isabel, a Católica, c. 1500 · A Ressurreição, Francesco d’Antonio del Chierico, Florença, c. 1470–75 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
 
 /** Aclamação da assembleia (só no Missal do Brasil). */
 const assembleia = (t) => `${rubC('A assembleia aclama:', 'canon-rubrica-fim')}${aclamacao(t)}`;
@@ -126,7 +154,7 @@ function canonPt(proprio) {
         ${rubC('O sacerdote, de braços abertos, diz:')}
         <div class="canon-corpo">
             ${filigranaMargem()}
-            ${texto(capitular('P', 'P', 'ai', ` de misericórdia, a quem sobem nossos louvores, suplicantes, vos rogamos e pedimos por Jesus Cristo, vosso Filho e Senhor nosso, ${rub('une as mãos e traça o sinal da cruz, ao mesmo tempo que sobre o pão e o cálice, dizendo:')} que aceiteis e abençoeis ${cruz} estes dons, estas oferendas, este sacrifício puro e santo, ${rub('de braços abertos, prossegue:')} que oferecemos, antes de tudo, pela vossa Igreja santa e católica: concedei-lhe paz e proteção, unindo-a num só corpo e governando-a por toda a terra, em comunhão com o vosso servo o Papa ${N}, o nosso Bispo ${N}, e todos os que guardam a fé católica que receberam dos Apóstolos.`))}
+            ${texto(capitular('P', 'ai', ` de misericórdia, a quem sobem nossos louvores, suplicantes, vos rogamos e pedimos por Jesus Cristo, vosso Filho e Senhor nosso, ${rub('une as mãos e traça o sinal da cruz, ao mesmo tempo que sobre o pão e o cálice, dizendo:')} que aceiteis e abençoeis ${cruz} estes dons, estas oferendas, este sacrifício puro e santo, ${rub('de braços abertos, prossegue:')} que oferecemos, antes de tudo, pela vossa Igreja santa e católica: concedei-lhe paz e proteção, unindo-a num só corpo e governando-a por toda a terra, em comunhão com o vosso servo o Papa ${N}, o nosso Bispo ${N}, e todos os que guardam a fé católica que receberam dos Apóstolos.`))}
             ${assembleia('Abençoai nossa oferenda, ó Senhor!')}
         </div>
 
@@ -152,18 +180,18 @@ function canonPt(proprio) {
         ${rubC('Une as mãos.')}
         ${assembleia('Enviai o vosso Espírito Santo!')}
 
-        ${vinheta}
         ${rubC('O relato da instituição da Eucaristia seja proferido de modo claro e audível, como requer a sua natureza.')}
-        ${texto(`${ini('Na')} véspera de sua paixão, ${rub('toma o pão e, mantendo-o um pouco elevado acima do altar, prossegue:')} ele tomou o pão em suas santas e veneráveis mãos, ${rub('eleva os olhos,')} elevou os olhos ao céu, a vós, ó Pai todo-poderoso, pronunciou a bênção de ação de graças, partiu o pão e o deu a seus discípulos, dizendo:`)}
-        ${rubC('inclina-se levemente')}
-        ${consagracao(['TOMAI, TODOS, E COMEI:', 'ISTO É O MEU CORPO,', 'QUE SERÁ ENTREGUE POR VÓS.'])}
-        ${rubC('Mostra ao povo a hóstia consagrada, coloca na patena e genuflete em adoração.')}
-        ${rubC('Então prossegue:')}
-        ${texto(`${ini('Do')} mesmo modo, no fim da Ceia, ${rub('toma o cálice nas mãos e, mantendo-o um pouco elevado acima do altar, prossegue:')} ele tomou este precioso cálice em suas santas e veneráveis mãos, pronunciou novamente a bênção de ação de graças e o deu a seus discípulos, dizendo:`)}
-        ${rubC('inclina-se levemente')}
-        ${consagracao(['TOMAI, TODOS, E BEBEI:', 'ESTE É O CÁLICE DO MEU SANGUE,', 'O SANGUE DA NOVA E ETERNA ALIANÇA,', 'QUE SERÁ DERRAMADO', 'POR VÓS E POR TODOS', 'PARA REMISSÃO DOS PECADOS.', 'FAZEI ISTO EM MEMÓRIA DE MIM.'])}
-        ${rubC('Mostra o cálice ao povo, coloca-o sobre o corporal e genuflete em adoração.')}
-        ${vinheta}
+        ${sacra(`
+            ${texto(`${ini('Na')} véspera de sua paixão, ${rub('toma o pão e, mantendo-o um pouco elevado acima do altar, prossegue:')} ele tomou o pão em suas santas e veneráveis mãos, ${rub('eleva os olhos,')} elevou os olhos ao céu, a vós, ó Pai todo-poderoso, pronunciou a bênção de ação de graças, partiu o pão e o deu a seus discípulos, dizendo:`)}
+            ${rubC('inclina-se levemente')}
+            ${consagracao('TOMAI, TODOS, E COMEI:', ['ISTO É O MEU CORPO,', 'QUE SERÁ ENTREGUE POR VÓS.'])}
+            ${rubC('Mostra ao povo a hóstia consagrada, coloca na patena e genuflete em adoração.')}
+            <p class="sa-divisa" aria-hidden="true"></p>
+            ${rubC('Então prossegue:')}
+            ${texto(`${ini('Do')} mesmo modo, no fim da Ceia, ${rub('toma o cálice nas mãos e, mantendo-o um pouco elevado acima do altar, prossegue:')} ele tomou este precioso cálice em suas santas e veneráveis mãos, pronunciou novamente a bênção de ação de graças e o deu a seus discípulos, dizendo:`)}
+            ${rubC('inclina-se levemente')}
+            ${consagracao('TOMAI, TODOS, E BEBEI:', ['ESTE É O CÁLICE DO MEU SANGUE,', 'O SANGUE DA NOVA E ETERNA ALIANÇA,', 'QUE SERÁ DERRAMADO', 'POR VÓS E POR TODOS', 'PARA REMISSÃO DOS PECADOS.'], 'FAZEI ISTO EM MEMÓRIA DE MIM.')}
+            ${rubC('Mostra o cálice ao povo, coloca-o sobre o corporal e genuflete em adoração.')}`)}
 
         ${rubC('Em seguida, diz:')}
         ${misterio('Mistério da fé!')}
@@ -219,7 +247,7 @@ function canonLa(proprio) {
         ${rubC('Sacerdos, manibus extensis, dicit:')}
         <div class="canon-corpo">
             ${filigranaMargem()}
-            ${texto(capitular('T', 'T', 'e', ` ígitur, clementíssime Pater, per Iesum Christum, Fílium tuum, Dóminum nostrum, súpplices rogámus ac pétimus, ${rub('iungit manus et dicit:')} uti accépta hábeas ${rub('signat semel super panem et calicem simul, dicens:')} et benedícas ${cruz} hæc dona, hæc múnera, hæc sancta sacrifícia illibáta, ${rub('extensis manibus prosequitur:')} in primis, quæ tibi offérimus pro Ecclésia tua sancta cathólica: quam pacificáre, custodíre, adunáre et régere dignéris toto orbe terrárum: una cum fámulo tuo Papa nostro ${N} et Antístite nostro ${N} et ómnibus orthodóxis atque cathólicæ et apostólicæ fídei cultóribus.`))}
+            ${texto(capitular('T', 'e', ` ígitur, clementíssime Pater, per Iesum Christum, Fílium tuum, Dóminum nostrum, súpplices rogámus ac pétimus, ${rub('iungit manus et dicit:')} uti accépta hábeas ${rub('signat semel super panem et calicem simul, dicens:')} et benedícas ${cruz} hæc dona, hæc múnera, hæc sancta sacrifícia illibáta, ${rub('extensis manibus prosequitur:')} in primis, quæ tibi offérimus pro Ecclésia tua sancta cathólica: quam pacificáre, custodíre, adunáre et régere dignéris toto orbe terrárum: una cum fámulo tuo Papa nostro ${N} et Antístite nostro ${N} et ómnibus orthodóxis atque cathólicæ et apostólicæ fídei cultóribus.`))}
         </div>
 
         ${secao('Commemoratio pro vivis')}
@@ -241,18 +269,18 @@ function canonLa(proprio) {
         ${texto(`${ini('Quam')} oblatiónem tu, Deus, in ómnibus, quǽsumus, benedíctam, adscríptam, ratam, rationábilem, acceptabilémque fácere dignéris: ut nobis Corpus et Sanguis fiat dilectíssimi Fílii tui, Dómini nostri Iesu Christi.`)}
         ${rubC('Iungit manus.')}
 
-        ${vinheta}
         ${rubC('In formulis quæ sequuntur, verba Domini proferantur distincte et aperte, prouti natura eorundem verborum requirit.')}
-        ${texto(`${ini('Qui')}, prídie quam paterétur, ${rub('accipit panem, eumque parum elevatum super altare tenens, prosequitur:')} accépit panem in sanctas ac venerábiles manus suas, ${rub('elevat oculos,')} et elevátis óculis in cælum ad te Deum Patrem suum omnipoténtem, tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
-        ${rubC('parum se inclinat')}
-        ${consagracao(['Accípite et manducáte ex hoc omnes:', 'hoc est enim Corpus meum,', 'quod pro vobis tradétur.'])}
-        ${rubC('Hostiam consecratam ostendit populo, reponit super patenam, et genuflexus adorat.')}
-        ${rubC('Postea prosequitur:')}
-        ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('accipit calicem, eumque parum elevatum super altare tenens, prosequitur:')} accípiens et hunc præclárum cálicem in sanctas ac venerábiles manus suas, item tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
-        ${rubC('parum se inclinat')}
-        ${consagracao(['Accípite et bíbite ex eo omnes:', 'hic est enim calix Sánguinis mei', 'novi et ætérni testaménti,', 'qui pro vobis et pro multis effundétur', 'in remissiónem peccatórum.', 'Hoc fácite in meam commemoratiónem.'])}
-        ${rubC('Calicem ostendit populo, deponit super corporale, et genuflexus adorat.')}
-        ${vinheta}
+        ${sacra(`
+            ${texto(`${ini('Qui')}, prídie quam paterétur, ${rub('accipit panem, eumque parum elevatum super altare tenens, prosequitur:')} accépit panem in sanctas ac venerábiles manus suas, ${rub('elevat oculos,')} et elevátis óculis in cælum ad te Deum Patrem suum omnipoténtem, tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
+            ${rubC('parum se inclinat')}
+            ${consagracao('Accípite et manducáte ex hoc omnes:', ['HOC EST ENIM CORPUS MEUM,', 'QUOD PRO VOBIS TRADÉTUR.'])}
+            ${rubC('Hostiam consecratam ostendit populo, reponit super patenam, et genuflexus adorat.')}
+            <p class="sa-divisa" aria-hidden="true"></p>
+            ${rubC('Postea prosequitur:')}
+            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('accipit calicem, eumque parum elevatum super altare tenens, prosequitur:')} accípiens et hunc præclárum cálicem in sanctas ac venerábiles manus suas, item tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
+            ${rubC('parum se inclinat')}
+            ${consagracao('Accípite et bíbite ex eo omnes:', ['HIC EST ENIM CALIX SÁNGUINIS MEI', 'NOVI ET ÆTÉRNI TESTAMÉNTI,', 'QUI PRO VOBIS ET PRO MULTIS EFFUNDÉTUR', 'IN REMISSIÓNEM PECCATÓRUM.'], 'Hoc fácite in meam commemoratiónem.')}
+            ${rubC('Calicem ostendit populo, deponit super corporale, et genuflexus adorat.')}`)}
 
         ${rubC('Deinde dicit:')}
         ${misterio('Mystérium fídei.')}
@@ -316,7 +344,7 @@ function comunhaoPt() {
         </details>
         ${rubC('O sacerdote abre os braços e prossegue com o povo:')}
         <div class="canon-corpo">
-            ${texto(capitular('Pater', 'P', 'ai', ' nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino, seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.'), 'canon-pater')}
+            ${texto(capitular('P', 'ai', ' nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino, seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.'), 'canon-pater')}
         </div>`;
 }
 
@@ -327,7 +355,7 @@ function comunhaoLa() {
         ${texto(`${ini('Præcéptis')} salutáribus móniti, et divína institutióne formáti, audémus dícere:`)}
         ${rubC('Extendit manus et, una cum populo, pergit:')}
         <div class="canon-corpo">
-            ${texto(capitular('Pater', 'P', 'ater', ' noster, qui es in cælis: sanctificétur nomen tuum; advéniat regnum tuum; fiat volúntas tua, sicut in cælo, et in terra. Panem nostrum cotidiánum da nobis hódie; et dimítte nobis débita nostra, sicut et nos dimíttimus debitóribus nostris; et ne nos indúcas in tentatiónem; sed líbera nos a malo.'), 'canon-pater')}
+            ${texto(capitular('P', 'ater', ' noster, qui es in cælis: sanctificétur nomen tuum; advéniat regnum tuum; fiat volúntas tua, sicut in cælo, et in terra. Panem nostrum cotidiánum da nobis hódie; et dimítte nobis débita nostra, sicut et nos dimíttimus debitóribus nostris; et ne nos indúcas in tentatiónem; sed líbera nos a malo.'), 'canon-pater')}
         </div>`);
 }
 
