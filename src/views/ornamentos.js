@@ -271,49 +271,39 @@ function gravuraCanon() {
 </figure>`;
 }
 
-/** Faixa enrolada com o título “Canon Missæ”. */
+/*
+ * Título, capitulares e margem do Cânon — recortes de iluminuras verdadeiras
+ * (Cleveland Museum of Art, domínio público CC0):
+ *  - “T” do Te igitur, faixa e barra de folhagem: Missal Caporali, fol. 186,
+ *    Bartolomeo Caporali, Perúgia, 1469 (2006.154.186.a);
+ *  - “P” com um sacerdote que celebra a Missa: folha de missal de Beauvais,
+ *    c. 1300 (1982.141).
+ */
+const CAPITULARES = {
+    T: { src: '/static/canon/capitular-t.webp', w: 380, h: 481 },
+    P: { src: '/static/canon/capitular-p.webp', w: 380, h: 377 },
+};
+
+/** Título “Canon Missæ” entre duas faixas de folhagem iluminada. */
 function faixaCanon() {
-    const trevos = (y) => Array.from({ length: 9 }, (_, i) => {
-        const x = 118 + i * 41;
-        return `<g transform="translate(${x} ${y})"><circle cx="0" cy="-2.4" r="2.2"/><circle cx="2.4" cy="1.4" r="2.2"/><circle cx="-2.4" cy="1.4" r="2.2"/></g>`;
-    }).join('');
-    return `<div class="faixa-canon" role="heading" aria-level="2" aria-label="Canon Missæ">
-    <svg viewBox="0 0 560 124" aria-hidden="true">
-        <!-- pontas enroladas -->
-        <path class="fc-verso" d="M22 46h72v52H22l18-26z"/>
-        <path class="fc-verso" d="M538 46h-72v52h72l-18-26z"/>
-        <path class="fc-dobra" d="M94 98l-14 12V60l14-14zM466 98l14 12V60l-14-14z"/>
-        <path class="fc-fita" d="M80 22h400v88H80z"/>
-        <path class="fc-filete" d="M86 30h388M86 102h388"/>
-        <g class="fc-ramo">
-            <path d="M92 38c30 8 46-6 70 0s40 8 70 0 46-6 70 0 46 8 70 0 40-6 76 0" fill="none"/>
-            <path d="M92 94c30-8 46 6 70 0s40-8 70 0 46 6 70 0 46-8 70 0 40 6 76 0" fill="none"/>
-        </g>
-        <g class="fc-trevos">${trevos(40)}${trevos(92)}</g>
-        <g class="fc-cruz"><path d="M42 66h6v-6h4v6h6v4h-6v6h-4v-6h-6z"/><path d="M502 66h6v-6h4v6h6v4h-6v6h-4v-6h-6z"/></g>
-        <text x="280" y="83" text-anchor="middle" class="fc-titulo"><tspan class="rubra">C</tspan>anon <tspan class="rubra">M</tspan>issæ</text>
-    </svg>
+    const faixa = '<img class="fc-faixa" src="/static/canon/faixa.webp" width="1000" height="81" alt="" loading="lazy" decoding="async">';
+    return `<div class="faixa-canon">
+    ${faixa}
+    <h2 class="fc-titulo"><span class="rubra">C</span>anon <span class="rubra">M</span>issæ</h2>
+    ${faixa}
 </div>`;
 }
 
-/** Capitular do Cânon, em tipo de chumbo grande e tinta vermelha, como nos missais impressos. */
+/** Capitular iluminada do Cânon, emoldurada. */
 function capitularCanon(letra) {
-    return `<span class="capitular-canon" aria-hidden="true">${letra}</span>`;
+    const c = CAPITULARES[letra];
+    if (!c) return `<span class="capitular-canon capitular-tipo" aria-hidden="true">${letra}</span>`;
+    return `<span class="capitular-canon capitular-${letra.toLowerCase()}" aria-hidden="true"><img src="${c.src}" width="${c.w}" height="${c.h}" alt="" loading="lazy" decoding="async"></span>`;
 }
 
-/** Filigrana vermelha que desce pela margem a partir da capitular. */
+/** Barra de folhagem iluminada que desce pela margem do texto. */
 function filigranaMargem() {
-    const voltas = Array.from({ length: 7 }, (_, i) => {
-        const y = 30 + i * 52;
-        const lado = i % 2 ? 1 : -1;
-        return `<path d="M20 ${y}c${10 * lado} 4 ${14 * lado} 14 ${6 * lado} 20s${-12 * lado}-2 ${-8 * lado}-10"/>
-            <path class="fm-folha" d="M20 ${y + 26}c${6 * -lado}-2 ${9 * -lado} 2 ${10 * -lado} 6c${-5 * -lado} 1 ${-8 * -lado}-1 ${-10 * -lado}-6z"/>`;
-    }).join('');
-    return `<svg class="filigrana-margem" viewBox="0 0 40 420" aria-hidden="true">
-        <path d="M20 0v420"/><path d="M17 0v420" class="fm-fina"/>
-        ${voltas}
-        <circle cx="20" cy="412" r="3" class="fm-folha"/><path class="fm-folha" d="M20 400l5 8-5 8-5-8z"/>
-    </svg>`;
+    return '<span class="filigrana-margem" aria-hidden="true"></span>';
 }
 
 module.exports = { gravuraCanon, faixaCanon, capitularCanon, filigranaMargem, vereDignum, faixaSanctus, cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, evangelista, tituloRubroNegro };

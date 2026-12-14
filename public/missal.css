@@ -1198,17 +1198,18 @@ a:hover { color: var(--rubro-vivo); }
     border-bottom: 1px solid rgba(198, 58, 46, .55);
     padding-bottom: 0.3rem;
 }
-.faixa-canon { margin: 0.9rem auto 0.3rem; max-width: 30rem; }
-.faixa-canon svg { display: block; width: 100%; height: auto; overflow: visible; }
-.faixa-canon .fc-fita { fill: #fdf9ef; stroke: #1c1612; stroke-width: 1.6; }
-.faixa-canon .fc-verso { fill: #efe3c7; stroke: #1c1612; stroke-width: 1.4; }
-.faixa-canon .fc-dobra { fill: #c9b994; stroke: #1c1612; stroke-width: 1.2; }
-.faixa-canon .fc-filete { stroke: #1c1612; stroke-width: .8; }
-.faixa-canon .fc-ramo path { stroke: #c63a2e; stroke-width: 1; }
-.faixa-canon .fc-trevos { fill: #c63a2e; }
-.faixa-canon .fc-cruz path { fill: #c63a2e; }
-.faixa-canon .fc-titulo { font-family: 'UnifrakturMaguntia', serif; font-size: 44px; fill: #1c1612; }
-.faixa-canon .fc-titulo .rubra { fill: #c63a2e; }
+.faixa-canon { margin: 1rem auto 0.6rem; max-width: 27rem; text-align: center; }
+.faixa-canon .fc-faixa { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgba(40, 25, 10, .25); }
+.faixa-canon .fc-titulo {
+    margin: 0.35rem 0 0.25rem;
+    font-family: 'IM Fell French Canon', 'IM Fell DW Pica', serif;
+    font-weight: 400;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    color: #1c1612;
+}
+.faixa-canon .fc-titulo .rubra { color: #b8261c; }
 
 .canon-sub {
     margin: 0 0 0.9rem;
@@ -1249,24 +1250,30 @@ a:hover { color: var(--rubro-vivo); }
 .canon-texto .n, .canon-pagina .n { color: #c63a2e; font-weight: 600; }
 .capitular-canon {
     float: left;
-    font-family: 'IM Fell French Canon', 'IM Fell DW Pica', serif;
-    font-size: 4.55em;
-    line-height: 0.82;
-    margin: 0.06em 0.08em 0 -0.02em;
-    color: #b8261c;
+    width: 10.5rem;
+    margin: 0.45rem 1rem 0.4rem 0;
+    padding: 4px;
+    background: #fdf9ef;
+    border: 1px solid #b8261c;
+    outline: 2px solid #b48a34;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #fdf9ef, 0 0 0 6px rgba(184, 38, 28, .6), 2px 4px 10px rgba(40, 25, 10, .3);
+}
+.capitular-canon img { display: block; width: 100%; height: auto; }
+.capitular-tipo {
+    width: auto; padding: 0; border: 0; outline: 0; box-shadow: none; background: none;
+    font-family: 'IM Fell French Canon', serif; font-size: 4.55em; line-height: 0.82; color: #b8261c;
 }
 .filigrana-margem {
     position: absolute;
-    left: -2.15rem;
-    top: 0;
-    width: 1.6rem;
-    height: 100%;
-    max-height: 26rem;
-    column-span: none;
+    left: -1.62rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 1.05rem;
+    max-height: 30rem;
+    background: url(/static/canon/margem.webp) repeat-y center top / 100% auto;
+    box-shadow: 0 0 0 1px rgba(180, 138, 52, .7), 1px 2px 4px rgba(40, 25, 10, .25);
 }
-.filigrana-margem path, .filigrana-margem circle { fill: none; stroke: #c63a2e; stroke-width: 1.1; }
-.filigrana-margem .fm-fina { stroke-width: .5; }
-.filigrana-margem .fm-folha { fill: #c63a2e; }
 .canon-rubrica-fim { margin: 0.9rem 0 0.3rem; break-before: avoid; }
 .canon-aclamacao { margin: 0; text-align: center; font-weight: 600; font-size: 1.12em; break-inside: avoid; }
 .reclamante {
@@ -1327,6 +1334,8 @@ a:hover { color: var(--rubro-vivo); }
     .filigrana-margem { display: none; }
     .orelha { display: none; }
     .canon-corrente { font-size: 0.5rem; letter-spacing: 0.14em; }
+    .capitular-canon { width: 7rem; margin-right: 0.75rem; }
+    .faixa-canon .fc-titulo { font-size: 1.9rem; }
 
     .sacra-prefacio { margin: 2.4rem -0.4rem 0; padding: 1.8rem 1rem 1.6rem; }
     .bilingue { grid-template-columns: 1fr; }
