@@ -1274,6 +1274,56 @@ a:hover { color: var(--rubro-vivo); }
     background: url(/static/canon/margem.webp) repeat-y center top / 100% auto;
     box-shadow: 0 0 0 1px rgba(180, 138, 52, .7), 1px 2px 4px rgba(40, 25, 10, .25);
 }
+/* Resto do Cânon e Pai-Nosso */
+.canon-texto + .canon-texto { margin-top: 0.7rem; }
+.canon-pagina .canon-rubrica { margin-top: 0.9rem; }
+.canon-pagina .canon-rubrica.canon-ou { margin: 0.5rem 0 0.2rem; }
+.canon-secao {
+    margin: 1.9rem 0 0.6rem;
+    text-align: center;
+    color: #b8261c;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    font-size: 1.02em;
+}
+.canon-secao::before, .canon-secao::after { content: '—'; margin: 0 0.6em; opacity: .6; }
+.canon-secao-dia { font-style: italic; font-variant: normal; letter-spacing: 0; }
+.inicial {
+    color: #b8261c;
+    font-family: 'IM Fell French Canon', 'IM Fell DW Pica', serif;
+    font-size: 1.45em;
+    line-height: 0.8;
+}
+.parens { color: #b8261c; }
+.canon-conclusao { margin: 0.35rem 0 0; text-align: right; font-size: 1.12em; }
+.canon-consagracao {
+    margin: 0.7rem 0 0.4rem;
+    text-align: center;
+    font-size: 1.55em;
+    line-height: 1.5;
+    text-wrap: balance;
+}
+[lang="pt-BR"] .canon-consagracao { font-size: 1.06em; letter-spacing: 0.03em; line-height: 1.75; }
+.canon-misterio { margin: 0.3rem 0 0; text-align: center; font-size: 1.35em; font-style: italic; }
+.canon-doxologia {
+    margin: 0.6rem 0 0.4rem;
+    text-align: center;
+    font-size: 1.45em;
+    line-height: 1.5;
+}
+.canon-doxologia::first-letter { color: #b8261c; font-family: 'IM Fell French Canon', serif; font-size: 1.5em; }
+.canon-vinheta { margin: 1.4rem 0 0.4rem; text-align: center; color: #b8261c; font-size: 1.1em; word-spacing: 0.9em; white-space: nowrap; }
+.n-item { font-weight: 700; font-style: normal; }
+.canon-outras { margin: 0.5rem 0 0.2rem; }
+.canon-outras summary {
+    cursor: pointer;
+    color: #b8261c;
+    font-style: italic;
+    font-size: 0.92em;
+    text-align: center;
+}
+.canon-pagina-comunhao { margin-top: 3.4rem; }
+.canon-pater::after { content: ''; display: block; clear: both; }
 .canon-rubrica-fim { margin: 0.9rem 0 0.3rem; break-before: avoid; }
 .canon-aclamacao { margin: 0; text-align: center; font-weight: 600; font-size: 1.12em; break-inside: avoid; }
 .reclamante {
@@ -1334,7 +1384,9 @@ a:hover { color: var(--rubro-vivo); }
     .filigrana-margem { display: none; }
     .orelha { display: none; }
     .canon-corrente { font-size: 0.5rem; letter-spacing: 0.14em; }
-    .capitular-canon { width: 7rem; margin-right: 0.75rem; }
+    .capitular-canon { width: 5.6rem; margin-right: 0.7rem; }
+    .canon-consagracao { font-size: 1.3em; }
+    [lang="pt-BR"] .canon-consagracao { font-size: 0.98em; letter-spacing: 0.01em; }
     .faixa-canon .fc-titulo { font-size: 1.9rem; }
 
     .sacra-prefacio { margin: 2.4rem -0.4rem 0; padding: 1.8rem 1rem 1.6rem; }

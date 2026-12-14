@@ -282,14 +282,17 @@ function gravuraCanon() {
 const CAPITULARES = {
     T: { src: '/static/canon/capitular-t.webp', w: 380, h: 481 },
     P: { src: '/static/canon/capitular-p.webp', w: 380, h: 377 },
+    // “P” do Pai-Nosso: um homem ajoelhado fala com Deus Pai — Bíblia de Toulouse(?),
+    // c. 1275–1300, fol. 440v (2008.2.440.b)
+    Pater: { src: '/static/canon/capitular-pater.webp', w: 380, h: 403 },
 };
 
 /** Título “Canon Missæ” entre duas faixas de folhagem iluminada. */
-function faixaCanon() {
+function faixaCanon(titulo = '<span class="rubra">C</span>anon <span class="rubra">M</span>issæ') {
     const faixa = '<img class="fc-faixa" src="/static/canon/faixa.webp" width="1000" height="81" alt="" loading="lazy" decoding="async">';
     return `<div class="faixa-canon">
     ${faixa}
-    <h2 class="fc-titulo"><span class="rubra">C</span>anon <span class="rubra">M</span>issæ</h2>
+    <h2 class="fc-titulo">${titulo}</h2>
     ${faixa}
 </div>`;
 }

@@ -10,7 +10,7 @@ duplo como as sacras de altar.
 | Endereço | Conteúdo |
 | --- | --- |
 | `/` | Liturgia diária: antífonas, orações, leituras, salmo e evangelho da Missa |
-| `/missa` | Ordinário da Missa com o próprio do dia (por ora, dos Ritos Iniciais até o início do Cânon Romano, em português ou latim) |
+| `/missa` | Ordinário da Missa com o próprio do dia (por ora, dos Ritos Iniciais ao Pai-Nosso, com o Cânon Romano inteiro em português ou latim) |
 | `/liturgia?hora=…` | Liturgia das Horas: `invitatorio`, `laudes`, `vesperas`, `completas` |
 
 Todas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`
@@ -21,6 +21,10 @@ Em `/missa`, o Glória aparece ou não conforme o dia (solenidades, festas,
 oitavas e domingos fora do Advento e da Quaresma), e o Creio aos domingos e solenidades. As rubricas são só as
 oficiais do Missal Romano (3ª edição típica, tradução CNBB); a indicação
 "Hoje:" é do site, em estilo distinto.
+No Cânon, o *Communicantes* e o *Hanc igitur* mudam sozinhos conforme o dia
+(Natal e oitava, Epifania, Oitava da Páscoa, Ascensão, Pentecostes e, em
+português, o próprio dos domingos). O latim segue o Missale Romanum (2002) e
+o português, o Missal Romano da CNBB (2023), com as aclamações da assembleia.
 
 ## Fontes
 
@@ -32,7 +36,7 @@ As respostas ficam 6 h em cache na memória do servidor.
 
 Os evangelistas (`public/evangelistas/`) são recortes de uma foto de vitral de acervo público.
 
-A iluminura do Cânon (`public/canon/`) é *A Crucifixão*, frontispício do Cânon de um missal do Mestre de Otto van Moerdrecht (Utrecht, c. 1440–1450), do [Cleveland Museum of Art](https://www.clevelandart.org/art/1959.254), em domínio público (CC0). A capitular “T” do *Te igitur*, as faixas do título e a barra de folhagem da margem são recortes do Missal Caporali, fol. 186 (Bartolomeo Caporali, Perúgia, 1469, [2006.154.186.a](https://www.clevelandart.org/art/2006.154.186.a)); o “P” com um sacerdote celebrando a Missa vem de uma folha de missal de Beauvais, c. 1300 ([1982.141](https://www.clevelandart.org/art/1982.141)) — ambos também do Cleveland Museum of Art, CC0. O texto do Cânon usa as fontes IM Fell (tipos de chumbo do séc. XVII, digitalizados por Igino Marini).
+A iluminura do Cânon (`public/canon/`) é *A Crucifixão*, frontispício do Cânon de um missal do Mestre de Otto van Moerdrecht (Utrecht, c. 1440–1450), do [Cleveland Museum of Art](https://www.clevelandart.org/art/1959.254), em domínio público (CC0). A capitular “T” do *Te igitur*, as faixas do título e a barra de folhagem da margem são recortes do Missal Caporali, fol. 186 (Bartolomeo Caporali, Perúgia, 1469, [2006.154.186.a](https://www.clevelandart.org/art/2006.154.186.a)); o “P” com um sacerdote celebrando a Missa vem de uma folha de missal de Beauvais, c. 1300 ([1982.141](https://www.clevelandart.org/art/1982.141)) e o “P” do Pai-Nosso, com um homem ajoelhado diante de Deus Pai, de uma Bíblia do sul da França, c. 1275–1300 ([2008.2.440.b](https://www.clevelandart.org/art/2008.2.440.b)) — todos também do Cleveland Museum of Art, CC0. O texto do Cânon usa as fontes IM Fell (tipos de chumbo do séc. XVII, digitalizados por Igino Marini).
 
 ## Estrutura
 

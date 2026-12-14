@@ -1,0 +1,393 @@
+'use strict';
+
+/*
+ * Orações Eucarísticas — por ora, o Cânon Romano inteiro e o Rito da Comunhão
+ * até o Pai-Nosso, em português ou em latim.
+ *
+ * Textos e rubricas:
+ *  - latim: Missale Romanum, editio typica tertia (2002), Prex eucharistica I
+ *    (nn. 84–98) e Ritus communionis (n. 124);
+ *  - português: Missal Romano, 3ª edição típica, tradução da CNBB (2023),
+ *    com as aclamações da assembleia próprias do Brasil.
+ */
+
+const { gravuraCanon, faixaCanon, capitularCanon, filigranaMargem } = require('./ornamentos');
+
+/* ------------------------------------------------------------ peças ---- */
+
+const rub = (t) => `<span class="rub">${t}</span>`;
+const rubC = (t, classe = '') => `<p class="canon-rubrica${classe ? ` ${classe}` : ''}">${t}</p>`;
+const texto = (html, classe = '') => `<p class="canon-texto${classe ? ` ${classe}` : ''}">${html}</p>`;
+const secao = (t) => `<p class="canon-secao">${t}</p>`;
+const cruz = '<span class="cruz-canon" title="Sinal da cruz">✠</span>';
+const N = '<span class="n">N.</span>';
+/** Parênteses vermelhos: o que se pode omitir. */
+const par = (t) => `<span class="parens">(</span>${t}<span class="parens">)</span>`;
+/** Primeira letra de cada oração em vermelho, como nos missais impressos. */
+const ini = (t) => `<span class="inicial">${t[0]}</span>${t.slice(1)}`;
+const conclusao = (t) => `<p class="canon-conclusao">${par(t)}</p>`;
+const aclamacao = (t) => `<p class="canon-aclamacao"><span class="r">℟.</span> ${t}</p>`;
+const consagracao = (linhas) => `<p class="canon-consagracao">${linhas.join('<br>')}</p>`;
+const misterio = (t) => `<p class="canon-misterio">${t}</p>`;
+const doxologia = (linhas) => `<p class="canon-doxologia">${linhas.join('<br>')}</p>`;
+const vinheta = '<p class="canon-vinheta" aria-hidden="true">✠ ✠ ✠</p>';
+const capitular = (chave, letra, resto, html) => `${capitularCanon(chave)}<span class="sr">${letra}</span><span class="segunda">${resto}</span>${html}`;
+
+/** Aclamação da assembleia (só no Missal do Brasil). */
+const assembleia = (t) => `${rubC('A assembleia aclama:', 'canon-rubrica-fim')}${aclamacao(t)}`;
+
+/*
+ * Separação silábica do latim (os navegadores não hifenizam latim): insere
+ * hífens discretos (&shy;) entre as sílabas das palavras longas, só no texto,
+ * nunca dentro das etiquetas HTML.
+ */
+const VOGAL = /[aeiouyáéíóúýæœǽ]/i;
+const MUDA_LIQUIDA = /^([bcdfgpt][lr]|ch|ph|th|qu)$/i;
+function silabarPalavra(p) {
+    if (p.length < 6) return p;
+    const letras = [...p];
+    const ehVogal = letras.map((c, i) => VOGAL.test(c) && !(/u/i.test(c) && i > 0 && /q/i.test(letras[i - 1])));
+    const cortes = [];
+    let i = 0;
+    while (i < letras.length && !ehVogal[i]) i++;
+    while (i < letras.length) {
+        let j = i;
+        while (j < letras.length && ehVogal[j]) j++;          // fim do grupo vocálico
+        let k = j;
+        while (k < letras.length && !ehVogal[k]) k++;         // consoantes até a próxima vogal
+        if (k >= letras.length) break;
+        const n = k - j;
+        if (n === 1) cortes.push(j);
+        else if (n >= 2) cortes.push(MUDA_LIQUIDA.test(letras[k - 2] + letras[k - 1]) ? k - 2 : k - 1);
+        i = k;
+    }
+    const validos = cortes.filter((c) => c >= 2 && c <= letras.length - 2);
+    let out = '';
+    letras.forEach((c, idx) => { if (validos.includes(idx)) out += '&shy;'; out += c; });
+    return out;
+}
+const silabar = (html) => html.split(/(<[^>]+>|&[#\w]+;)/).map((parte, i) =>
+    i % 2 ? parte : parte.replace(/[A-Za-zÀ-ÿæœǽÆŒ]+/g, silabarPalavra)).join('');
+
+/* ----------------------------------------------- próprios do dia ---- */
+
+/** Domingo de Páscoa (algoritmo gregoriano anônimo), em ms UTC. */
+function pascoa(ano) {
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return Date.UTC(ano, mes - 1, dia);
+}
+
+/** Qual “Communicantes” usar hoje: próprio da festa, dos domingos (Brasil) ou o comum. */
+function communicantesDoDia(data, nomeLiturgia, domingo) {
+    const [a, m, d] = data.split('-').map(Number);
+    const t = Date.UTC(a, m - 1, d);
+    const nome = (nomeLiturgia || '').toLowerCase();
+    const DIA = 864e5;
+    if ((m === 12 && d >= 25) || (m === 1 && d === 1)) return 'natal';
+    const p = pascoa(a);
+    if (t >= p - DIA && t <= p + 7 * DIA) return 'pascoa';
+    if (/epifania/.test(nome)) return 'epifania';
+    if (/ascensão/.test(nome)) return 'ascensao';
+    if (/pentecostes/.test(nome)) return 'pentecostes';
+    if (domingo) return 'domingo';
+    return null;
+}
+
+const COMMUNICANTES_PT = {
+    comum: { rotulo: '', inicio: 'Em comunhão com toda a Igreja, celebramos em primeiro lugar a memória da Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,' },
+    domingo: { rotulo: 'Para os domingos', inicio: 'Em comunhão com toda a Igreja, celebramos o glorioso dia em que o Senhor venceu a morte e nos tornou participantes de sua vida imortal. Veneramos em primeiro lugar a memória da Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,' },
+    natal: { rotulo: 'No Natal do Senhor e durante a oitava', inicio: `Em comunhão com toda a Igreja, celebramos ${par('a noite santíssima')} o dia santíssimo, em que Maria, intacta em sua virgindade, deu à luz o Salvador do mundo. Veneramos em primeiro lugar a memória da mesma Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,` },
+    epifania: { rotulo: 'Na Epifania do Senhor', inicio: 'Em comunhão com toda a Igreja, celebramos o dia santíssimo, em que vosso Filho unigênito, eterno convosco na glória, se manifestou visivelmente em nossa carne. Veneramos em primeiro lugar a memória da Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,' },
+    pascoa: { rotulo: 'Da Vigília Pascal até o 2º domingo da Páscoa', inicio: `Em comunhão com toda a Igreja, celebramos ${par('a noite santíssima')} o dia santíssimo da Ressurreição de nosso Senhor Jesus Cristo segundo a carne. Veneramos em primeiro lugar a memória da Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,` },
+    ascensao: { rotulo: 'Na Ascensão do Senhor', inicio: 'Em comunhão com toda a Igreja, celebramos o dia santíssimo em que Nosso Senhor, vosso Filho unigênito, elevou à vossa direita na glória a nossa frágil natureza humana. Veneramos em primeiro lugar a memória da Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,' },
+    pentecostes: { rotulo: 'Em Pentecostes', inicio: 'Em comunhão com toda a Igreja, celebramos o dia santíssimo de Pentecostes em que o Espírito Santo, em línguas de fogo, se manifestou aos Apóstolos. Veneramos em primeiro lugar a memória da mesma Mãe de nosso Deus e Senhor Jesus Cristo, a gloriosa sempre Virgem Maria,' }
+};
+
+const COMMUNICANTES_LA = {
+    comum: { rotulo: '', inicio: 'Communicántes, et memóriam venerántes, in primis gloriósæ semper Vírginis Maríæ, Genetrícis Dei et Dómini nostri Iesu Christi:' },
+    natal: { rotulo: 'In Nativitate Domini et per octavam', inicio: `Communicántes, et ${par('noctem sacratíssimam')} diem sacratíssimum celebrántes, ${par('qua')} quo beátæ Maríæ intemeráta virgínitas huic mundo édidit Salvatórem: sed et memóriam venerántes, in primis eiúsdem gloriósæ semper Vírginis Maríæ, Genetrícis eiúsdem Dei et Dómini nostri Iesu Christi:` },
+    epifania: { rotulo: 'In Epiphania Domini', inicio: 'Communicántes, et diem sacratíssimum celebrántes, quo Unigénitus tuus, in tua tecum glória coætérnus, in veritáte carnis nostræ visibíliter corporális appáruit: sed et memóriam venerántes, in primis gloriósæ semper Vírginis Maríæ, Genetrícis eiúsdem Dei et Dómini nostri Iesu Christi:' },
+    pascoa: { rotulo: 'A Missa Vigiliæ paschalis usque ad dominicam II Paschæ', inicio: `Communicántes, et ${par('noctem sacratíssimam')} diem sacratíssimum celebrántes Resurrectiónis Dómini nostri Iesu Christi secúndum carnem: sed et memóriam venerántes, in primis gloriósæ semper Vírginis Maríæ, Genetrícis eiúsdem Dei et Dómini nostri Iesu Christi:` },
+    ascensao: { rotulo: 'In Ascensione Domini', inicio: 'Communicántes, et diem sacratíssimum celebrántes, quo Dóminus noster, unigénitus Fílius tuus, unítam sibi fragilitátis nostræ substántiam in glóriæ tuæ déxtera collocávit: sed et memóriam venerántes, in primis gloriósæ semper Vírginis Maríæ, Genetrícis eiúsdem Dei et Dómini nostri Iesu Christi:' },
+    pentecostes: { rotulo: 'In dominica Pentecostes', inicio: 'Communicántes, et diem sacratíssimum Pentecóstes celebrántes, quo Spíritus Sanctus Apóstolis in ígneis linguis appáruit: sed et memóriam venerántes, in primis gloriósæ semper Vírginis Maríæ, Genetrícis Dei et Dómini nostri Iesu Christi:' }
+};
+
+/* ------------------------------------------------- Cânon: português ---- */
+
+function canonPt(proprio) {
+    const comm = COMMUNICANTES_PT[proprio] || COMMUNICANTES_PT.comum;
+    const pascal = proprio === 'pascoa';
+    return `
+        <p class="canon-sub">Oração Eucarística I ou Cânon Romano</p>
+        ${rubC('O sacerdote, de braços abertos, diz:')}
+        <div class="canon-corpo">
+            ${filigranaMargem()}
+            ${texto(capitular('P', 'P', 'ai', ` de misericórdia, a quem sobem nossos louvores, suplicantes, vos rogamos e pedimos por Jesus Cristo, vosso Filho e Senhor nosso, ${rub('une as mãos e traça o sinal da cruz, ao mesmo tempo que sobre o pão e o cálice, dizendo:')} que aceiteis e abençoeis ${cruz} estes dons, estas oferendas, este sacrifício puro e santo, ${rub('de braços abertos, prossegue:')} que oferecemos, antes de tudo, pela vossa Igreja santa e católica: concedei-lhe paz e proteção, unindo-a num só corpo e governando-a por toda a terra, em comunhão com o vosso servo o Papa ${N}, o nosso Bispo ${N}, e todos os que guardam a fé católica que receberam dos Apóstolos.`))}
+            ${assembleia('Abençoai nossa oferenda, ó Senhor!')}
+        </div>
+
+        ${secao('Memento dos vivos')}
+        ${texto(`${ini('Lembrai-vos')}, ó Pai, dos vossos filhos e filhas ${N} ${N} ${rub('Une as mãos e reza por alguns momentos em silêncio por aqueles que quer recordar. De braços abertos, prossegue:')} e de todos os que circundam este altar, dos quais conheceis a fé e a dedicação ao vosso serviço. Por eles nós vos oferecemos e também eles vos oferecem este sacrifício de louvor por si e por todos os seus, e elevam a vós as suas preces, Deus eterno, vivo e verdadeiro, para alcançar o perdão de suas faltas, a segurança em suas vidas e a salvação que esperam.`)}
+        ${assembleia('Lembrai-vos, ó Pai, de vossos filhos!')}
+
+        ${secao(`Infra actionem${comm.rotulo ? ` <span class="canon-secao-dia">· ${comm.rotulo}</span>` : ''}`)}
+        ${texto(`${ini(comm.inicio)} a de seu esposo São José, e também a dos Santos Apóstolos e Mártires: Pedro e Paulo, André, ${par('Tiago e João, Tomé, Tiago e Filipe, Bartolomeu e Mateus, Simão e Tadeu, Lino, Cleto, Clemente, Sisto, Cornélio e Cipriano, Lourenço e Crisógono, João e Paulo, Cosme e Damião')} e a de todos os vossos Santos. Por seus méritos e preces concedei-nos sem cessar a vossa proteção.`)}
+        ${conclusao('Por Cristo, nosso Senhor. Amém.')}
+        ${assembleia('Em comunhão com os vossos Santos vos louvamos!')}
+
+        ${rubC('O sacerdote, com os braços abertos, continua:')}
+        ${pascal ? secao('<span class="canon-secao-dia">Da Vigília Pascal até o 2º domingo da Páscoa</span>') : ''}
+        ${texto(pascal
+        ? `${ini('Aceitai')}, ó Pai, com bondade, a oblação dos vossos servos e de toda a vossa família; nós a oferecemos também por aqueles que vos dignastes regenerar pela água e pelo Espírito Santo, concedendo-lhes a remissão de todos os pecados. Dai aos nossos dias a vossa paz, livrai-nos da condenação eterna e acolhei-nos entre os vossos eleitos.`
+        : `${ini('Aceitai')}, ó Pai, com bondade, a oblação dos vossos servos e de toda a vossa família; dai-nos sempre a vossa paz, livrai-nos da condenação eterna e acolhei-nos entre os vossos eleitos.`)}
+        ${rubC('Une as mãos.')}
+        ${conclusao('Por Cristo, nosso Senhor. Amém.')}
+
+        ${rubC('Estendendo as mãos sobre as oferendas, diz:')}
+        ${texto(`${ini('Dignai-vos')}, ó Pai, aceitar, abençoar e santificar estas oferendas; recebei-as como sacrifício espiritual perfeito, a fim de que se tornem para nós o Corpo e o Sangue de vosso amado Filho, nosso Senhor Jesus Cristo.`)}
+        ${rubC('Une as mãos.')}
+        ${assembleia('Enviai o vosso Espírito Santo!')}
+
+        ${vinheta}
+        ${rubC('O relato da instituição da Eucaristia seja proferido de modo claro e audível, como requer a sua natureza.')}
+        ${texto(`${ini('Na')} véspera de sua paixão, ${rub('toma o pão e, mantendo-o um pouco elevado acima do altar, prossegue:')} ele tomou o pão em suas santas e veneráveis mãos, ${rub('eleva os olhos,')} elevou os olhos ao céu, a vós, ó Pai todo-poderoso, pronunciou a bênção de ação de graças, partiu o pão e o deu a seus discípulos, dizendo:`)}
+        ${rubC('inclina-se levemente')}
+        ${consagracao(['TOMAI, TODOS, E COMEI:', 'ISTO É O MEU CORPO,', 'QUE SERÁ ENTREGUE POR VÓS.'])}
+        ${rubC('Mostra ao povo a hóstia consagrada, coloca na patena e genuflete em adoração.')}
+        ${rubC('Então prossegue:')}
+        ${texto(`${ini('Do')} mesmo modo, no fim da Ceia, ${rub('toma o cálice nas mãos e, mantendo-o um pouco elevado acima do altar, prossegue:')} ele tomou este precioso cálice em suas santas e veneráveis mãos, pronunciou novamente a bênção de ação de graças e o deu a seus discípulos, dizendo:`)}
+        ${rubC('inclina-se levemente')}
+        ${consagracao(['TOMAI, TODOS, E BEBEI:', 'ESTE É O CÁLICE DO MEU SANGUE,', 'O SANGUE DA NOVA E ETERNA ALIANÇA,', 'QUE SERÁ DERRAMADO', 'POR VÓS E POR TODOS', 'PARA REMISSÃO DOS PECADOS.', 'FAZEI ISTO EM MEMÓRIA DE MIM.'])}
+        ${rubC('Mostra o cálice ao povo, coloca-o sobre o corporal e genuflete em adoração.')}
+        ${vinheta}
+
+        ${rubC('Em seguida, diz:')}
+        ${misterio('Mistério da fé!')}
+        ${assembleia('Anunciamos, Senhor, a vossa morte e proclamamos a vossa ressurreição. Vinde, Senhor Jesus!')}
+        ${rubC('Ou:', 'canon-ou')}
+        ${misterio('Mistério da fé e do amor!')}
+        ${assembleia('Todas as vezes que comemos deste pão e bebemos deste cálice, anunciamos, Senhor, a vossa morte, enquanto esperamos a vossa vinda!')}
+        ${rubC('Ou:', 'canon-ou')}
+        ${misterio('Mistério da fé para a salvação do mundo!')}
+        ${assembleia('Salvador do mundo, salvai-nos, vós que nos libertastes pela cruz e ressurreição.')}
+
+        ${rubC('O sacerdote, de braços abertos, diz:')}
+        ${texto(`${ini('Celebrando')}, pois, a memória da bem-aventurada paixão do vosso Filho, da sua ressurreição dentre os mortos e gloriosa ascensão aos céus, nós, vossos servos, e também vosso povo santo, vos oferecemos, ó Pai, dentre os bens que nos destes, o sacrifício puro, santo e imaculado, Pão santo da vida eterna e Cálice da perpétua salvação.`)}
+        ${texto(`${ini('Recebei')}, ó Pai, com olhar benigno, esta oferta, como recebestes os dons do justo Abel, o sacrifício de nosso patriarca Abraão e a oblação pura e santa do sumo sacerdote Melquisedeque.`)}
+        ${assembleia('Aceitai, ó Senhor, a nossa oferta!')}
+
+        ${rubC('Une as mãos e, inclinando-se, diz:')}
+        ${texto(`${ini('Suplicantes')}, vos pedimos, ó Deus onipotente, que esta nossa oferenda seja levada à vossa presença, no altar do céu, pelas mãos do vosso santo Anjo, para que todos nós, participando deste altar pela comunhão do santíssimo Corpo e Sangue do vosso Filho, ${rub('ergue-se e faz sobre si o sinal da cruz, dizendo:')} sejamos repletos de todas as graças e bênçãos do céu.`)}
+        ${rubC('Une as mãos.')}
+        ${conclusao('Por Cristo, nosso Senhor. Amém.')}
+        ${assembleia('O Espírito nos una num só corpo!')}
+
+        ${secao('Memento dos mortos')}
+        ${rubC('De braços abertos, diz:')}
+        ${texto(`${ini('Lembrai-vos')}, ó Pai, dos vossos filhos e filhas ${N} ${N} que nos precederam com o sinal da fé e dormem o sono da paz.`)}
+        ${rubC('Une as mãos e, em silêncio, reza brevemente pelos defuntos que deseja recordar. De braços abertos, prossegue:')}
+        ${texto('A eles, e a todos os que descansam no Cristo, concedei o repouso, a luz e a paz.')}
+        ${rubC('Une as mãos.')}
+        ${conclusao('Por Cristo, nosso Senhor. Amém.')}
+        ${assembleia('Concedei-lhes, ó Senhor, a luz eterna!')}
+
+        ${rubC('Bate no peito, dizendo:')}
+        ${texto(`${ini('E')} a todos nós pecadores, ${rub('e, de braços abertos, prossegue:')} que esperamos na vossa infinita misericórdia, concedei, não por nossos méritos, mas por vossa bondade, o convívio dos Apóstolos e Mártires: João Batista e Estêvão, Matias e Barnabé, ${par('Inácio, Alexandre, Marcelino e Pedro, Felicidade e Perpétua, Águeda e Luzia, Inês, Cecília, Anastácia')} e de todos os vossos Santos.`)}
+        ${rubC('Une as mãos:')}
+        ${texto('Por Cristo, nosso Senhor.')}
+        ${rubC('E prossegue:')}
+        ${texto(`${ini('Por')} ele não cessais de criar e santificar, vivificar, abençoar estes bens e distribuí-los entre nós.`)}
+
+        ${rubC('Ergue a patena com a hóstia e o cálice, dizendo:')}
+        ${doxologia(['Por Cristo, com Cristo, e em Cristo,', 'a vós, Deus Pai todo-poderoso,', 'na unidade do Espírito Santo,', 'toda a honra e toda a glória,', 'por todos os séculos dos séculos.'])}
+        ${assembleia('Amém.')}
+        ${rubC('Segue-se o Rito da Comunhão.')}
+        <p class="reclamante" aria-hidden="true">Obedientes</p>`;
+}
+
+/* ----------------------------------------------------- Cânon: latim ---- */
+
+function canonLa(proprio) {
+    const comm = COMMUNICANTES_LA[proprio] || COMMUNICANTES_LA.comum;
+    const pascal = proprio === 'pascoa';
+    return silabar(`
+        <p class="canon-sub">Prex Eucharistica I, seu Canon Romanus</p>
+        ${rubC('Sacerdos, manibus extensis, dicit:')}
+        <div class="canon-corpo">
+            ${filigranaMargem()}
+            ${texto(capitular('T', 'T', 'e', ` ígitur, clementíssime Pater, per Iesum Christum, Fílium tuum, Dóminum nostrum, súpplices rogámus ac pétimus, ${rub('iungit manus et dicit:')} uti accépta hábeas ${rub('signat semel super panem et calicem simul, dicens:')} et benedícas ${cruz} hæc dona, hæc múnera, hæc sancta sacrifícia illibáta, ${rub('extensis manibus prosequitur:')} in primis, quæ tibi offérimus pro Ecclésia tua sancta cathólica: quam pacificáre, custodíre, adunáre et régere dignéris toto orbe terrárum: una cum fámulo tuo Papa nostro ${N} et Antístite nostro ${N} et ómnibus orthodóxis atque cathólicæ et apostólicæ fídei cultóribus.`))}
+        </div>
+
+        ${secao('Commemoratio pro vivis')}
+        ${texto(`${ini('Meménto')}, Dómine, famulórum famularúmque tuárum ${N} et ${N} ${rub('Iungit manus et orat aliquantulum pro quibus orare intendit. Deinde, manibus extensis, prosequitur:')} et ómnium circumstántium, quorum tibi fides cógnita est et nota devótio, pro quibus tibi offérimus: vel qui tibi ófferunt hoc sacrifícium laudis, pro se suísque ómnibus: pro redemptióne animárum suárum, pro spe salútis et incolumitátis suæ: tibíque reddunt vota sua ætérno Deo, vivo et vero.`)}
+
+        ${secao(`Infra Actionem${comm.rotulo ? ` <span class="canon-secao-dia">· ${comm.rotulo}</span>` : ''}`)}
+        ${texto(`${ini(comm.inicio)} sed et beáti Ioseph, eiúsdem Vírginis Sponsi, et beatórum Apostolórum ac Mártyrum tuórum, Petri et Pauli, Andréæ, ${par('Iacóbi, Ioánnis, Thomæ, Iacóbi, Philíppi, Bartholomǽi, Matthǽi, Simónis et Thaddǽi: Lini, Cleti, Cleméntis, Xysti, Cornélii, Cypriáni, Lauréntii, Chrysógoni, Ioánnis et Pauli, Cosmæ et Damiáni')} et ómnium Sanctórum tuórum; quorum méritis precibúsque concédas, ut in ómnibus protectiónis tuæ muniámur auxílio.`)}
+        ${conclusao('Per Christum Dóminum nostrum. Amen.')}
+
+        ${rubC('Manibus extensis, prosequitur:')}
+        ${pascal ? secao('<span class="canon-secao-dia">A Missa Vigiliæ paschalis usque ad dominicam II Paschæ</span>') : ''}
+        ${texto(pascal
+        ? `${ini('Hanc')} ígitur oblatiónem servitútis nostræ, sed et cunctæ famíliæ tuæ, quam tibi offérimus pro his quoque, quos regeneráre dignátus es ex aqua et Spíritu Sancto, tríbuens eis remissiónem ómnium peccatórum, quǽsumus, Dómine, ut placátus accípias: diésque nostros in tua pace dispónas, atque ab ætérna damnatióne nos éripi et in electórum tuórum iúbeas grege numerári.`
+        : `${ini('Hanc')} ígitur oblatiónem servitútis nostræ, sed et cunctæ famíliæ tuæ, quǽsumus, Dómine, ut placátus accípias: diésque nostros in tua pace dispónas, atque ab ætérna damnatióne nos éripi et in electórum tuórum iúbeas grege numerári.`)}
+        ${rubC('Iungit manus.')}
+        ${conclusao('Per Christum Dóminum nostrum. Amen.')}
+
+        ${rubC('Tenens manus expansas super oblata, dicit:')}
+        ${texto(`${ini('Quam')} oblatiónem tu, Deus, in ómnibus, quǽsumus, benedíctam, adscríptam, ratam, rationábilem, acceptabilémque fácere dignéris: ut nobis Corpus et Sanguis fiat dilectíssimi Fílii tui, Dómini nostri Iesu Christi.`)}
+        ${rubC('Iungit manus.')}
+
+        ${vinheta}
+        ${rubC('In formulis quæ sequuntur, verba Domini proferantur distincte et aperte, prouti natura eorundem verborum requirit.')}
+        ${texto(`${ini('Qui')}, prídie quam paterétur, ${rub('accipit panem, eumque parum elevatum super altare tenens, prosequitur:')} accépit panem in sanctas ac venerábiles manus suas, ${rub('elevat oculos,')} et elevátis óculis in cælum ad te Deum Patrem suum omnipoténtem, tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
+        ${rubC('parum se inclinat')}
+        ${consagracao(['Accípite et manducáte ex hoc omnes:', 'hoc est enim Corpus meum,', 'quod pro vobis tradétur.'])}
+        ${rubC('Hostiam consecratam ostendit populo, reponit super patenam, et genuflexus adorat.')}
+        ${rubC('Postea prosequitur:')}
+        ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('accipit calicem, eumque parum elevatum super altare tenens, prosequitur:')} accípiens et hunc præclárum cálicem in sanctas ac venerábiles manus suas, item tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
+        ${rubC('parum se inclinat')}
+        ${consagracao(['Accípite et bíbite ex eo omnes:', 'hic est enim calix Sánguinis mei', 'novi et ætérni testaménti,', 'qui pro vobis et pro multis effundétur', 'in remissiónem peccatórum.', 'Hoc fácite in meam commemoratiónem.'])}
+        ${rubC('Calicem ostendit populo, deponit super corporale, et genuflexus adorat.')}
+        ${vinheta}
+
+        ${rubC('Deinde dicit:')}
+        ${misterio('Mystérium fídei.')}
+        ${rubC('Et populus prosequitur, acclamans:', 'canon-rubrica-fim')}
+        ${aclamacao('Mortem tuam annuntiámus, Dómine, et tuam resurrectiónem confitémur, donec vénias.')}
+        ${rubC('Vel:', 'canon-ou')}
+        ${aclamacao('Quotiescúmque manducámus panem hunc et cálicem bíbimus, mortem tuam annuntiámus, Dómine, donec vénias.')}
+        ${rubC('Vel:', 'canon-ou')}
+        ${aclamacao('Salvátor mundi, salva nos, qui per crucem et resurrectiónem tuam liberásti nos.')}
+
+        ${rubC('Deinde sacerdos, extensis manibus, dicit:')}
+        ${texto(`${ini('Unde')} et mémores, Dómine, nos servi tui, sed et plebs tua sancta, eiúsdem Christi, Fílii tui, Dómini nostri, tam beátæ passiónis, necnon et ab ínferis resurrectiónis, sed et in cælos gloriósæ ascensiónis: offérimus præcláræ maiestáti tuæ de tuis donis ac datis hóstiam puram, hóstiam sanctam, hóstiam immaculátam, Panem sanctum vitæ ætérnæ et Cálicem salútis perpétuæ.`)}
+        ${texto(`${ini('Supra')} quæ propítio ac seréno vultu respícere dignéris: et accépta habére, sícuti accépta habére dignátus es múnera púeri tui iusti Abel, et sacrifícium Patriárchæ nostri Abrahæ, et quod tibi óbtulit summus sacérdos tuus Melchísedech, sanctum sacrifícium, immaculátam hóstiam.`)}
+
+        ${rubC('Inclinatus, iunctis manibus, prosequitur:')}
+        ${texto(`${ini('Súpplices')} te rogámus, omnípotens Deus: iube hæc perférri per manus sancti Angeli tui in sublíme altáre tuum, in conspéctu divínæ maiestátis tuæ; ut, quotquot ex hac altáris participatióne sacrosánctum Fílii tui Corpus et Sánguinem sumpsérimus, ${rub('erigit se atque seipsum signat, dicens:')} omni benedictióne cælésti et grátia repleámur.`)}
+        ${rubC('Iungit manus.')}
+        ${conclusao('Per Christum Dóminum nostrum. Amen.')}
+
+        ${secao('Commemoratio pro defunctis')}
+        ${rubC('Manibus extensis, dicit:')}
+        ${texto(`${ini('Meménto')} étiam, Dómine, famulórum famularúmque tuárum ${N} et ${N}, qui nos præcessérunt cum signo fídei, et dórmiunt in somno pacis.`)}
+        ${rubC('Iungit manus et orat aliquantulum pro iis defunctis, pro quibus orare intendit. Deinde, extensis manibus, prosequitur:')}
+        ${texto('Ipsis, Dómine, et ómnibus in Christo quiescéntibus, locum refrigérii, lucis et pacis, ut indúlgeas, deprecámur.')}
+        ${rubC('Iungit manus.')}
+        ${conclusao('Per Christum Dóminum nostrum. Amen.')}
+
+        ${rubC('Manu dextera percutit sibi pectus, dicens:')}
+        ${texto(`${ini('Nobis')} quoque peccatóribus fámulis tuis, ${rub('et extensis manibus prosequitur:')} de multitúdine miseratiónum tuárum sperántibus, partem áliquam et societátem donáre dignéris cum tuis sanctis Apóstolis et Martýribus: cum Ioánne, Stéphano, Matthía, Bárnaba, ${par('Ignátio, Alexándro, Marcellíno, Petro, Felicitáte, Perpétua, Agatha, Lúcia, Agnéte, Cæcília, Anastásia')} et ómnibus Sanctis tuis: intra quorum nos consórtium, non æstimátor mériti, sed véniæ, quǽsumus, largítor admítte.`)}
+        ${rubC('Iungit manus.')}
+        ${texto('Per Christum Dóminum nostrum.')}
+        ${rubC('Et prosequitur:')}
+        ${texto(`${ini('Per')} quem hæc ómnia, Dómine, semper bona creas, sanctíficas, vivíficas, benedícis, et præstas nobis.`)}
+
+        ${rubC('Accipit patenam cum hostia et calicem, et utrumque elevans, dicit:')}
+        ${doxologia(['Per ipsum, et cum ipso, et in ipso,', 'est tibi Deo Patri omnipoténti,', 'in unitáte Spíritus Sancti,', 'omnis honor et glória', 'per ómnia sǽcula sæculórum.'])}
+        ${rubC('Populus acclamat:', 'canon-rubrica-fim')}
+        ${aclamacao('Amen.')}
+        ${rubC('Deinde sequitur ritus communionis.')}
+        <p class="reclamante" aria-hidden="true">Præcéptis</p>`);
+}
+
+/* ------------------------------------------ Rito da Comunhão (Pai-Nosso) ---- */
+
+function comunhaoPt() {
+    const monicoes = [
+        'Rezemos, com amor e confiança, a oração que o Senhor Jesus nos ensinou:',
+        'Somos chamados filhos de Deus e realmente o somos, por isso, podemos rezar confiantes:',
+        'O Senhor nos comunicou o seu Espírito. Com a confiança e a liberdade de filhos e filhas, digamos juntos:',
+        'O banquete da Eucaristia é sinal de reconciliação e vínculo de união fraterna. Unidos como irmãos e irmãs, rezemos, juntos, como o Senhor nos ensinou:',
+        'Guiados pelo Espírito de Jesus e iluminados pela sabedoria do Evangelho, ousamos dizer:',
+        'Guiados pelo Espírito Santo, que ora em nós e por nós, elevemos as mãos ao Pai e rezemos juntos a oração que o próprio Jesus nos ensinou:'
+    ];
+    return `
+        <p class="canon-sub">Rito da Comunhão · Oração do Senhor</p>
+        ${rubC('<span class="n-item">124.</span> Tendo colocado o cálice e a patena sobre o altar, o sacerdote diz, de mãos unidas:')}
+        ${texto(`${ini('Obedientes')} à palavra do Salvador e formados por seu divino ensinamento, ousamos dizer:`)}
+        <details class="canon-outras">
+            <summary>Outras monições</summary>
+            ${monicoes.map((m) => `${rubC('Ou:', 'canon-ou')}${texto(m)}`).join('')}
+        </details>
+        ${rubC('O sacerdote abre os braços e prossegue com o povo:')}
+        <div class="canon-corpo">
+            ${texto(capitular('Pater', 'P', 'ai', ' nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino, seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.'), 'canon-pater')}
+        </div>`;
+}
+
+function comunhaoLa() {
+    return silabar(`
+        <p class="canon-sub">Ritus Communionis · Oratio dominica</p>
+        ${rubC('<span class="n-item">124.</span> Calice et patena depositis, sacerdos, iunctis manibus, dicit:')}
+        ${texto(`${ini('Præcéptis')} salutáribus móniti, et divína institutióne formáti, audémus dícere:`)}
+        ${rubC('Extendit manus et, una cum populo, pergit:')}
+        <div class="canon-corpo">
+            ${texto(capitular('Pater', 'P', 'ater', ' noster, qui es in cælis: sanctificétur nomen tuum; advéniat regnum tuum; fiat volúntas tua, sicut in cælo, et in terra. Panem nostrum cotidiánum da nobis hódie; et dimítte nobis débita nostra, sicut et nos dimíttimus debitóribus nostris; et ne nos indúcas in tentatiónem; sed líbera nos a malo.'), 'canon-pater')}
+        </div>`);
+}
+
+/* ------------------------------------------------------------ página ---- */
+
+/** Menu das Orações Eucarísticas, com a escolha de língua, o Cânon Romano e o Pai-Nosso. */
+function oracoesEucaristicas({ data, liturgia, domingo }) {
+    const proprio = communicantesDoDia(data, liturgia && liturgia.liturgia, domingo);
+    const oracoes = [
+        { num: 'I', nome: 'Cânon Romano', latim: 'Canon Romanus', ativa: true },
+        { num: 'II', nome: 'Oração Eucarística II', latim: 'Prex Eucharistica II' },
+        { num: 'III', nome: 'Oração Eucarística III', latim: 'Prex Eucharistica III' },
+        { num: 'IV', nome: 'Oração Eucarística IV', latim: 'Prex Eucharistica IV' }
+    ];
+    const lista = oracoes.map((o) => o.ativa
+        ? `<a class="prece ativa" href="#canon" aria-current="true"><span class="prece-num">${o.num}</span><span class="prece-nome">${o.nome}</span><span class="prece-latim">${o.latim}</span></a>`
+        : `<span class="prece em-breve" aria-disabled="true"><span class="prece-num">${o.num}</span><span class="prece-nome">${o.nome}</span><span class="prece-latim">em breve</span></span>`).join('');
+    const marcadores = '<span class="marcador m-rubro" aria-hidden="true"></span><span class="marcador m-verde" aria-hidden="true"></span><span class="marcador m-roxo" aria-hidden="true"></span>';
+
+    return `
+        <section class="preces" aria-labelledby="titulo-preces">
+            <input type="radio" name="lingua-canon" id="lingua-pt" class="lingua-opcao" value="pt" checked>
+            <input type="radio" name="lingua-canon" id="lingua-la" class="lingua-opcao" value="la">
+
+            <div class="preces-menu">
+                <p class="sacra-rotulo" id="titulo-preces">Preces Eucharisticæ</p>
+                <p class="preces-sub">Orações Eucarísticas</p>
+                <nav class="preces-lista" aria-label="Orações Eucarísticas">${lista}</nav>
+                <div class="lingua-alterna" role="group" aria-label="Língua do texto">
+                    <label for="lingua-pt"><span class="lingua-marca" aria-hidden="true">✠</span>Português</label>
+                    <label for="lingua-la" lang="la"><span class="lingua-marca" aria-hidden="true">✠</span>Latine</label>
+                </div>
+            </div>
+
+            <article class="canon" id="canon">
+                ${gravuraCanon()}
+
+                <div class="canon-pagina">
+                    ${marcadores}
+                    <span class="orelha" aria-hidden="true">Canon</span>
+                    <header class="canon-corrente">
+                        <span>Prex Eucharistica I</span><span class="canon-corrente-cruz" aria-hidden="true">✠</span><span>Canon Romanus</span>
+                    </header>
+                    ${faixaCanon()}
+                    <div class="canon-lingua so-pt" lang="pt-BR">${canonPt(proprio)}</div>
+                    <div class="canon-lingua so-la" lang="la">${canonLa(proprio)}</div>
+                    <footer class="canon-folio"><span aria-hidden="true">✠</span> Canon Missæ <span aria-hidden="true">✠</span></footer>
+                </div>
+
+                <div class="canon-pagina canon-pagina-comunhao" id="pai-nosso">
+                    <header class="canon-corrente">
+                        <span>Ordo Missæ</span><span class="canon-corrente-cruz" aria-hidden="true">✠</span><span>Ritus Communionis</span>
+                    </header>
+                    ${faixaCanon('<span class="rubra">P</span>ater <span class="rubra">N</span>oster')}
+                    <div class="canon-lingua so-pt" lang="pt-BR">${comunhaoPt()}</div>
+                    <div class="canon-lingua so-la" lang="la">${comunhaoLa()}</div>
+                    <footer class="canon-folio"><span aria-hidden="true">✠</span> Ritus Communionis <span aria-hidden="true">✠</span></footer>
+                </div>
+            </article>
+        </section>`;
+}
+
+module.exports = { oracoesEucaristicas, communicantesDoDia, silabarPalavra };
