@@ -18,7 +18,9 @@ escolhe o salmo. Sem `hora`, abre a hora adequada ao horário de Brasília.
 As Completas trazem o Exame de Consciência, o Ato Penitencial e os demais
 textos complementares (abrem numa janela; sem JavaScript, no apêndice).
 Em `/missa`, o Glória aparece ou não conforme o dia (solenidades, festas,
-oitavas e domingos fora do Advento e da Quaresma).
+oitavas e domingos fora do Advento e da Quaresma). As rubricas são só as
+oficiais do Missal Romano (3ª edição típica, tradução CNBB); a indicação
+"Hoje:" é do site, em estilo distinto.
 
 ## Fontes
 

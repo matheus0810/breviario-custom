@@ -17,22 +17,28 @@ const rubrica = (texto, classe = '') => `<p class="rubrica${classe ? ` ${classe}
 const fala = (quem, texto, extra = '') =>
     `<p class="fala${quem === 'R' ? ' povo' : ''}">${extra}<span class="r">${quem === 'R' ? '℟.' : 'P.'}</span> ${texto}</p>`;
 
-/** Diz-se hoje o Glória? Devolve { diz, motivo }. */
+/** Rubrica numerada (número em negrito, como no Missal). */
+const rubricaN = (n, texto, classe = '') => rubrica(`<span class="num">${n}.</span> ${texto}`, classe);
+
+/** Diz-se hoje o Glória? Devolve { diz, motivo } — nota do site, não rubrica. */
 function regraDoGloria(liturgia, data) {
     const t = String(liturgia || '');
     const [a, m, d] = data.split('-').map(Number);
     const domingo = new Date(Date.UTC(a, m - 1, d)).getUTCDay() === 0;
 
-    if (/solenidade/i.test(t)) return { diz: true, motivo: 'Por ser solenidade, diz-se o hino:' };
-    if (/\bfesta\b/i.test(t)) return { diz: true, motivo: 'Por ser festa, diz-se o hino:' };
-    if (/oitava/i.test(t)) return { diz: true, motivo: 'Nos dias da oitava, diz-se o hino:' };
-    if (/quinta-feira santa|ceia do senhor/i.test(t)) return { diz: true, motivo: 'Na Missa da Ceia do Senhor, diz-se o hino, enquanto se tocam os sinos:' };
-    if (/ramos|paixão do senhor/i.test(t)) return { diz: false, motivo: 'No Domingo de Ramos não se diz o Glória.' };
-    if (/advento/i.test(t)) return { diz: false, motivo: 'No Tempo do Advento não se diz o Glória.' };
-    if (/quaresma|cinzas|semana santa/i.test(t)) return { diz: false, motivo: 'No Tempo da Quaresma não se diz o Glória.' };
-    if (domingo) return { diz: true, motivo: 'Aos domingos, fora do Advento e da Quaresma, diz-se o hino:' };
-    return { diz: false, motivo: 'Nos dias de semana e nas memórias não se diz o Glória.' };
+    if (/solenidade/i.test(t)) return { diz: true, motivo: 'solenidade — diz-se o Glória.' };
+    if (/\bfesta\b/i.test(t)) return { diz: true, motivo: 'festa — diz-se o Glória.' };
+    if (/oitava/i.test(t)) return { diz: true, motivo: 'dia da oitava — diz-se o Glória.' };
+    if (/quinta-feira santa|ceia do senhor/i.test(t)) return { diz: true, motivo: 'Missa da Ceia do Senhor — diz-se o Glória.' };
+    if (/ramos|paixão do senhor/i.test(t)) return { diz: false, motivo: 'Domingo de Ramos — não se diz o Glória.' };
+    if (/advento/i.test(t)) return { diz: false, motivo: 'Tempo do Advento — não se diz o Glória.' };
+    if (/quaresma|cinzas|semana santa/i.test(t)) return { diz: false, motivo: 'Tempo da Quaresma — não se diz o Glória.' };
+    if (domingo) return { diz: true, motivo: 'domingo — diz-se o Glória.' };
+    return { diz: false, motivo: 'dia de semana ou memória — não se diz o Glória.' };
 }
+
+/** Indicação do site sobre o dia (distinta das rubricas oficiais). */
+const notaDoDia = (texto) => `<p class="nota-dia"><span class="nota-dia-rotulo">Hoje:</span> ${texto}</p>`;
 
 const TEXTO_GLORIA = [
     'Glória a Deus nas alturas, e paz na terra aos homens por ele amados. Senhor Deus, rei dos céus, Deus Pai todo-poderoso: nós vos louvamos, nós vos bendizemos, nós vos adoramos, nós vos glorificamos, nós vos damos graças por vossa imensa glória.',
@@ -53,87 +59,126 @@ function secao(latim, nome, corpo) {
     </section>`;
 }
 
+const formula = (letra, ref, texto) =>
+    `<p class="fala formula"><span class="r">${letra})</span> ${texto}${ref ? ` <span class="ref-formula">${ref}</span>` : ''}</p>`;
+
+const RESPOSTA_SAUDACAO = 'Bendito seja Deus, que nos reuniu no amor de Cristo.';
+
 function saudacao() {
     return secao('Salutatio', 'Saudação', `
-        ${rubrica('Terminado o canto de entrada, o sacerdote e os fiéis, de pé, fazem o sinal da cruz, enquanto o sacerdote diz:')}
+        ${rubrica('Terminado o canto de entrada, o sacerdote e os fiéis, todos de pé, fazem o sinal da cruz, enquanto o sacerdote, voltado para o povo, diz:')}
         ${fala('P', 'Em nome do Pai e do Filho e do Espírito Santo.', SINAL_CRUZ)}
+        ${rubrica('O povo responde:')}
         ${fala('R', 'Amém.')}
-        ${rubrica('Em seguida, o sacerdote, abrindo os braços, saúda o povo, dizendo:')}
-        ${fala('P', 'A graça de nosso Senhor Jesus Cristo, o amor do Pai e a comunhão do Espírito Santo estejam convosco.')}
-        ${fala('R', 'Bendito seja Deus que nos reuniu no amor de Cristo.')}
-        ${rubrica('Ou:', 'ou')}
-        ${fala('P', 'A graça e a paz de Deus, nosso Pai, e de Jesus Cristo, nosso Senhor, estejam convosco.')}
-        ${fala('R', 'Bendito seja Deus que nos reuniu no amor de Cristo.')}
-        ${rubrica('Ou:', 'ou')}
-        ${fala('P', 'O Senhor esteja convosco.')}
+        ${rubricaN(2, 'Em seguida, o sacerdote, abrindo os braços, saúda o povo com uma das seguintes fórmulas:')}
+        ${formula('a', 'Cf. 2Cor 13,13', 'A graça de nosso Senhor Jesus Cristo, o amor do Pai e a comunhão do Espírito Santo estejam convosco.')}
+        ${formula('b', 'Cf. 1Cor 1,3', 'A graça e a paz de Deus, nosso Pai, e de Jesus Cristo, nosso Senhor, estejam convosco.')}
+        <details class="anexo outras-formulas">
+            <summary>Fórmulas c a g</summary>
+            <div class="anexo-corpo">
+                ${formula('c', '2Ts 3,5', 'O Senhor, que encaminha os nossos corações para o amor de Deus e a constância de Cristo, esteja convosco.')}
+                ${formula('d', 'Rm 15,13', 'O Deus da esperança, que nos cumula de toda alegria e paz em nossa fé, pela ação do Espírito Santo, esteja convosco.')}
+                ${formula('e', 'Ef 6,23', 'A vós, irmãos, paz e fé da parte de Deus, o Pai, e do Senhor Jesus Cristo.')}
+                ${formula('f', '1Pd 1,1-2', 'Irmãos eleitos segundo a presciência de Deus Pai, pela santificação do Espírito para obedecer a Jesus Cristo e participar da bênção da aspersão do seu sangue, graça e paz vos sejam concedidas abundantemente.')}
+                ${formula('g', 'Ap 1,8', 'A graça e a paz daquele que é, que era e que vem, estejam convosco.')}
+            </div>
+        </details>
+        ${rubrica('O povo responde:')}
+        ${fala('R', RESPOSTA_SAUDACAO)}
+        ${rubrica('Ou, o sacerdote, abrindo os braços, diz:')}
+        ${formula('h', '', 'O Senhor esteja convosco.')}
+        ${rubrica('O povo responde:')}
         ${fala('R', 'Ele está no meio de nós.')}
-        ${rubrica('O sacerdote, o diácono ou outro ministro pode, com brevíssimas palavras, introduzir os fiéis na Missa do dia.')}`);
+        <div class="nota-bispo">
+            ${rubrica('O Bispo, nesta primeira saudação, em vez de <span class="negro">O Senhor esteja convosco</span>, diz:')}
+            ${fala('P', 'A paz esteja convosco.')}
+            ${rubrica('E o povo responde:')}
+            ${fala('R', RESPOSTA_SAUDACAO)}
+        </div>
+        ${rubricaN(3, 'O sacerdote, o diácono ou outro ministro poderá, com brevíssimas palavras, introduzir os fiéis na Missa do dia.')}`);
 }
+
+const CONVITE = 'Irmãos e irmãs, reconheçamos os nossos pecados, para celebrarmos dignamente os santos mistérios.';
+const ABSOLVICAO = 'Deus todo-poderoso tenha compaixão de nós, perdoe os nossos pecados e nos conduza à vida eterna.';
 
 function atoPenitencial(domingo) {
     return secao('Actus pænitentialis', 'Ato Penitencial', `
-        ${domingo ? rubrica('Aos domingos, sobretudo no Tempo Pascal, em lugar do ato penitencial, pode-se fazer a bênção e aspersão da água em recordação do Batismo.') : ''}
-        ${rubrica('O sacerdote convida os fiéis ao ato penitencial:')}
-        ${fala('P', 'Irmãos e irmãs, reconheçamos os nossos pecados, para celebrarmos dignamente os santos mistérios.')}
-        ${rubrica('Faz-se breve pausa em silêncio. Em seguida, todos fazem a confissão:')}
+        ${domingo ? rubrica('* Aos domingos, especialmente no tempo pascal, no lugar do Ato Penitencial habitual pode-se fazer a bênção e a aspersão da água em memória do Batismo. Neste caso, após a conclusão, seguem-se as invocações <span class="negro">Senhor, tende piedade de nós</span> (<span class="negro">Kýrie, eléison</span>).', 'nota-rodape') : ''}
+        <p class="rotulo-formula">Primeira fórmula</p>
+        ${rubricaN(4, 'O sacerdote convida os fiéis ao ato penitencial:')}
+        ${fala('P', CONVITE)}
+        ${rubrica('Ou:', 'ou')}
+        ${fala('P', 'O Senhor Jesus, que nos convida à mesa da Palavra e da Eucaristia, nos chama a segui-lo fielmente. Reconheçamos ser pecadores e invoquemos com confiança a misericórdia do Pai.')}
+        ${rubrica('Ou, especialmente aos domingos e durante a oitava da Páscoa:', 'ou')}
+        ${fala('P', 'No dia em que celebramos a vitória de Cristo sobre o pecado e a morte, também nós somos convidados a morrer para o pecado e ressurgir para uma vida nova. Reconheçamo-nos necessitados da misericórdia do Pai.')}
+        ${rubrica('Após um momento de silêncio, usa-se a seguinte fórmula:')}
+        ${rubrica('O sacerdote diz:')}
+        ${fala('P', 'Confessemos os nossos pecados:')}
+        ${rubrica('Todos:')}
         <div class="texto confissao">
-            <p><span class="r">℟.</span> Confesso a Deus todo-poderoso e a vós, irmãos e irmãs, que pequei muitas vezes por pensamentos e palavras, atos e omissões,</p>
+            <p>Confesso a Deus todo-poderoso e a vós, irmãos e irmãs, que pequei muitas vezes por pensamentos e palavras, atos e omissões,</p>
             ${rubrica('e, batendo no peito, dizem:', 'interna')}
-            <p>por minha culpa, minha culpa, minha tão grande culpa.</p>
-            ${rubrica('E continuam:', 'interna')}
-            <p>E peço à Virgem Maria, aos anjos e santos e a vós, irmãos e irmãs, que rogueis por mim a Deus, nosso Senhor.</p>
+            <p>por minha culpa, minha culpa, minha tão grande culpa. E peço à Virgem Maria, aos Anjos e Santos e a vós, irmãos e irmãs, que rogueis por mim a Deus, nosso Senhor.</p>
         </div>
         ${rubrica('Segue-se a absolvição sacerdotal:')}
-        ${fala('P', 'Deus todo-poderoso tenha compaixão de nós, perdoe os nossos pecados e nos conduza à vida eterna.')}
+        ${fala('P', ABSOLVICAO)}
+        ${rubrica('O povo responde:')}
         ${fala('R', 'Amém.')}
 
         <details class="anexo outras-formulas">
-            <summary>Outras fórmulas do ato penitencial</summary>
+            <summary>Segunda e terceira fórmulas</summary>
             <div class="anexo-corpo">
-                ${rubrica('Segunda fórmula. Depois do convite e da pausa em silêncio:')}
+                <p class="rotulo-formula">Segunda fórmula</p>
+                ${rubricaN(5, 'O sacerdote convida os fiéis ao ato penitencial:')}
+                ${fala('P', CONVITE)}
+                ${rubrica('Após um momento de silêncio, o sacerdote diz:')}
                 ${fala('P', 'Tende compaixão de nós, Senhor.')}
                 ${fala('R', 'Porque somos pecadores.')}
                 ${fala('P', 'Manifestai, Senhor, a vossa misericórdia.')}
                 ${fala('R', 'E dai-nos a vossa salvação.')}
-                ${rubrica('Segue-se a absolvição: <span class="negro">Deus todo-poderoso tenha compaixão de nós…</span>')}
-                ${rubrica('Terceira fórmula, com invocações (pode-se usar esta ou outras do Missal); nela já se incluem as invocações <span class="negro">Senhor, tende piedade de nós</span>:')}
+                ${fala('P', ABSOLVICAO)}
+                ${fala('R', 'Amém.')}
+
+                <p class="rotulo-formula">Terceira fórmula</p>
+                ${rubricaN(6, 'O sacerdote convida os fiéis ao ato penitencial:')}
+                ${fala('P', CONVITE)}
+                ${rubrica('Após um momento de silêncio, o sacerdote, o diácono ou outro ministro propõe as seguintes invocações ou outras semelhantes com <span class="negro">Senhor, tende piedade de nós</span>.')}
+                ${rubrica('Para o canto se pode usar a aclamação grega: <span class="negro">Kýrie, eléison</span>.')}
                 ${fala('P', 'Senhor, que viestes salvar os corações arrependidos, tende piedade de nós.')}
+                ${rubrica('O povo responde:')}
                 ${fala('R', 'Senhor, tende piedade de nós.')}
                 ${fala('P', 'Cristo, que viestes chamar os pecadores, tende piedade de nós.')}
                 ${fala('R', 'Cristo, tende piedade de nós.')}
                 ${fala('P', 'Senhor, que intercedeis por nós junto do Pai, tende piedade de nós.')}
                 ${fala('R', 'Senhor, tende piedade de nós.')}
-                ${rubrica('Segue-se a absolvição: <span class="negro">Deus todo-poderoso tenha compaixão de nós…</span>')}
+                ${fala('P', ABSOLVICAO)}
+                ${fala('R', 'Amém.')}
             </div>
         </details>`);
 }
 
 function kyrie() {
+    const par = (pt, gr) => `${fala('P', `${pt} <span class="ou-inline">Ou:</span> <i>${gr}</i>`)}${fala('R', `${pt} <span class="ou-inline">Ou:</span> <i>${gr}</i>`)}`;
     return secao('Kyrie', 'Senhor, tende piedade', `
-        ${rubrica('Seguem-se as invocações, a não ser que já tenham sido feitas no ato penitencial:')}
-        ${fala('P', 'Senhor, tende piedade de nós.')}
-        ${fala('R', 'Senhor, tende piedade de nós.')}
-        ${fala('P', 'Cristo, tende piedade de nós.')}
-        ${fala('R', 'Cristo, tende piedade de nós.')}
-        ${fala('P', 'Senhor, tende piedade de nós.')}
-        ${fala('R', 'Senhor, tende piedade de nós.')}
-        ${rubrica('Ou, em grego:', 'ou')}
-        <p class="fala latim"><span class="r">P.</span> Kýrie, eléison. <span class="r">℟.</span> Kýrie, eléison.<br>
-        <span class="r">P.</span> Christe, eléison. <span class="r">℟.</span> Christe, eléison.<br>
-        <span class="r">P.</span> Kýrie, eléison. <span class="r">℟.</span> Kýrie, eléison.</p>`);
+        ${rubricaN(7, 'Seguem-se as invocações <span class="negro">Senhor, tende piedade de nós</span> (<span class="negro">Kýrie, eléison</span>), caso já não tenham ocorrido no ato penitencial:')}
+        ${par('Senhor, tende piedade de nós.', 'Kýrie, eléison.')}
+        ${par('Cristo, tende piedade de nós.', 'Christe, eléison.')}
+        ${par('Senhor, tende piedade de nós.', 'Kýrie, eléison.')}`);
 }
 
 function gloria(regra) {
+    const rubricaOficial = rubricaN(8, 'Quando for prescrito, canta-se ou recita-se em seguida o hino:');
     if (regra.diz) {
         return secao('Gloria in excelsis', 'Glória', `
-            ${rubrica(escapar(regra.motivo))}
+            ${notaDoDia(escapar(regra.motivo))}
+            ${rubricaOficial}
             ${hinoGloria()}`);
     }
     return secao('Gloria in excelsis', 'Glória', `
-        ${rubrica(`${escapar(regra.motivo)} Passa-se à oração do dia.`, 'aviso-dia')}
+        ${notaDoDia(escapar(regra.motivo))}
         <details class="anexo outras-formulas">
-            <summary>Hino do Glória (para os dias em que se diz)</summary>
-            <div class="anexo-corpo">${hinoGloria()}</div>
+            <summary>Hino do Glória</summary>
+            <div class="anexo-corpo">${rubricaOficial}${hinoGloria()}</div>
         </details>`);
 }
 
@@ -159,16 +204,14 @@ function paginaMissa({ data, liturgia }) {
         <div class="corpo-missal ordo">
             <div class="divisao"><span>Ritos Iniciais</span></div>
 
-            ${rubrica('Reunido o povo, o sacerdote dirige-se ao altar com os ministros, enquanto se executa o canto de entrada. Não havendo canto, recita-se a antífona da entrada:', 'abre')}
+            ${rubricaN(1, 'Reunido o povo, o sacerdote dirige-se com os ministros ao altar, enquanto se executa o canto de entrada.', 'abre')}
             ${antifona('Introitus', 'Antífona da Entrada', antifonas.entrada)}
-            ${rubrica('Chegando ao altar, o sacerdote faz com os ministros profunda inclinação e beija o altar; se for oportuno, incensa a cruz e o altar. Depois, dirige-se com os ministros à cadeira.')}
+            ${rubrica('Chegando ao altar, faz com os ministros uma profunda inclinação, beija o altar em sinal de veneração e, se for oportuno, incensa a cruz e o altar. Depois se dirige com os ministros à cadeira.')}
 
             ${saudacao()}
             ${atoPenitencial(domingo)}
             ${kyrie()}
             ${gloria(regra)}
-
-            ${rubrica('Segue-se a Oração do dia (Coleta).', 'fecho-ordo')}
         </div>
         ${vinhetaFinal()}`;
 }

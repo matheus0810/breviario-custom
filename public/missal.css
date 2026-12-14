@@ -864,7 +864,31 @@ a:hover { color: var(--rubro-vivo); }
 .ordo .rubrica.interna { margin: 0.1rem 0 0.25rem 1.4em; font-size: 0.88em; }
 .ordo .rubrica.abre { margin-top: 1.4rem; }
 .ordo .rubrica.aviso-dia { text-align: center; }
-.ordo .rubrica.fecho-ordo { margin-top: 2.2rem; text-align: center; }
+.ordo .rubrica .num { font-style: normal; font-weight: 600; margin-right: 0.15em; }
+.ordo .rubrica.nota-rodape { font-size: 0.84em; border-left: 2px solid rgba(163,32,27,.35); padding-left: 0.7em; }
+.ordo .rotulo-formula {
+    margin: 1.1rem 0 0.2rem;
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rubro);
+}
+.ordo .fala.formula .r { font-weight: 600; }
+.ordo .ref-formula { color: var(--rubro); font-style: italic; font-size: 0.82em; white-space: nowrap; }
+.ordo .ou-inline { color: var(--rubro); font-style: italic; font-weight: 400; margin: 0 0.2em; }
+.ordo .nota-bispo { margin: 0.9rem 0 0; padding: 0.1rem 0 0.4rem; border-top: 1px solid rgba(163,32,27,.3); border-bottom: 1px solid rgba(163,32,27,.3); }
+.ordo .nota-dia {
+    margin: 0 auto 0.6rem;
+    width: fit-content;
+    padding: 0.2rem 0.9rem;
+    border: 1px solid var(--filete);
+    font-size: 0.85em;
+    color: var(--tinta-suave);
+    text-align: center;
+}
+.ordo .nota-dia-rotulo { font-family: var(--fonte-titulo); font-size: 0.8em; letter-spacing: 0.15em; text-transform: uppercase; }
 .ordo .ordo-secao .cab-secao { margin-bottom: 0.4rem; }
 
 .ordo .fala {
