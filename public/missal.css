@@ -1165,7 +1165,8 @@ a:hover { color: var(--rubro-vivo); }
     background: #f7efdc;
     box-shadow: 0 0 0 1px rgba(60,40,20,.25), 0 10px 26px rgba(40, 25, 10, .25);
 }
-.gravura-canon svg { display: block; width: 100%; height: auto; }
+.gravura-canon img { display: block; width: 100%; height: auto; }
+.gravura-canon figcaption a { color: inherit; }
 .gravura-canon figcaption {
     margin-top: 0.5rem;
     font-size: 0.72rem;
@@ -1173,33 +1174,6 @@ a:hover { color: var(--rubro-vivo); }
     text-align: center;
     color: var(--tinta-suave);
 }
-.gravura-canon .gr-filete { fill: none; stroke: #efe6d2; stroke-width: 1.4; }
-.gravura-canon .gr-filete-rubro { fill: none; stroke: #a3201b; stroke-width: 1; }
-.gravura-canon .gr-filete-escuro { fill: none; stroke: #16120f; stroke-width: .8; }
-.gravura-canon .gr-estrela { fill: #efe6d2; }
-.gravura-canon .gr-raios line { stroke: #efe6d2; stroke-width: .7; opacity: .55; }
-.gravura-canon .gr-sol circle, .gravura-canon .gr-lua path:first-child { fill: #16120f; stroke: #efe6d2; stroke-width: 1.6; }
-.gravura-canon .gr-raios-sol path { fill: #efe6d2; }
-.gravura-canon .gr-traco { fill: none; stroke: #efe6d2; stroke-width: 1.2; stroke-linecap: round; }
-.gravura-canon .gr-traco-rubro { fill: #a3201b; }
-.gravura-canon .gr-trevo circle { fill: #16120f; stroke: #efe6d2; stroke-width: 1.4; }
-.gravura-canon .gr-titulo { fill: #efe6d2; }
-.gravura-canon .gr-inri { font-family: 'Cinzel', serif; font-weight: 700; font-size: 15px; fill: #a3201b; letter-spacing: .06em; }
-.gravura-canon .gr-coroa ellipse { fill: none; stroke: #efe6d2; stroke-width: 1.6; }
-.gravura-canon .gr-espinhos line { stroke: #efe6d2; stroke-width: 1.2; }
-.gravura-canon .gr-sangue { fill: #c0281f; }
-.gravura-canon .gr-cravos path { fill: #efe6d2; }
-.gravura-canon .gr-caveira path:first-child { fill: #efe6d2; }
-.gravura-canon .gr-oco { fill: #16120f; }
-.gravura-canon .gr-medalhao circle:first-child { fill: #16120f; stroke: #efe6d2; stroke-width: 1.6; }
-.gravura-canon .gr-medalhao text { font-family: 'EB Garamond', serif; font-size: 30px; fill: #a3201b; font-weight: 600; }
-.gravura-canon .gr-fita { fill: #efe6d2; stroke: #16120f; stroke-width: 1; }
-.gravura-canon .gr-fita-ponta { fill: #d8cdb4; stroke: #16120f; stroke-width: 1; }
-.gravura-canon .gr-letreiro { font-family: 'UnifrakturMaguntia', serif; font-size: 15px; fill: #16120f; }
-.gravura-canon .gr-medalha { fill: #16120f; stroke: #efe6d2; stroke-width: 2; }
-.gravura-canon .gr-ninho { fill: #efe6d2; }
-.gravura-canon .gr-filhote, .gravura-canon .gr-corpo { fill: #efe6d2; }
-.gravura-canon .gr-asa { fill: #efe6d2; opacity: .92; }
 
 /* Página do Cânon */
 .canon-pagina {
@@ -1253,6 +1227,7 @@ a:hover { color: var(--rubro-vivo); }
     text-align: center;
 }
 .canon-corpo { position: relative; }
+.canon-pagina .canon-lingua { font-family: 'IM Fell DW Pica', 'EB Garamond', serif; }
 .canon-texto {
     margin: 0;
     font-size: 1.3em;
@@ -1274,20 +1249,11 @@ a:hover { color: var(--rubro-vivo); }
 .canon-texto .n, .canon-pagina .n { color: #c63a2e; font-weight: 600; }
 .capitular-canon {
     float: left;
-    width: 5.8rem;
-    height: 5.8rem;
-    margin: 0.32rem 0.55rem 0.1rem 0;
-    box-shadow: 1px 2px 0 rgba(40, 25, 10, .25);
-}
-.capitular-canon svg { display: block; width: 100%; height: 100%; }
-.capitular-canon .cc-inri { font-family: 'Cinzel', serif; font-weight: 700; font-size: 8px; fill: #a3201b; }
-.capitular-canon .cc-letra {
-    font-family: 'UnifrakturMaguntia', serif;
-    font-size: 96px;
-    fill: #c63a2e;
-    stroke: #efe6d2;
-    stroke-width: 1.4;
-    paint-order: stroke;
+    font-family: 'IM Fell French Canon', 'IM Fell DW Pica', serif;
+    font-size: 4.55em;
+    line-height: 0.82;
+    margin: 0.06em 0.08em 0 -0.02em;
+    color: #b8261c;
 }
 .filigrana-margem {
     position: absolute;
@@ -1358,7 +1324,6 @@ a:hover { color: var(--rubro-vivo); }
     .preces-lista { grid-template-columns: repeat(2, 1fr); }
     .canon-pagina { padding: 1.1rem 1rem 1.2rem; }
     .canon-texto { font-size: 1.2em; }
-    .capitular-canon { width: 4.6rem; height: 4.6rem; }
     .filigrana-margem { display: none; }
     .orelha { display: none; }
     .canon-corrente { font-size: 0.5rem; letter-spacing: 0.14em; }

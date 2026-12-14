@@ -256,132 +256,18 @@ function faixaSanctus() {
    filigrana de margem, à maneira dos missais impressos antigos.
    ========================================================================== */
 
-/** Gravura do Cânon: a Cruz sob o céu estrelado, com o pelicano e filactérias. */
+/**
+ * Frontispício do Cânon: a Crucifixão, folha iluminada de um missal (Mestre de
+ * Otto van Moerdrecht, c. 1440–1450). Cleveland Museum of Art, 1959.254 — CC0.
+ */
 function gravuraCanon() {
-    // estrelas espalhadas (posições fixas, para não variar a cada página)
-    const estrelas = [[92, 170], [160, 138], [222, 176], [380, 150], [446, 132], [506, 178], [118, 256], [484, 262],
-        [76, 330], [528, 338], [148, 380], [456, 392], [96, 450], [508, 452], [200, 300], [404, 296], [250, 140], [352, 186]]
-        .map(([x, y], i) => i % 3 === 0
-            ? `<path class="gr-estrela" d="M${x} ${y - 5}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`
-            : `<circle class="gr-estrela" cx="${x}" cy="${y}" r="${i % 2 ? 1.1 : 1.6}"/>`).join('');
-    const raios = Array.from({ length: 16 }, (_, i) => {
-        const a = (i * Math.PI) / 8;
-        return `<line x1="${(300 + Math.cos(a) * 34).toFixed(1)}" y1="${(262 + Math.sin(a) * 34).toFixed(1)}" x2="${(300 + Math.cos(a) * 92).toFixed(1)}" y2="${(262 + Math.sin(a) * 92).toFixed(1)}"/>`;
-    }).join('');
-    const raiosSol = Array.from({ length: 12 }, (_, i) => {
-        const a = (i * Math.PI) / 6;
-        return `<path d="M${(Math.cos(a) * 24).toFixed(1)} ${(Math.sin(a) * 24).toFixed(1)}L${(Math.cos(a + 0.12) * 36).toFixed(1)} ${(Math.sin(a + 0.12) * 36).toFixed(1)}L${(Math.cos(a - 0.12) * 36).toFixed(1)} ${(Math.sin(a - 0.12) * 36).toFixed(1)}z"/>`;
-    }).join('');
-    const espinhos = Array.from({ length: 14 }, (_, i) => {
-        const a = (i * Math.PI) / 7;
-        const x = Math.cos(a) * 30, y = Math.sin(a) * 11;
-        return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x * 1.22).toFixed(1)}" y2="${(y * 1.6 - 3).toFixed(1)}"/>`;
-    }).join('');
-
-    return `<figure class="gravura-canon" aria-label="Gravura: a Cruz com o título INRI, sob o sol e a lua, com o pelicano que alimenta os filhos com o próprio sangue">
-    <svg viewBox="0 0 600 760" role="img">
-        <defs>
-            <pattern id="gr-flor" width="16" height="16" patternUnits="userSpaceOnUse">
-                <rect width="16" height="16" fill="#16120f"/>
-                <circle cx="8" cy="5" r="2" fill="#efe6d2"/><circle cx="11" cy="8" r="2" fill="#efe6d2"/>
-                <circle cx="8" cy="11" r="2" fill="#efe6d2"/><circle cx="5" cy="8" r="2" fill="#efe6d2"/>
-                <circle cx="8" cy="8" r="1.2" fill="#a3201b"/>
-            </pattern>
-            <pattern id="gr-madeira" width="6" height="6" patternUnits="userSpaceOnUse">
-                <rect width="6" height="6" fill="#16120f"/><path d="M0 1.5h6M0 4.5h6" stroke="#efe6d2" stroke-width=".7"/>
-            </pattern>
-            <pattern id="gr-madeira-v" width="6" height="6" patternUnits="userSpaceOnUse">
-                <rect width="6" height="6" fill="#16120f"/><path d="M1.5 0v6M4.5 0v6" stroke="#efe6d2" stroke-width=".7"/>
-            </pattern>
-            <pattern id="gr-monte" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
-                <rect width="7" height="7" fill="#16120f"/><path d="M0 3.5h7" stroke="#efe6d2" stroke-width=".8"/>
-            </pattern>
-            <path id="gr-faixa-alta" d="M66 115C168 81 432 81 534 115"/>
-            <path id="gr-faixa-baixa" d="M80 717C180 745 420 745 520 717"/>
-        </defs>
-
-        <rect width="600" height="760" fill="#16120f"/>
-        <rect x="8" y="8" width="584" height="744" fill="url(#gr-flor)"/>
-        <rect x="8.5" y="8.5" width="583" height="743" class="gr-filete"/>
-        <rect x="26" y="26" width="548" height="708" fill="#16120f"/><rect x="26" y="26" width="548" height="708" class="gr-filete"/>
-        <rect x="32" y="32" width="536" height="696" class="gr-filete-rubro"/>
-
-        <g class="gr-estrelas">${estrelas}</g>
-
-        <!-- sol e lua -->
-        <g transform="translate(112 214)" class="gr-sol"><g class="gr-raios-sol">${raiosSol}</g><circle r="21"/>
-            <path class="gr-traco" d="M-8-5h5M3-5h5M-6 7q6 4 12 0M0-2v5"/></g>
-        <g transform="translate(488 214)" class="gr-lua"><path d="M8-22A23 23 0 1 0 8 22A18 18 0 1 1 8-22z"/>
-            <path class="gr-traco" d="M-12-6l3 0M-10 8q3 2 6 0"/></g>
-
-        <!-- glória atrás da cruz -->
-        <g class="gr-raios">${raios}</g>
-
-        <!-- Gólgota -->
-        <path d="M34 700C120 668 220 636 300 632S480 668 566 700V728H34z" fill="url(#gr-monte)"/>
-        <path class="gr-filete" d="M34 700C120 668 220 636 300 632S480 668 566 700"/>
-        <g transform="translate(300 664)" class="gr-caveira">
-            <path d="M-13 2c-2-12 4-20 13-20s15 8 13 20c-1 4-4 5-6 5v5h-14v-5c-2 0-5-1-6-5z"/>
-            <circle cx="-5" cy="-2" r="3.4" class="gr-oco"/><circle cx="5" cy="-2" r="3.4" class="gr-oco"/>
-            <path d="M-4 12v-3M0 12v-3M4 12v-3" class="gr-traco"/>
-        </g>
-
-        <!-- a Cruz, com pontas em trevo -->
-        <g class="gr-cruz">
-            <rect x="287" y="142" width="26" height="500" fill="url(#gr-madeira-v)"/>
-            <rect x="150" y="249" width="300" height="26" fill="url(#gr-madeira)"/>
-            <rect x="287" y="142" width="26" height="500" class="gr-filete"/>
-            <rect x="150" y="249" width="300" height="26" class="gr-filete"/>
-            <g class="gr-trevo">
-                <circle cx="300" cy="130" r="14"/><circle cx="286" cy="144" r="9"/><circle cx="314" cy="144" r="9"/>
-                <circle cx="138" cy="262" r="14"/><circle cx="152" cy="248" r="9"/><circle cx="152" cy="276" r="9"/>
-                <circle cx="462" cy="262" r="14"/><circle cx="448" cy="248" r="9"/><circle cx="448" cy="276" r="9"/>
-            </g>
-            <path class="gr-traco-rubro" d="M300 124l3 6-3 6-3-6zM132 262l6 3-6 3-6-3zM468 262l6 3-6 3-6-3z"/>
-        </g>
-        <!-- título INRI -->
-        <g transform="translate(300 196)">
-            <rect x="-40" y="-15" width="80" height="30" class="gr-titulo"/>
-            <rect x="-36" y="-11" width="72" height="22" class="gr-filete-escuro"/>
-            <text class="gr-inri" y="7" text-anchor="middle">I·N·R·I</text>
-        </g>
-        <!-- coroa de espinhos no cruzamento -->
-        <g transform="translate(300 262)" class="gr-coroa">
-            <ellipse rx="30" ry="11"/><ellipse rx="24" ry="7"/>
-            <g class="gr-espinhos">${espinhos}</g>
-            <circle cx="-14" cy="12" r="2" class="gr-sangue"/><circle cx="9" cy="14" r="1.6" class="gr-sangue"/>
-        </g>
-        <!-- Alfa e Ômega -->
-        <g class="gr-medalhao" transform="translate(112 470)"><circle r="28"/><circle r="23" class="gr-filete"/><text y="10" text-anchor="middle">Α</text></g>
-        <g class="gr-medalhao" transform="translate(488 470)"><circle r="28"/><circle r="23" class="gr-filete"/><text y="10" text-anchor="middle">Ω</text></g>
-
-        <!-- filactéria de cima, com o pelicano -->
-        <path class="gr-fita" d="M60 100C160 62 440 62 540 100l-6 22C440 86 160 86 66 122z"/>
-        <path class="gr-fita-ponta" d="M60 100l-22 6 14 8-10 12 24-4zM540 100l22 6-14 8 10 12-24-4z"/>
-        <text class="gr-letreiro"><textPath href="#gr-faixa-alta" startOffset="24%" text-anchor="middle">Similis factus sum</textPath></text>
-        <text class="gr-letreiro"><textPath href="#gr-faixa-alta" startOffset="76%" text-anchor="middle">pellicáno solitúdinis</textPath></text>
-
-        <g transform="translate(300 74)" class="gr-pelicano">
-            <circle r="46" class="gr-medalha"/><circle r="40" class="gr-filete"/>
-            <!-- ninho com os filhotes -->
-            <path class="gr-ninho" d="M-28 22q28 16 56 0l-4 10q-24 10-48 0z"/>
-            <path class="gr-filhote" d="M-18 20c0-6 2-10 6-10l4-4 1 3c2 2 1 8-1 11zM-3 18c0-7 2-11 6-11l4-5 1 4c2 2 1 9-1 12zM12 20c0-6 2-10 6-10l3-3 1 3c1 2 0 7-1 10z"/>
-            <!-- pelicano de asas abertas, ferindo o peito -->
-            <path class="gr-asa" d="M-4-6C-16-14-26-28-34-30c2 8 6 16 14 22-6 0-12-2-16-6 4 10 14 16 24 16z"/>
-            <path class="gr-asa" d="M8-6C20-14 30-28 38-30c-2 8-6 16-14 22 6 0 12-2 16-6-4 10-14 16-24 16z"/>
-            <path class="gr-corpo" d="M-6 4c-2-10 2-18 10-18 6 0 10 6 8 14l-2 8c-4 4-12 4-16-4z"/>
-            <path class="gr-corpo" d="M6-12c0-10 4-14 9-14 4 0 6 3 5 6l-10 16z"/>
-            <path class="gr-traco" d="M19-22l-14 20"/>
-            <circle cx="14" cy="-22" r="1.2" class="gr-oco"/>
-            <circle cx="4" cy="2" r="2" class="gr-sangue"/><circle cx="1" cy="9" r="1.5" class="gr-sangue"/><circle cx="-2" cy="15" r="1.2" class="gr-sangue"/>
-        </g>
-
-        <!-- filactéria de baixo -->
-        <path class="gr-fita" d="M66 698C170 730 430 730 534 698l6 20C430 750 170 750 60 718z"/>
-        <path class="gr-fita-ponta" d="M66 698l-24-2 12 10-14 10 22 2zM534 698l24-2-12 10 14 10-22 2z"/>
-        <text class="gr-letreiro"><textPath href="#gr-faixa-baixa" startOffset="50%" text-anchor="middle">Ipse autem vulnerátus est propter iniquitátes nostras</textPath></text>
-    </svg>
-    <figcaption>Similis factus sum pellicáno solitúdinis — Sl 101,7 · Ipse autem vulnerátus est propter iniquitátes nostras — Is 53,5</figcaption>
+    return `<figure class="gravura-canon">
+    <img src="/static/canon/crucifixao-760.webp"
+        srcset="/static/canon/crucifixao-760.webp 760w, /static/canon/crucifixao-1400.webp 1400w"
+        sizes="(max-width: 520px) 92vw, 30rem" width="760" height="995" loading="lazy" decoding="async"
+        alt="Iluminura da Crucifixão: Cristo entre os dois ladrões; a Virgem desfalecida amparada pelas santas mulheres; o centurião a cavalo; anjos na margem dourada.">
+    <figcaption><i>A Crucifixão</i>, frontispício do Cânon de um missal — Mestre de Otto van Moerdrecht, Utrecht, c. 1440–1450.
+        <a href="https://www.clevelandart.org/art/1959.254" rel="noopener">The Cleveland Museum of Art</a>, domínio público (CC0).</figcaption>
 </figure>`;
 }
 
@@ -410,34 +296,9 @@ function faixaCanon() {
 </div>`;
 }
 
-/** Capitular iluminada do Cânon. No “T” do Te igitur, a letra é a própria Cruz. */
+/** Capitular do Cânon, em tipo de chumbo grande e tinta vermelha, como nos missais impressos. */
 function capitularCanon(letra) {
-    const fundo = `
-        <defs>
-            <pattern id="cc-vinha-${letra}" width="18" height="18" patternUnits="userSpaceOnUse">
-                <rect width="18" height="18" fill="#16120f"/>
-                <path d="M2 16c0-8 6-14 14-14M9 16c0-4 3-7 7-7" fill="none" stroke="#efe6d2" stroke-width=".7" opacity=".75"/>
-                <circle cx="16" cy="2" r="1.2" fill="#efe6d2" opacity=".85"/>
-            </pattern>
-            <linearGradient id="cc-ouro-${letra}" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#f6e3a4"/><stop offset=".4" stop-color="#b48a34"/><stop offset=".6" stop-color="#f3dc95"/><stop offset="1" stop-color="#8a6420"/>
-            </linearGradient>
-        </defs>
-        <rect x="1" y="1" width="118" height="118" fill="url(#cc-ouro-${letra})"/>
-        <rect x="5" y="5" width="110" height="110" fill="#16120f"/>
-        <rect x="7" y="7" width="106" height="106" fill="url(#cc-vinha-${letra})"/>
-        <rect x="10" y="10" width="100" height="100" fill="none" stroke="#a3201b" stroke-width="1.2"/>`;
-    const letraTau = `
-        <path d="M22 24h76v18H69v62H51V42H22z" fill="#a3201b" stroke="#efe6d2" stroke-width="1.6"/>
-        <path d="M27 29h66M60 46v54" stroke="#f3dc95" stroke-width=".8" opacity=".7" fill="none"/>
-        <rect x="45" y="14" width="30" height="11" fill="#efe6d2" stroke="#16120f" stroke-width=".6"/>
-        <text x="60" y="22.6" text-anchor="middle" class="cc-inri">INRI</text>
-        <g transform="translate(60 33)" fill="none" stroke="#f3dc95" stroke-width="1.1">
-            <ellipse rx="12" ry="4.5"/><path d="M-10-3l-2-4M-4-4l-1-4M3-4l1-4M9-3l2-4M-7 4l-2 4M0 4.6v4M7 4l2 4"/>
-        </g>
-        <circle cx="60" cy="58" r="1.6" fill="#f3dc95"/><circle cx="60" cy="72" r="1.6" fill="#f3dc95"/><circle cx="60" cy="86" r="1.6" fill="#f3dc95"/>`;
-    const letraComum = `<text x="60" y="94" text-anchor="middle" class="cc-letra">${letra}</text>`;
-    return `<span class="capitular-canon" aria-hidden="true"><svg viewBox="0 0 120 120">${fundo}${letra === 'T' ? letraTau : letraComum}</svg></span>`;
+    return `<span class="capitular-canon" aria-hidden="true">${letra}</span>`;
 }
 
 /** Filigrana vermelha que desce pela margem a partir da capitular. */

@@ -32,6 +32,8 @@ As respostas ficam 6 h em cache na memória do servidor.
 
 Os evangelistas (`public/evangelistas/`) são recortes de uma foto de vitral de acervo público.
 
+A iluminura do Cânon (`public/canon/`) é *A Crucifixão*, frontispício do Cânon de um missal do Mestre de Otto van Moerdrecht (Utrecht, c. 1440–1450), do [Cleveland Museum of Art](https://www.clevelandart.org/art/1959.254), em domínio público (CC0). O texto do Cânon usa as fontes IM Fell (tipos de chumbo do séc. XVII, digitalizados por Igino Marini).
+
 ## Estrutura
 
 ```
