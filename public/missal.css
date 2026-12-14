@@ -1252,16 +1252,11 @@ a:hover { color: var(--rubro-vivo); }
     line-height: 1.35;
     text-align: center;
 }
-.canon-corpo {
-    position: relative;
-    columns: 2;
-    column-gap: 2.2rem;
-    column-rule: 1px solid rgba(198, 58, 46, .6);
-}
+.canon-corpo { position: relative; }
 .canon-texto {
     margin: 0;
-    font-size: 1.36em;
-    line-height: 1.42;
+    font-size: 1.3em;
+    line-height: 1.5;
     text-align: justify;
     hyphens: auto;
     -webkit-hyphens: auto;
@@ -1362,7 +1357,6 @@ a:hover { color: var(--rubro-vivo); }
 @media (max-width: 720px) {
     .preces-lista { grid-template-columns: repeat(2, 1fr); }
     .canon-pagina { padding: 1.1rem 1rem 1.2rem; }
-    .canon-corpo { columns: 1; }
     .canon-texto { font-size: 1.2em; }
     .capitular-canon { width: 4.6rem; height: 4.6rem; }
     .filigrana-margem { display: none; }
