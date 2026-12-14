@@ -1,11 +1,11 @@
 const { escapar } = require('../util');
 const { fleurao, navegacaoDatas } = require('./layout');
-const { cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, tituloRubroNegro } = require('./ornamentos');
+const { vereDignum, faixaSanctus, cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, tituloRubroNegro } = require('./ornamentos');
 const { antifona, cabecalho, oracao, leitura, salmo } = require('./diaria');
 
 /*
  * Ordinário da Missa (Missal Romano, 3ª edição típica — tradução CNBB),
- * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até a oração sobre as oferendas.
+ * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até o Santo.
  */
 
 const SINAL_CRUZ = '<span class="sinal-cruz" title="Sinal da cruz">✠</span>';
@@ -407,6 +407,66 @@ function preparacaoDasOferendas(l) {
         ${fala('R', 'Amém.')}`;
 }
 
+/** Linha bilíngue: latim à esquerda, português à direita (como nos missais de mão). */
+const bi = (quem, la, pt) => `<div class="bi-linha${quem === 'R' ? ' povo' : ''}">
+        <p class="bi-la" lang="la"><span class="r">${quem === 'R' ? '℟.' : '℣.'}</span> ${la}</p>
+        <p class="bi-pt"><span class="r">${SIGLAS[quem]}</span> ${pt}</p>
+    </div>`;
+const biRubrica = (html) => `<div class="bi-rubrica">${html}</div>`;
+
+function prefacioESanto() {
+    return `
+        <section class="sacra-prefacio" aria-labelledby="titulo-prefacio">
+            <span class="canto canto-se" aria-hidden="true"></span><span class="canto canto-sd" aria-hidden="true"></span>
+            <span class="canto canto-ie" aria-hidden="true"></span><span class="canto canto-id" aria-hidden="true"></span>
+
+            <p class="sacra-rotulo">Prex Eucharistica</p>
+            <div class="bilingue">
+                <div class="bi-cabecalho"><span lang="la">Latine</span><span>Português</span></div>
+                ${biRubrica(rubricaN(31, 'Começando a Oração Eucarística, o sacerdote abre os braços e diz ou canta:'))}
+                ${bi('P', 'Dóminus vobíscum.', 'O Senhor esteja convosco.')}
+                ${biRubrica(rubrica('O povo responde:'))}
+                ${bi('R', 'Et cum spíritu tuo.', 'Ele está no meio de nós.')}
+                ${biRubrica(rubrica('Erguendo as mãos, o sacerdote prossegue:'))}
+                ${bi('P', 'Sursum corda.', 'Corações ao alto.')}
+                ${biRubrica(rubrica('O povo:'))}
+                ${bi('R', 'Habémus ad Dóminum.', 'O nosso coração está em Deus.')}
+                ${biRubrica(rubrica('O sacerdote, com os braços abertos, acrescenta:'))}
+                ${bi('P', 'Grátias agámus Dómino Deo nostro.', 'Demos graças ao Senhor, nosso Deus.')}
+                ${biRubrica(rubrica('O povo:'))}
+                ${bi('R', 'Dignum et iustum est.', 'É nosso dever e nossa salvação.')}
+            </div>
+
+            <header class="titulo-prefacio">
+                ${vereDignum()}
+                <div>
+                    <p class="rotulo-latim">Præfatio</p>
+                    <h2 id="titulo-prefacio">Prefácio</h2>
+                </div>
+            </header>
+            ${rubrica('O sacerdote, de braços abertos, reza ou canta o Prefácio.', 'centro')}
+            ${rubrica('Ao seu final, une as mãos e, com o povo, conclui o Prefácio, cantando ou em voz alta dizendo:', 'centro')}
+
+            ${faixaSanctus()}
+            <div class="sanctus">
+                <p class="sanctus-pt"><span class="capitular capitular-grande" aria-hidden="true">S</span><span class="sr">S</span>anto, Santo, Santo,<br>
+                    Senhor, Deus do universo.<br>
+                    O céu e a terra proclamam a vossa glória.<br>
+                    <span class="hosana">Hosana nas alturas!</span><br>
+                    Bendito o que vem em nome do Senhor!<br>
+                    <span class="hosana">Hosana nas alturas!</span></p>
+                <p class="sanctus-la" lang="la">Sanctus, Sanctus, Sanctus<br>
+                    Dóminus Deus Sábaoth.<br>
+                    Pleni sunt cæli et terra glória tua.<br>
+                    <span class="hosana">Hosánna in excélsis.</span><br>
+                    Benedíctus qui venit in nómine Dómini.<br>
+                    <span class="hosana">Hosánna in excélsis.</span></p>
+            </div>
+        </section>
+
+        ${rubricaN(32, 'Em todas as Missas, o sacerdote pode cantar as partes mais importantes da Oração Eucarística.', 'abre')}`;
+}
+
 function paginaMissa({ data, liturgia }) {
     const l = liturgia;
     const antifonas = l.antifonas || {};
@@ -441,6 +501,7 @@ function paginaMissa({ data, liturgia }) {
             ${liturgiaDaPalavra(l)}
             ${homiliaAteOracaoUniversal(l, data)}
             ${preparacaoDasOferendas(l)}
+            ${prefacioESanto()}
         </div>
         ${vinhetaFinal()}`;
 }

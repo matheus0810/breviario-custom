@@ -195,4 +195,60 @@ function cabecalhoCorrente(esquerda, direita, data) {
     </div>`;
 }
 
-module.exports = { cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, evangelista, tituloRubroNegro };
+/*
+ * Monograma “VD” (Vere dignum) que nos missais antigos abre o Prefácio:
+ * V e D entrelaçados em ouro, com a cruz no vão do V, sobre campo azul.
+ */
+function vereDignum() {
+    return `<svg class="vere-dignum" viewBox="0 0 160 160" width="132" height="132" role="img" aria-label="Monograma VD, Vere dignum">
+        <defs>
+            <linearGradient id="vd-ouro" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f6e3a4"/><stop offset=".35" stop-color="#b48a34"/>
+                <stop offset=".55" stop-color="#f3dc95"/><stop offset=".8" stop-color="#8a6420"/><stop offset="1" stop-color="#d8b86a"/>
+            </linearGradient>
+            <pattern id="vd-filigrana" width="16" height="16" patternUnits="userSpaceOnUse">
+                <path d="M2 14c0-7 5-12 12-12" fill="none" stroke="#d8b86a" stroke-width=".7" opacity=".45"/>
+                <circle cx="14" cy="2" r="1" fill="#d8b86a" opacity=".7"/><circle cx="5" cy="8" r=".8" fill="#fbf6ea" opacity=".5"/>
+            </pattern>
+        </defs>
+        <rect x="4" y="4" width="152" height="152" fill="url(#vd-ouro)"/>
+        <rect x="9" y="9" width="142" height="142" fill="#6d4f17"/>
+        <rect x="11" y="11" width="138" height="138" fill="#1f3a72"/>
+        <rect x="11" y="11" width="138" height="138" fill="url(#vd-filigrana)"/>
+        <rect x="16" y="16" width="128" height="128" fill="none" stroke="#d8b86a" stroke-width=".8" opacity=".8"/>
+        <g fill="#a3201b" stroke="#6d4f17" stroke-width=".8">
+            <path d="M80 4l6 5-6 5-6-5zM80 146l6 5-6 5-6-5zM4 80l5-6 5 6-5 6zM146 80l5-6 5 6-5 6z"/>
+        </g>
+        <g fill="url(#vd-ouro)" stroke="#5a3f10" stroke-width="1.1" stroke-linejoin="round">
+            <!-- D: haste comum ao braço direito do V e bojo -->
+            <path d="M88 32h12c28 0 42 20 42 48s-14 48-42 48H88v-6h6V38h-6z M106 40v80c18 0 26-14 26-40s-8-40-26-40z" fill-rule="evenodd"/>
+            <!-- V: braço esquerdo grosso descendo até a base da haste -->
+            <path d="M22 32h30v6h-6l40 78V38h-6v-6h14v96H86z"/>
+        </g>
+        <!-- cruz pátea no vão do V -->
+        <g transform="translate(64 58)">
+            <path d="M-3 -16h6l-1 10 10-1v6l-10-1 1 10h-6l1-10-10 1v-6l10 1z" fill="#a3201b" stroke="#f3dc95" stroke-width="1"/>
+        </g>
+    </svg>`;
+}
+
+/* Faixa do Sanctus: dois anjos adoradores ladeando a filactéria “Sanctus, Sanctus, Sanctus”. */
+function faixaSanctus() {
+    return `<div class="faixa-sanctus" aria-hidden="true">
+        <svg viewBox="0 0 420 120" width="420" height="120">
+            <defs>
+                <linearGradient id="sc-ouro" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f6e3a4"/><stop offset=".4" stop-color="#b48a34"/><stop offset=".6" stop-color="#f3dc95"/><stop offset="1" stop-color="#8a6420"/>
+                </linearGradient>
+            </defs>
+            <g class="anjo" transform="translate(16 10) scale(1.2)">${ANJO}</g>
+            <g class="anjo" transform="translate(404 10) scale(-1.2 1.2)">${ANJO}</g>
+            <path class="filacteria" d="M98 48h224l-10 12 10 12H98l10-12z"/>
+            <path class="filacteria-dobra" d="M98 48l-14 6 10 6-10 6 14 6M322 48l14 6-10 6 10 6-14 6"/>
+            <text x="210" y="65" text-anchor="middle">Sanctus · Sanctus · Sanctus</text>
+            <g class="estrelas"><path d="M110 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M310 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M210 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M160 94l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/><path d="M260 94l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>
+        </svg>
+    </div>`;
+}
+
+module.exports = { vereDignum, faixaSanctus, cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, evangelista, tituloRubroNegro };
