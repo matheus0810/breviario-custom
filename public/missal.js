@@ -17,6 +17,18 @@
         try { localStorage.setItem(CHAVE, String(escala)); } catch (e) { /* ignora */ }
     });
 
+    /* Língua do Cânon (português ou latim), lembrada neste navegador */
+    var CHAVE_LINGUA = 'breviario:lingua-canon';
+    try {
+        var lingua = localStorage.getItem(CHAVE_LINGUA);
+        var opcao = lingua && document.getElementById('lingua-' + lingua);
+        if (opcao) opcao.checked = true;
+    } catch (e) { /* armazenamento indisponível */ }
+    document.addEventListener('change', function (evento) {
+        if (evento.target.name !== 'lingua-canon') return;
+        try { localStorage.setItem(CHAVE_LINGUA, evento.target.value); } catch (e) { /* ignora */ }
+    });
+
     /* Campos que enviam o formulário ao mudar (data, salmo invitatório) */
     document.querySelectorAll('[data-auto-envio]').forEach(function (campo) {
         campo.addEventListener('change', function () {

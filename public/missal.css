@@ -1070,7 +1070,305 @@ a:hover { color: var(--rubro-vivo); }
     margin: 0.3rem 0.6rem 0 0;
 }
 
+/* --------------------------------------------------------------------------
+   Orações Eucarísticas — menu, escolha de língua e o Cânon Romano
+   à maneira dos missais antigos (gravura, faixa, capitular, colunas)
+   -------------------------------------------------------------------------- */
+.preces { margin-top: 3rem; }
+/* sem a troca u→v da fonte para o latim */
+[lang="la"] { font-feature-settings: "locl" 0; }
+.lingua-opcao { position: absolute; opacity: 0; pointer-events: none; }
+
+.preces-menu {
+    text-align: center;
+    padding: 1.6rem 1rem 1.4rem;
+    border-top: 3px double var(--rubro);
+    border-bottom: 3px double var(--rubro);
+}
+.preces-sub {
+    margin: -0.5rem 0 1.1rem;
+    font-family: var(--fonte-titulo);
+    font-size: 0.7rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+}
+.preces-lista {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+}
+.prece {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.7rem 0.3rem 0.6rem;
+    border: 1px solid rgba(163, 32, 27, .35);
+    background: linear-gradient(#fffaf0, #f3e8cf);
+    text-decoration: none;
+    color: var(--tinta);
+}
+.prece-num {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    font-size: 1.7rem;
+    line-height: 1;
+    color: var(--rubro);
+}
+.prece-nome { font-size: 0.82rem; line-height: 1.2; font-weight: 600; }
+.prece-latim { font-size: 0.72rem; font-style: italic; color: var(--tinta-suave); }
+.prece.ativa {
+    border: 1px solid var(--rubro);
+    outline: 1px solid var(--rubro);
+    outline-offset: 2px;
+    background: linear-gradient(#a3201b, #861914);
+    color: #fbf1dc;
+}
+.prece.ativa .prece-num { color: #f3dc95; }
+.prece.ativa .prece-latim { color: #f0d7b0; }
+.prece.em-breve { opacity: .55; cursor: not-allowed; }
+
+.lingua-alterna {
+    display: inline-flex;
+    margin-top: 1.2rem;
+    border: 1px solid var(--rubro);
+    outline: 1px solid var(--rubro);
+    outline-offset: 2px;
+}
+.lingua-alterna label {
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+    font-family: var(--fonte-titulo);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--rubro);
+    transition: background .2s, color .2s;
+}
+.lingua-alterna label + label { border-left: 1px solid var(--rubro); }
+.lingua-marca { display: none; margin-right: 0.45em; }
+#lingua-pt:checked ~ .preces-menu label[for="lingua-pt"],
+#lingua-la:checked ~ .preces-menu label[for="lingua-la"] { background: var(--rubro); color: #fbf1dc; }
+#lingua-pt:checked ~ .preces-menu label[for="lingua-pt"] .lingua-marca,
+#lingua-la:checked ~ .preces-menu label[for="lingua-la"] .lingua-marca { display: inline; }
+#lingua-pt:focus-visible ~ .preces-menu label[for="lingua-pt"],
+#lingua-la:focus-visible ~ .preces-menu label[for="lingua-la"] { box-shadow: 0 0 0 2px #f3dc95 inset; }
+#lingua-pt:checked ~ .canon .so-la,
+#lingua-la:checked ~ .canon .so-pt { display: none; }
+
+/* Gravura de página inteira */
+.gravura-canon {
+    margin: 2.4rem auto 0;
+    max-width: 30rem;
+    padding: 10px;
+    background: #f7efdc;
+    box-shadow: 0 0 0 1px rgba(60,40,20,.25), 0 10px 26px rgba(40, 25, 10, .25);
+}
+.gravura-canon svg { display: block; width: 100%; height: auto; }
+.gravura-canon figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.72rem;
+    font-style: italic;
+    text-align: center;
+    color: var(--tinta-suave);
+}
+.gravura-canon .gr-filete { fill: none; stroke: #efe6d2; stroke-width: 1.4; }
+.gravura-canon .gr-filete-rubro { fill: none; stroke: #a3201b; stroke-width: 1; }
+.gravura-canon .gr-filete-escuro { fill: none; stroke: #16120f; stroke-width: .8; }
+.gravura-canon .gr-estrela { fill: #efe6d2; }
+.gravura-canon .gr-raios line { stroke: #efe6d2; stroke-width: .7; opacity: .55; }
+.gravura-canon .gr-sol circle, .gravura-canon .gr-lua path:first-child { fill: #16120f; stroke: #efe6d2; stroke-width: 1.6; }
+.gravura-canon .gr-raios-sol path { fill: #efe6d2; }
+.gravura-canon .gr-traco { fill: none; stroke: #efe6d2; stroke-width: 1.2; stroke-linecap: round; }
+.gravura-canon .gr-traco-rubro { fill: #a3201b; }
+.gravura-canon .gr-trevo circle { fill: #16120f; stroke: #efe6d2; stroke-width: 1.4; }
+.gravura-canon .gr-titulo { fill: #efe6d2; }
+.gravura-canon .gr-inri { font-family: 'Cinzel', serif; font-weight: 700; font-size: 15px; fill: #a3201b; letter-spacing: .06em; }
+.gravura-canon .gr-coroa ellipse { fill: none; stroke: #efe6d2; stroke-width: 1.6; }
+.gravura-canon .gr-espinhos line { stroke: #efe6d2; stroke-width: 1.2; }
+.gravura-canon .gr-sangue { fill: #c0281f; }
+.gravura-canon .gr-cravos path { fill: #efe6d2; }
+.gravura-canon .gr-caveira path:first-child { fill: #efe6d2; }
+.gravura-canon .gr-oco { fill: #16120f; }
+.gravura-canon .gr-medalhao circle:first-child { fill: #16120f; stroke: #efe6d2; stroke-width: 1.6; }
+.gravura-canon .gr-medalhao text { font-family: 'EB Garamond', serif; font-size: 30px; fill: #a3201b; font-weight: 600; }
+.gravura-canon .gr-fita { fill: #efe6d2; stroke: #16120f; stroke-width: 1; }
+.gravura-canon .gr-fita-ponta { fill: #d8cdb4; stroke: #16120f; stroke-width: 1; }
+.gravura-canon .gr-letreiro { font-family: 'UnifrakturMaguntia', serif; font-size: 15px; fill: #16120f; }
+.gravura-canon .gr-medalha { fill: #16120f; stroke: #efe6d2; stroke-width: 2; }
+.gravura-canon .gr-ninho { fill: #efe6d2; }
+.gravura-canon .gr-filhote, .gravura-canon .gr-corpo { fill: #efe6d2; }
+.gravura-canon .gr-asa { fill: #efe6d2; opacity: .92; }
+
+/* Página do Cânon */
+.canon-pagina {
+    position: relative;
+    margin: 2.4rem 0 3.2rem;
+    padding: 1.4rem 2rem 1.6rem;
+    background: #fdf9ef;
+    border: 1px solid #c63a2e;
+    outline: 1px solid #c63a2e;
+    outline-offset: 5px;
+    box-shadow: 0 0 0 7px #fdf9ef, 0 0 0 8px rgba(198, 58, 46, .55), 0 14px 30px rgba(40, 25, 10, .18);
+}
+.canon-corrente {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--fonte-titulo);
+    font-size: 0.62rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--rubro);
+    border-bottom: 1px solid rgba(198, 58, 46, .55);
+    padding-bottom: 0.3rem;
+}
+.faixa-canon { margin: 0.9rem auto 0.3rem; max-width: 30rem; }
+.faixa-canon svg { display: block; width: 100%; height: auto; overflow: visible; }
+.faixa-canon .fc-fita { fill: #fdf9ef; stroke: #1c1612; stroke-width: 1.6; }
+.faixa-canon .fc-verso { fill: #efe3c7; stroke: #1c1612; stroke-width: 1.4; }
+.faixa-canon .fc-dobra { fill: #c9b994; stroke: #1c1612; stroke-width: 1.2; }
+.faixa-canon .fc-filete { stroke: #1c1612; stroke-width: .8; }
+.faixa-canon .fc-ramo path { stroke: #c63a2e; stroke-width: 1; }
+.faixa-canon .fc-trevos { fill: #c63a2e; }
+.faixa-canon .fc-cruz path { fill: #c63a2e; }
+.faixa-canon .fc-titulo { font-family: 'UnifrakturMaguntia', serif; font-size: 44px; fill: #1c1612; }
+.faixa-canon .fc-titulo .rubra { fill: #c63a2e; }
+
+.canon-sub {
+    margin: 0 0 0.9rem;
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: var(--tinta-suave);
+}
+.canon-rubrica {
+    margin: 0 0 0.7rem;
+    color: #c63a2e;
+    font-size: 0.92em;
+    font-style: italic;
+    line-height: 1.35;
+    text-align: center;
+}
+.canon-corpo {
+    position: relative;
+    columns: 2;
+    column-gap: 2.2rem;
+    column-rule: 1px solid rgba(198, 58, 46, .6);
+}
+.canon-texto {
+    margin: 0;
+    font-size: 1.36em;
+    line-height: 1.42;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    word-spacing: 0.02em;
+}
+.canon-texto .rub {
+    color: #c63a2e;
+    font-size: 0.62em;
+    font-style: normal;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+}
+.canon-texto .segunda { font-variant: small-caps; font-size: 1.02em; letter-spacing: .03em; }
+.cruz-canon { color: #c63a2e; font-size: 0.95em; margin: 0 0.05em; cursor: help; }
+.canon-texto .n, .canon-pagina .n { color: #c63a2e; font-weight: 600; }
+.capitular-canon {
+    float: left;
+    width: 5.8rem;
+    height: 5.8rem;
+    margin: 0.32rem 0.55rem 0.1rem 0;
+    box-shadow: 1px 2px 0 rgba(40, 25, 10, .25);
+}
+.capitular-canon svg { display: block; width: 100%; height: 100%; }
+.capitular-canon .cc-inri { font-family: 'Cinzel', serif; font-weight: 700; font-size: 8px; fill: #a3201b; }
+.capitular-canon .cc-letra {
+    font-family: 'UnifrakturMaguntia', serif;
+    font-size: 96px;
+    fill: #c63a2e;
+    stroke: #efe6d2;
+    stroke-width: 1.4;
+    paint-order: stroke;
+}
+.filigrana-margem {
+    position: absolute;
+    left: -2.15rem;
+    top: 0;
+    width: 1.6rem;
+    height: 100%;
+    max-height: 26rem;
+    column-span: none;
+}
+.filigrana-margem path, .filigrana-margem circle { fill: none; stroke: #c63a2e; stroke-width: 1.1; }
+.filigrana-margem .fm-fina { stroke-width: .5; }
+.filigrana-margem .fm-folha { fill: #c63a2e; }
+.canon-rubrica-fim { margin: 0.9rem 0 0.3rem; break-before: avoid; }
+.canon-aclamacao { margin: 0; text-align: center; font-weight: 600; font-size: 1.12em; break-inside: avoid; }
+.reclamante {
+    margin: 0.6rem 0 0;
+    text-align: right;
+    font-size: 0.92em;
+    font-style: italic;
+    color: var(--tinta-suave);
+}
+.canon-folio {
+    margin-top: 0.8rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid rgba(198, 58, 46, .55);
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-size: 0.62rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #c63a2e;
+}
+/* Orelha de couro vermelho na borda, como nos missais de altar */
+.orelha {
+    position: absolute;
+    right: -2.55rem;
+    top: 5.5rem;
+    width: 1.7rem;
+    padding: 0.7rem 0;
+    writing-mode: vertical-rl;
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #f3dc95;
+    background: linear-gradient(90deg, #7d1511, #a8241c 55%, #8a1a14);
+    border-radius: 0 4px 4px 0;
+    box-shadow: 2px 2px 3px rgba(40, 25, 10, .3);
+}
+/* Fitas marcadoras pendendo da página */
+.marcador {
+    position: absolute;
+    bottom: -3.4rem;
+    width: 0.9rem;
+    height: 4.6rem;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    box-shadow: inset -2px 0 0 rgba(0,0,0,.15);
+    z-index: -1;
+}
+.m-rubro { right: 3.2rem; background: linear-gradient(90deg, #8f1b17, #b52a20); }
+.m-verde { right: 4.5rem; height: 3.6rem; bottom: -2.4rem; background: linear-gradient(90deg, #1f5a32, #2e7a45); }
+.m-roxo { right: 5.8rem; height: 4.1rem; bottom: -2.9rem; background: linear-gradient(90deg, #4a2363, #63307f); }
+
 @media (max-width: 720px) {
+    .preces-lista { grid-template-columns: repeat(2, 1fr); }
+    .canon-pagina { padding: 1.1rem 1rem 1.2rem; }
+    .canon-corpo { columns: 1; }
+    .canon-texto { font-size: 1.2em; }
+    .capitular-canon { width: 4.6rem; height: 4.6rem; }
+    .filigrana-margem { display: none; }
+    .orelha { display: none; }
+    .canon-corrente { font-size: 0.5rem; letter-spacing: 0.14em; }
+
     .sacra-prefacio { margin: 2.4rem -0.4rem 0; padding: 1.8rem 1rem 1.6rem; }
     .bilingue { grid-template-columns: 1fr; }
     .bi-pt { border-left: 0; margin-left: 0; padding-left: 1.4em; }

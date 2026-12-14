@@ -1,11 +1,11 @@
 const { escapar } = require('../util');
 const { fleurao, navegacaoDatas } = require('./layout');
-const { vereDignum, faixaSanctus, cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, tituloRubroNegro } = require('./ornamentos');
+const { gravuraCanon, faixaCanon, capitularCanon, filigranaMargem, vereDignum, faixaSanctus, cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, tituloRubroNegro } = require('./ornamentos');
 const { antifona, cabecalho, oracao, leitura, salmo } = require('./diaria');
 
 /*
  * Ordinário da Missa (Missal Romano, 3ª edição típica — tradução CNBB),
- * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até o Santo.
+ * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até o início do Cânon Romano.
  */
 
 const SINAL_CRUZ = '<span class="sinal-cruz" title="Sinal da cruz">✠</span>';
@@ -467,6 +467,77 @@ function prefacioESanto() {
         ${rubricaN(32, 'Em todas as Missas, o sacerdote pode cantar as partes mais importantes da Oração Eucarística.', 'abre')}`;
 }
 
+const rub = (t) => `<span class="rub">${t}</span>`;
+const cruzCanon = '<span class="cruz-canon" title="Sinal da cruz">✠</span>';
+const nome = '<span class="n">N.</span>';
+
+/** Menu das Orações Eucarísticas, com a escolha de língua, e o início do Cânon Romano. */
+function oracoesEucaristicas() {
+    const oracoes = [
+        { num: 'I', nome: 'Cânon Romano', latim: 'Canon Romanus', ativa: true },
+        { num: 'II', nome: 'Oração Eucarística II', latim: 'Prex Eucharistica II' },
+        { num: 'III', nome: 'Oração Eucarística III', latim: 'Prex Eucharistica III' },
+        { num: 'IV', nome: 'Oração Eucarística IV', latim: 'Prex Eucharistica IV' }
+    ];
+    const lista = oracoes.map((o) => o.ativa
+        ? `<a class="prece ativa" href="#canon" aria-current="true"><span class="prece-num">${o.num}</span><span class="prece-nome">${o.nome}</span><span class="prece-latim">${o.latim}</span></a>`
+        : `<span class="prece em-breve" aria-disabled="true"><span class="prece-num">${o.num}</span><span class="prece-nome">${o.nome}</span><span class="prece-latim">em breve</span></span>`).join('');
+
+    return `
+        <section class="preces" aria-labelledby="titulo-preces">
+            <input type="radio" name="lingua-canon" id="lingua-pt" class="lingua-opcao" value="pt" checked>
+            <input type="radio" name="lingua-canon" id="lingua-la" class="lingua-opcao" value="la">
+
+            <div class="preces-menu">
+                <p class="sacra-rotulo" id="titulo-preces">Preces Eucharisticæ</p>
+                <p class="preces-sub">Orações Eucarísticas</p>
+                <nav class="preces-lista" aria-label="Orações Eucarísticas">${lista}</nav>
+                <div class="lingua-alterna" role="group" aria-label="Língua do texto">
+                    <label for="lingua-pt"><span class="lingua-marca" aria-hidden="true">✠</span>Português</label>
+                    <label for="lingua-la" lang="la"><span class="lingua-marca" aria-hidden="true">✠</span>Latine</label>
+                </div>
+            </div>
+
+            <article class="canon" id="canon">
+                ${gravuraCanon()}
+
+                <div class="canon-pagina">
+                    <span class="marcador m-rubro" aria-hidden="true"></span><span class="marcador m-verde" aria-hidden="true"></span><span class="marcador m-roxo" aria-hidden="true"></span>
+                    <span class="orelha" aria-hidden="true">Canon</span>
+
+                    <header class="canon-corrente">
+                        <span>Prex Eucharistica I</span><span class="canon-corrente-cruz" aria-hidden="true">✠</span><span>Canon Romanus</span>
+                    </header>
+                    ${faixaCanon()}
+
+                    <div class="canon-lingua so-pt" lang="pt-BR">
+                        <p class="canon-sub">Oração Eucarística I ou Cânon Romano</p>
+                        <p class="canon-rubrica">O sacerdote, de braços abertos, diz:</p>
+                        <div class="canon-corpo">
+                            ${filigranaMargem()}
+                            <p class="canon-texto">${capitularCanon('P')}<span class="sr">P</span><span class="segunda">ai</span> de misericórdia, a quem sobem nossos louvores, suplicantes, vos rogamos e pedimos por Jesus Cristo, vosso Filho e Senhor nosso, ${rub('une as mãos e traça o sinal da cruz, ao mesmo tempo que sobre o pão e o cálice, dizendo:')} que aceiteis e abençoeis ${cruzCanon} estes dons, estas oferendas, este sacrifício puro e santo, ${rub('de braços abertos, prossegue:')} que oferecemos, antes de tudo, pela vossa Igreja santa e católica: concedei-lhe paz e proteção, unindo-a num só corpo e governando-a por toda a terra, em comunhão com o vosso servo o Papa ${nome}, o nosso Bispo ${nome}, e todos os que guardam a fé católica que receberam dos Apóstolos.</p>
+                            <p class="canon-rubrica canon-rubrica-fim">A assembleia aclama:</p>
+                            <p class="canon-aclamacao"><span class="r">℟.</span> Abençoai nossa oferenda, ó Senhor!</p>
+                        </div>
+                        <p class="reclamante" aria-hidden="true">Lembrai-vos,</p>
+                    </div>
+
+                    <div class="canon-lingua so-la" lang="la">
+                        <p class="canon-sub">Prex Eucharistica I, seu Canon Romanus</p>
+                        <p class="canon-rubrica">Sacerdos, manibus extensis, dicit:</p>
+                        <div class="canon-corpo">
+                            ${filigranaMargem()}
+                            <p class="canon-texto">${capitularCanon('T')}<span class="sr">T</span><span class="segunda">e</span> ígitur, clemen&shy;tís&shy;sime Pater, per Iesum Chri&shy;stum, Fíli&shy;um tuum, Dómi&shy;num nostrum, súp&shy;plices ro&shy;gámus ac péti&shy;mus, ${rub('iungit manus et dicit:')} uti ac&shy;cépta hábe&shy;as ${rub('signat semel super panem et calicem simul, dicens:')} et bene&shy;dícas ${cruzCanon} hæc dona, hæc múne&shy;ra, hæc sancta sacri&shy;fícia illi&shy;báta, ${rub('extensis manibus prosequitur:')} in primis, quæ tibi offé&shy;rimus pro Ec&shy;clésia tua sancta cathó&shy;lica: quam pacifi&shy;cáre, custo&shy;díre, adu&shy;náre et régere digné&shy;ris toto orbe ter&shy;rárum: una cum fámu&shy;lo tuo Papa nostro ${nome} et Antí&shy;stite nostro ${nome} et ómni&shy;bus ortho&shy;dóxis atque cathó&shy;licæ et aposto&shy;licæ fídei cultóribus.</p>
+                        </div>
+                        <p class="reclamante" aria-hidden="true">Meménto,</p>
+                    </div>
+
+                    <footer class="canon-folio"><span aria-hidden="true">✠</span> Canon Missæ <span aria-hidden="true">✠</span></footer>
+                </div>
+            </article>
+        </section>`;
+}
+
 function paginaMissa({ data, liturgia }) {
     const l = liturgia;
     const antifonas = l.antifonas || {};
@@ -502,6 +573,7 @@ function paginaMissa({ data, liturgia }) {
             ${homiliaAteOracaoUniversal(l, data)}
             ${preparacaoDasOferendas(l)}
             ${prefacioESanto()}
+            ${oracoesEucaristicas()}
         </div>
         ${vinhetaFinal()}`;
 }
