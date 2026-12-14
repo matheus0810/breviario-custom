@@ -1,11 +1,11 @@
 const { escapar } = require('../util');
 const { fleurao, navegacaoDatas } = require('./layout');
 const { cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, tituloRubroNegro } = require('./ornamentos');
-const { antifona, cabecalho } = require('./diaria');
+const { antifona, cabecalho, oracao, leitura, salmo } = require('./diaria');
 
 /*
  * Ordinário da Missa (Missal Romano, 3ª edição típica — tradução CNBB),
- * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até o Glória.
+ * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até o Evangelho.
  */
 
 const SINAL_CRUZ = '<span class="sinal-cruz" title="Sinal da cruz">✠</span>';
@@ -13,9 +13,11 @@ const SINAL_CRUZ = '<span class="sinal-cruz" title="Sinal da cruz">✠</span>';
 /** Rubrica em vermelho, como no Missal. */
 const rubrica = (texto, classe = '') => `<p class="rubrica${classe ? ` ${classe}` : ''}">${texto}</p>`;
 
-/** Fala do sacerdote (P.) ou do povo (℟.). */
-const fala = (quem, texto, extra = '') =>
-    `<p class="fala${quem === 'R' ? ' povo' : ''}">${extra}<span class="r">${quem === 'R' ? '℟.' : 'P.'}</span> ${texto}</p>`;
+/** Fala: P. sacerdote, D. diácono, L. leitor, ℟. povo; S. = oração em silêncio. */
+const SIGLAS = { P: 'P.', D: 'D.', L: 'L.', R: '℟.' };
+const fala = (quem, texto, extra = '', classe = '') =>
+    `<p class="fala${quem === 'R' ? ' povo' : ''}${classe ? ` ${classe}` : ''}">${extra}<span class="r">${SIGLAS[quem]}</span> ${texto}</p>`;
+const emSilencio = (quem, texto) => fala(quem, texto, '', 'silencio');
 
 /** Rubrica numerada (número em negrito, como no Missal). */
 const rubricaN = (n, texto, classe = '') => rubrica(`<span class="num">${n}.</span> ${texto}`, classe);
@@ -182,6 +184,89 @@ function gloria(regra) {
         </details>`);
 }
 
+function coleta(texto) {
+    return `
+        ${rubricaN(9, 'Terminado o hino, de mãos unidas, o sacerdote diz:')}
+        ${fala('P', 'Oremos.')}
+        ${rubrica('E todos oram com o sacerdote, por algum tempo, em silêncio.')}
+        ${rubrica('Então o sacerdote, de braços abertos, profere a oração Coleta;')}
+        ${oracao('Collecta', 'Oração do Dia', texto, { amem: false })}
+        ${rubrica('ao terminar, o povo aclama:')}
+        ${fala('R', 'Amém.')}`;
+}
+
+const fimDaLeitura = () => `
+        ${rubrica('Para indicar o fim da leitura, o leitor aclama:')}
+        ${fala('L', 'Palavra do Senhor.')}
+        ${rubrica('Todos respondem:')}
+        ${fala('R', 'Graças a Deus.')}`;
+
+/** Indicação do site sobre a aclamação ao Evangelho no dia. */
+function notaAclamacao(liturgia) {
+    const t = String(liturgia || '');
+    if (/quaresma|cinzas|semana santa|ramos|paixão do senhor/i.test(t)) return 'Tempo da Quaresma — não se canta o Aleluia; usa-se outra aclamação ao Evangelho.';
+    return 'canta-se o Aleluia com o versículo próprio do Lecionário.';
+}
+
+/** Nome do evangelista a partir do título “Proclamação do Evangelho … segundo João”. */
+function segundoQuem(evangelho) {
+    const m = String((evangelho && evangelho.titulo) || '').match(/segundo\s+(.+?)\s*$/i);
+    return m ? m[1].replace(/[✠.]/g, '').trim() : 'N.';
+}
+
+function liturgiaDaPalavra(l) {
+    const temSegunda = l.segundaLeitura && typeof l.segundaLeitura === 'object' && l.segundaLeitura.texto;
+    const ev = l.evangelho;
+    return `
+        <div class="divisao"><span>Liturgia da Palavra</span></div>
+
+        ${rubricaN(10, 'O leitor dirige-se ao ambão e proclama a primeira leitura, que todos ouvem sentados.', 'abre')}
+        ${leitura('Lectio prima', 'Primeira Leitura', l.primeiraLeitura, { conclusao: false })}
+        ${fimDaLeitura()}
+        ${rubrica('Após as leituras, é aconselhável um momento de silêncio para meditação.')}
+
+        ${rubricaN(11, 'O salmista ou o cantor canta ou recita o salmo, e o povo, o refrão.', 'abre')}
+        ${salmo(l.salmo)}
+
+        ${temSegunda ? `
+        ${rubricaN(12, 'Se houver uma segunda leitura, o leitor a proclama do ambão, como descrito acima.', 'abre')}
+        ${leitura('Lectio altera', 'Segunda Leitura', l.segundaLeitura, { conclusao: false })}
+        ${fimDaLeitura()}` : ''}
+
+        ${secao('Acclamatio ante Evangelium', 'Aclamação ao Evangelho', `
+            ${notaDoDia(escapar(notaAclamacao(l.liturgia)))}
+            ${rubricaN(13, 'Segue-se o Aleluia ou outro canto estabelecido pelas rubricas, conforme o tempo litúrgico exige.')}`)}
+
+        ${rubricaN(14, 'Enquanto isso, o sacerdote, quando se usa incenso, coloca-o no turíbulo.', 'abre')}
+        ${rubrica('O diácono, que vai proclamar o Evangelho, inclinando-se profundamente diante do sacerdote, pede a bênção em voz baixa:')}
+        ${emSilencio('D', 'Dá-me a tua bênção.')}
+        ${rubrica('O sacerdote diz em voz baixa:')}
+        ${emSilencio('P', 'O Senhor esteja em teu coração e em teus lábios para que possas anunciar dignamente o seu Evangelho: em nome do Pai e do Filho <span class="r">✠</span> e do Espírito Santo.')}
+        ${rubrica('O diácono faz o sinal da cruz e responde:')}
+        ${fala('D', 'Amém.')}
+        ${rubrica('Se não houver diácono, o sacerdote, inclinado diante do altar, reza em silêncio:')}
+        ${emSilencio('P', 'Ó Deus todo-poderoso, purificai-me o coração e os lábios, para que eu possa anunciar dignamente o vosso santo Evangelho.')}
+
+        ${rubricaN(15, 'O diácono ou o sacerdote dirige-se ao ambão, acompanhado, se for oportuno, pelos ministros com o incenso e velas, e diz:', 'abre')}
+        ${fala('P', 'O Senhor esteja convosco.')}
+        ${rubrica('O povo responde:')}
+        ${fala('R', 'Ele está no meio de nós.')}
+        ${rubrica('O diácono ou o sacerdote diz:')}
+        ${fala('P', `Proclamação do Evangelho de Jesus Cristo, segundo ${escapar(segundoQuem(ev))}.`, SINAL_CRUZ)}
+        ${rubrica('E, enquanto isso, faz o sinal da cruz sobre o livro e, depois, sobre si mesmo, na fronte, na boca e no peito.')}
+        ${rubrica('O povo aclama:')}
+        ${fala('R', 'Glória a vós, Senhor.')}
+        ${rubrica('Então o diácono ou o sacerdote, se for o caso, incensa o livro, e proclama o Evangelho.')}
+        ${leitura('Evangelium', 'Evangelho', ev, { evangelho: true, conclusao: false, titulo: false })}
+
+        ${rubricaN(16, 'Terminado o Evangelho, o diácono ou o sacerdote aclama:')}
+        ${fala('P', 'Palavra da Salvação.')}
+        ${rubrica('Todos respondem:')}
+        ${fala('R', 'Glória a vós, Senhor.')}
+        ${rubrica('Depois beija o livro, dizendo em silêncio:')}
+        ${emSilencio('P', 'Pelas palavras do santo Evangelho sejam perdoados os nossos pecados.')}`;
+}
+
 function paginaMissa({ data, liturgia }) {
     const l = liturgia;
     const antifonas = l.antifonas || {};
@@ -212,6 +297,8 @@ function paginaMissa({ data, liturgia }) {
             ${atoPenitencial(domingo)}
             ${kyrie()}
             ${gloria(regra)}
+            ${coleta(l.dia)}
+            ${liturgiaDaPalavra(l)}
         </div>
         ${vinhetaFinal()}`;
 }

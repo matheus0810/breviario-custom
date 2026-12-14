@@ -899,6 +899,11 @@ a:hover { color: var(--rubro-vivo); }
 }
 .ordo .fala.povo { font-weight: 600; }
 .ordo .fala.povo .r { font-weight: 600; }
+.ordo .fala.silencio { font-style: italic; color: var(--tinta-suave); }
+.ordo .fala.silencio .r { font-style: normal; }
+.ordo .oracao .cab-secao,
+.ordo .leitura .cab-secao,
+.ordo .salmo .cab-secao { margin-top: 0; }
 .ordo .fala.latim { font-style: italic; padding-left: 0; text-indent: 0; }
 .ordo .fala.latim .r { font-style: normal; }
 .ordo .fala .sinal-cruz { text-indent: 0; }

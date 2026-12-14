@@ -34,12 +34,12 @@ function cabecalho(latim, nome, referencia) {
     </header>`;
 }
 
-function oracao(latim, nome, texto) {
+function oracao(latim, nome, texto, { amem = true } = {}) {
     if (!texto) return '';
     return `<section class="bloco oracao">
         ${cabecalho(latim, nome)}
         <div class="texto">${paragrafos(texto, { capitular: true })}</div>
-        <p class="resposta"><span class="r">℟.</span> Amém.</p>
+        ${amem ? '<p class="resposta"><span class="r">℟.</span> Amém.</p>' : ''}
     </section>`;
 }
 
@@ -54,9 +54,9 @@ function antifona(latim, nome, texto) {
     </section>`;
 }
 
-function leitura(latim, nome, dados, { evangelho = false } = {}) {
+function leitura(latim, nome, dados, { evangelho = false, conclusao: comConclusao = true, titulo: comTitulo = true } = {}) {
     if (!dados || typeof dados !== 'object' || !dados.texto) return '';
-    const titulo = dados.titulo
+    const titulo = comTitulo && dados.titulo
         ? `<p class="titulo-leitura">${evangelho ? '<span class="sinal-cruz" title="Sinal da cruz">✠</span>' : ''}${escapar(dados.titulo).replace(/✠/g, '<span class="cruz">✠</span>')}</p>`
         : '';
     const conclusao = evangelho
@@ -67,7 +67,7 @@ function leitura(latim, nome, dados, { evangelho = false } = {}) {
         ${cabecalho(latim, nome, dados.referencia)}
         ${titulo}
         <div class="texto">${paragrafos(dados.texto, { capitular: true })}</div>
-        ${conclusao}
+        ${comConclusao ? conclusao : ''}
     </section>`;
 }
 
@@ -122,4 +122,4 @@ function paginaDiaria({ data, liturgia }) {
         ${vinhetaFinal()}`;
 }
 
-module.exports = { paginaDiaria, antifona, cabecalho };
+module.exports = { paginaDiaria, antifona, cabecalho, oracao, leitura, salmo };
