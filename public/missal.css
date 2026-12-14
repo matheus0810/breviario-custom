@@ -904,6 +904,13 @@ a:hover { color: var(--rubro-vivo); }
 .ordo .oracao .cab-secao,
 .ordo .leitura .cab-secao,
 .ordo .salmo .cab-secao { margin-top: 0; }
+.ordo .em-linhas p { text-align: left; hyphens: manual; margin: 0 0 0.7em; font-weight: 600; }
+.ordo .em-linhas .rubrica { font-weight: 400; }
+.ordo .em-linhas .capitular {
+    background: none; border: 0; box-shadow: none; text-shadow: none;
+    color: var(--rubro); width: auto; height: auto;
+    font-size: 2.65rem; margin: 0.12rem 0.3rem 0 0; padding: 0;
+}
 .ordo .fala.latim { font-style: italic; padding-left: 0; text-indent: 0; }
 .ordo .fala.latim .r { font-style: normal; }
 .ordo .fala .sinal-cruz { text-indent: 0; }

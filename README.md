@@ -10,7 +10,7 @@ duplo como as sacras de altar.
 | Endereço | Conteúdo |
 | --- | --- |
 | `/` | Liturgia diária: antífonas, orações, leituras, salmo e evangelho da Missa |
-| `/missa` | Ordinário da Missa com o próprio do dia (por ora, dos Ritos Iniciais até o Evangelho) |
+| `/missa` | Ordinário da Missa com o próprio do dia (por ora, dos Ritos Iniciais até a oração sobre as oferendas) |
 | `/liturgia?hora=…` | Liturgia das Horas: `invitatorio`, `laudes`, `vesperas`, `completas` |
 
 Todas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`
@@ -18,7 +18,7 @@ escolhe o salmo. Sem `hora`, abre a hora adequada ao horário de Brasília.
 As Completas trazem o Exame de Consciência, o Ato Penitencial e os demais
 textos complementares (abrem numa janela; sem JavaScript, no apêndice).
 Em `/missa`, o Glória aparece ou não conforme o dia (solenidades, festas,
-oitavas e domingos fora do Advento e da Quaresma). As rubricas são só as
+oitavas e domingos fora do Advento e da Quaresma), e o Creio aos domingos e solenidades. As rubricas são só as
 oficiais do Missal Romano (3ª edição típica, tradução CNBB); a indicação
 "Hoje:" é do site, em estilo distinto.
 

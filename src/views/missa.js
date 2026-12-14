@@ -5,7 +5,7 @@ const { antifona, cabecalho, oracao, leitura, salmo } = require('./diaria');
 
 /*
  * Ordinário da Missa (Missal Romano, 3ª edição típica — tradução CNBB),
- * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até o Evangelho.
+ * com o próprio do dia incorporado. Por ora: dos Ritos Iniciais até a oração sobre as oferendas.
  */
 
 const SINAL_CRUZ = '<span class="sinal-cruz" title="Sinal da cruz">✠</span>';
@@ -267,6 +267,146 @@ function liturgiaDaPalavra(l) {
         ${emSilencio('P', 'Pelas palavras do santo Evangelho sejam perdoados os nossos pecados.')}`;
 }
 
+/** Diz-se hoje o Creio? (nota do site) */
+function regraDoCredo(liturgia, data) {
+    const [a, m, d] = data.split('-').map(Number);
+    const domingo = new Date(Date.UTC(a, m - 1, d)).getUTCDay() === 0;
+    if (/solenidade/i.test(String(liturgia || ''))) return { diz: true, motivo: 'solenidade — diz-se o Creio.' };
+    if (domingo) return { diz: true, motivo: 'domingo — diz-se o Creio.' };
+    return { diz: false, motivo: 'não é domingo nem solenidade — não se diz o Creio.' };
+}
+
+/** Texto em linhas (versos), com rubricas intercaladas: itens string = linha; {rubrica} = rubrica. */
+function emLinhas(itens, capitular) {
+    let primeira = true;
+    const blocos = [];
+    let atual = [];
+    const fecha = () => { if (atual.length) { blocos.push(`<p>${atual.join('<br>')}</p>`); atual = []; } };
+    for (const it of itens) {
+        if (typeof it === 'object') { fecha(); if (it.rubrica) blocos.push(rubrica(it.rubrica, 'interna')); continue; }
+        if (primeira && capitular) {
+            atual.push(`<span class="capitular" aria-hidden="true">${it[0]}</span><span class="sr">${it[0]}</span>${it.slice(1)}`);
+            primeira = false;
+        } else atual.push(it);
+    }
+    fecha();
+    return `<div class="texto em-linhas">${blocos.join('')}</div>`;
+}
+
+const CREDO_NICENO = [
+    'Creio em um só Deus, Pai todo-poderoso,', 'Criador do céu e da terra,', 'de todas as coisas visíveis e invisíveis.',
+    'Creio em um só Senhor, Jesus Cristo,', 'Filho Unigênito de Deus,', 'nascido do Pai antes de todos os séculos:',
+    'Deus de Deus,', 'luz da luz,', 'Deus verdadeiro de Deus verdadeiro,', 'gerado, não criado,', 'consubstancial ao Pai.',
+    'Por ele todas as coisas foram feitas.', 'E por nós, homens, e para nossa salvação,', 'desceu dos céus',
+    { rubrica: 'Às palavras seguintes, até <span class="negro">e se fez homem</span>, todos se inclinam.' },
+    'e se encarnou pelo Espírito Santo, no seio da Virgem Maria,', 'e se fez homem.',
+    { rubrica: '' },
+    'Também por nós foi crucificado', 'sob Pôncio Pilatos;', 'padeceu e foi sepultado.', 'Ressuscitou ao terceiro dia,',
+    'conforme as Escrituras,', 'e subiu aos céus,', 'onde está sentado à direita do Pai.', 'E de novo há de vir, em sua glória,',
+    'para julgar os vivos e os mortos;', 'e o seu reino não terá fim.', 'Creio no Espírito Santo,', 'Senhor que dá a vida,',
+    'e procede do Pai e do Filho;', 'e com o Pai e o Filho é adorado e glorificado:', 'ele que falou pelos profetas.',
+    'Creio na Igreja,', 'una, santa, católica e apostólica.', 'Professo um só batismo', 'para remissão dos pecados.',
+    'E espero a ressurreição dos mortos', 'e a vida do mundo que há de vir.', 'Amém.'
+];
+
+const CREDO_APOSTOLOS = [
+    'Creio em Deus Pai todo-poderoso,', 'Criador do céu e da terra.', 'E em Jesus Cristo, seu único Filho, nosso Senhor,',
+    { rubrica: 'Às palavras seguintes, até <span class="negro">Virgem Maria</span>, todos se inclinam.' },
+    'que foi concebido pelo poder do Espírito Santo,', 'nasceu da Virgem Maria,',
+    { rubrica: '' },
+    'padeceu sob Pôncio Pilatos,', 'foi crucificado, morto e sepultado,', 'desceu à mansão dos mortos,', 'ressuscitou ao terceiro dia,',
+    'subiu aos céus,', 'está sentado à direita de Deus Pai todo-poderoso,', 'donde há de vir a julgar os vivos e os mortos.',
+    'Creio no Espírito Santo,', 'na Santa Igreja católica,', 'na comunhão dos santos,', 'na remissão dos pecados,',
+    'na ressurreição da carne', 'e na vida eterna. Amém.'
+];
+
+function credo(regra) {
+    const linhas = (lista) => emLinhas(lista, true);
+    const corpo = `
+        ${rubricaN(18, 'Terminada a homilia, quando prescrito, canta-se ou recita-se o símbolo ou profissão de fé:')}
+        ${rubrica('Símbolo Niceno-constantinopolitano:')}
+        ${linhas(CREDO_NICENO)}
+        <details class="anexo outras-formulas">
+            <summary>Símbolo dos Apóstolos</summary>
+            <div class="anexo-corpo">
+                ${rubricaN(19, 'No lugar do símbolo niceno-constantinopolitano, pode-se usar, sobretudo nos tempos da Quaresma e da Páscoa, a profissão de fé batismal da Igreja Romana, o assim chamado símbolo dos Apóstolos:')}
+                ${linhas(CREDO_APOSTOLOS)}
+            </div>
+        </details>`;
+    if (regra.diz) return secao('Credo', 'Profissão de Fé', `${notaDoDia(escapar(regra.motivo))}${corpo}`);
+    return secao('Credo', 'Profissão de Fé', `
+        ${notaDoDia(escapar(regra.motivo))}
+        <details class="anexo outras-formulas">
+            <summary>Profissão de fé</summary>
+            <div class="anexo-corpo">${corpo}</div>
+        </details>`);
+}
+
+function homiliaAteOracaoUniversal(l, data) {
+    return `
+        ${secao('Homilia', 'Homilia', `
+            ${rubricaN(17, 'Em seguida, faz-se a homilia, que compete ao sacerdote ou diácono; ela é obrigatória em todos domingos e festas de preceito e recomendada também nos outros dias.')}`)}
+        ${credo(regraDoCredo(l.liturgia, data))}
+        ${secao('Oratio universalis', 'Oração Universal', `
+            ${rubricaN(20, 'Em seguida, faz-se a oração universal ou dos fiéis.')}`)}`;
+}
+
+const ACLAMACAO_OFERTA = () => `
+        ${rubrica('Se o canto da preparação das oferendas não continuar, o sacerdote poderá recitar em voz alta as palavras acima, e o povo acrescentar a aclamação:')}
+        ${fala('R', 'Bendito seja Deus para sempre!')}`;
+
+function preparacaoDasOferendas(l) {
+    const orai = (linhas) => fala('P', linhas.join('<br>'));
+    return `
+        <div class="divisao"><span>Liturgia Eucarística</span></div>
+
+        ${secao('Præparatio donorum', 'Preparação das Oferendas', `
+            ${rubricaN(21, 'Inicia-se o canto da preparação das oferendas, enquanto os ministros colocam no altar o corporal, o sanguinho, o cálice, a pala e o Missal.')}
+            ${rubricaN(22, 'Convém que os fiéis expressem sua participação trazendo uma oferenda, seja pão e vinho para a celebração da Eucaristia, seja outro donativo para auxílio da comunidade e dos pobres.')}
+
+            ${rubricaN(23, 'O sacerdote, de pé junto ao altar, recebe a patena com o pão em suas mãos e, levantando-a um pouco sobre o altar, diz em silêncio:')}
+            ${emSilencio('P', 'Bendito sejais, Senhor, Deus do universo,<br>pelo pão que recebemos de vossa bondade,<br>fruto da terra e do trabalho humano,<br>que agora vos apresentamos,<br>e para nós se vai tornar pão da vida.')}
+            ${rubrica('Em seguida, coloca a patena com o pão sobre o corporal.')}
+            ${ACLAMACAO_OFERTA()}
+
+            ${rubricaN(24, 'O diácono ou o sacerdote coloca o vinho e um pouco d’água no cálice, rezando em silêncio:')}
+            ${emSilencio('P', 'Pelo mistério desta água e deste vinho<br>possamos participar da divindade do vosso Filho,<br>que se dignou assumir a nossa humanidade.')}
+
+            ${rubricaN(25, 'Em seguida, o sacerdote recebe o cálice em suas mãos e, elevando-o um pouco sobre o altar, diz em silêncio:')}
+            ${emSilencio('P', 'Bendito sejais, Senhor, Deus do universo,<br>pelo vinho que recebemos de vossa bondade,<br>fruto da videira e do trabalho humano,<br>que agora vos apresentamos,<br>e que para nós se vai tornar vinho da salvação.')}
+            ${rubrica('Coloca o cálice sobre o corporal.')}
+            ${ACLAMACAO_OFERTA()}
+
+            ${rubricaN(26, 'Em seguida o sacerdote, profundamente inclinado, reza em silêncio:')}
+            ${emSilencio('P', 'De coração contrito e humilde,<br>sejamos, Senhor, acolhidos por vós;<br>e seja o nosso sacrifício de tal modo oferecido<br>que vos agrade, Senhor, nosso Deus.')}
+
+            ${rubricaN(27, 'E, se for oportuno, incensa as oferendas, a cruz e o altar. Depois, o diácono ou outro ministro incensa o sacerdote e o povo.')}
+
+            ${rubricaN(28, 'Em seguida, o sacerdote, de pé ao lado do altar, lava as mãos, dizendo em silêncio:')}
+            ${emSilencio('P', 'Lavai-me, Senhor, de minhas faltas<br>e purificai-me do meu pecado.')}`)}
+
+        ${secao('Orate, fratres', 'Convite à Oração', `
+            ${rubricaN(29, 'Estando, depois, no meio do altar e voltado para o povo, o sacerdote estende e une as mãos e diz:')}
+            ${orai(['Orai, irmãos e irmãs,', 'para que o meu e o vosso sacrifício', 'seja aceito por Deus Pai todo-poderoso.'])}
+            <details class="anexo outras-formulas">
+                <summary>Outras fórmulas</summary>
+                <div class="anexo-corpo">
+                    ${orai(['Orai, irmãos e irmãs,', 'para que esta nossa família,', 'reunida em nome de Cristo,', 'possa oferecer um sacrifício', 'que seja aceito por Deus Pai todo-poderoso.'])}
+                    ${rubrica('Ou:', 'ou')}
+                    ${orai(['Orai, irmãos e irmãs,', 'para que, trazendo ao altar', 'as alegrias e fadigas de cada dia,', 'nos disponhamos a oferecer um sacrifício', 'aceito por Deus Pai todo-poderoso.'])}
+                    ${rubrica('Ou:', 'ou')}
+                    ${orai(['Orai, irmãos e irmãs,', 'para que o sacrifício da Igreja,', 'nesta pausa restauradora na caminhada rumo ao céu,', 'seja aceito por Deus Pai todo-poderoso.'])}
+                </div>
+            </details>
+            ${rubrica('O povo se levanta e responde:')}
+            ${fala('R', 'Receba o Senhor por tuas mãos este sacrifício,<br>para glória do seu nome,<br>para nosso bem e de toda a sua santa Igreja.')}`)}
+
+        ${rubricaN(30, 'Em seguida, abrindo os braços, o sacerdote profere a oração sobre as oferendas;', 'abre')}
+        ${oracao('Super oblata', 'Sobre as Oferendas', l.oferendas, { amem: false })}
+        ${rubrica('ao terminar, o povo aclama:')}
+        ${fala('R', 'Amém.')}`;
+}
+
 function paginaMissa({ data, liturgia }) {
     const l = liturgia;
     const antifonas = l.antifonas || {};
@@ -299,6 +439,8 @@ function paginaMissa({ data, liturgia }) {
             ${gloria(regra)}
             ${coleta(l.dia)}
             ${liturgiaDaPalavra(l)}
+            ${homiliaAteOracaoUniversal(l, data)}
+            ${preparacaoDasOferendas(l)}
         </div>
         ${vinhetaFinal()}`;
 }
