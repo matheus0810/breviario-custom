@@ -47,6 +47,15 @@ app.get('/', async (req, res) => {
 
 app.get('/missa', async (req, res) => {
     const data = normalizarData(req.query.data);
+    if (req.query.ordinario === '1') {
+        res.set('Cache-Control', 'public, max-age=0, s-maxage=86400');
+        return res.send(layout({
+            titulo: 'Ordinário da Missa',
+            secao: 'diaria',
+            descricao: 'Ordinário da Missa, sem as leituras do dia, em português ou latim — pronto para imprimir como livreto.',
+            conteudo: paginaMissa({ data, liturgia: {}, ordinario: true })
+        }));
+    }
     try {
         const liturgia = await liturgiaDiaria(data);
         res.set('Cache-Control', 'public, max-age=0, s-maxage=3600');

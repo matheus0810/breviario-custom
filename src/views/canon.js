@@ -891,8 +891,8 @@ function oe3La() {
 /* ------------------------------------------------------------ página ---- */
 
 /** Menu das Orações Eucarísticas, com a escolha de língua, o Cânon Romano e o Pai-Nosso. */
-function oracoesEucaristicas({ data, liturgia, domingo }) {
-    const proprio = communicantesDoDia(data, liturgia && liturgia.liturgia, domingo);
+function oracoesEucaristicas({ data, liturgia, domingo, ordinario = false }) {
+    const proprio = ordinario ? null : communicantesDoDia(data, liturgia && liturgia.liturgia, domingo);
     const antComunhao = liturgia && liturgia.antifonas && liturgia.antifonas.comunhao;
     const posComunhao = liturgia && liturgia.comunhao;
     const oracoes = [

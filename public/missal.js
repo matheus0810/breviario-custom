@@ -47,6 +47,14 @@
         });
     });
 
+    /* /missa?…&imprimir=1 abre a impressão assim que a página carrega. */
+    if (/[?&]imprimir=1\b/.test(location.search)) {
+        window.addEventListener('load', function () {
+            var botao = document.querySelector('[data-imprimir]');
+            if (botao) setTimeout(function () { botao.click(); }, 300);
+        });
+    }
+
     var CHAVE_PRECE = 'breviario:prece';
     try {
         var prece = localStorage.getItem(CHAVE_PRECE);

@@ -1623,12 +1623,14 @@ label.prece:hover { border-color: var(--rubro); }
     /* Cada parte da Missa começa no alto da página */
     .ordo .divisao, .sacra-rotulo { break-after: avoid; }
     .sacra-prefacio { break-before: page; }
-    .canon-pagina { break-before: page; box-shadow: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+    .canon-pagina { break-before: page; box-shadow: none !important; border: 0 !important; outline: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
     .canon > .gravura-canon { break-before: page; break-after: page; break-inside: avoid; margin: 6mm auto 0; }
     .canon > .gravura-canon img { max-height: 150mm; width: auto; margin: 0 auto; }
 
     /* Nada de cortar no meio */
-    .sacra-altar, .sa-doxo-topo, .sa-triptico, figure, .canon-aclamacao, .canon-dialogo,
+    .sacra-altar { break-inside: auto; }
+    .sacra-altar.sa-doxo, .sacra-altar.sa-bencao { break-inside: avoid; }
+    .sa-doxo-topo, .sa-triptico, .sa-palavras, .sa-campo > .sa-abertura, figure, .canon-aclamacao, .canon-dialogo,
     .canon-agnus p, .sa-despedida, .bloco.antifona, .resposta, .sanctus { break-inside: avoid; }
     .canon-rubrica, .canon-secao, .rubrica, .canon-misterio, .cabecalho-bloco, h2, h3 { break-after: avoid; }
     p { orphans: 3; widows: 3; }

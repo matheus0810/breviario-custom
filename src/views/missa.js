@@ -41,7 +41,7 @@ function regraDoGloria(liturgia, data) {
 }
 
 /** Indicação do site sobre o dia (distinta das rubricas oficiais). */
-const notaDoDia = (texto) => `<p class="nota-dia"><span class="nota-dia-rotulo">Hoje:</span> ${texto}</p>`;
+const notaDoDia = (texto) => (texto ? `<p class="nota-dia"><span class="nota-dia-rotulo">Hoje:</span> ${texto}</p>` : '');
 
 const TEXTO_GLORIA = [
     'Glória a Deus nas alturas, e paz na terra aos homens por ele amados. Senhor Deus, rei dos céus, Deus Pai todo-poderoso: nós vos louvamos, nós vos bendizemos, nós vos adoramos, nós vos glorificamos, nós vos damos graças por vossa imensa glória.',
@@ -173,12 +173,12 @@ function gloria(regra) {
     const rubricaOficial = rubricaN(8, 'Quando for prescrito, canta-se ou recita-se em seguida o hino:');
     if (regra.diz) {
         return secao('Gloria in excelsis', 'Glória', `
-            ${notaDoDia(escapar(regra.motivo))}
+            ${notaDoDia(regra.motivo && escapar(regra.motivo))}
             ${rubricaOficial}
             ${hinoGloria()}`);
     }
     return secao('Gloria in excelsis', 'Glória', `
-        ${notaDoDia(escapar(regra.motivo))}
+        ${notaDoDia(regra.motivo && escapar(regra.motivo))}
         <details class="anexo outras-formulas">
             <summary>Hino do Glória</summary>
             <div class="anexo-corpo">${rubricaOficial}${hinoGloria()}</div>
@@ -215,8 +215,8 @@ function segundoQuem(evangelho) {
     return m ? m[1].replace(/[✠.]/g, '').trim() : 'N.';
 }
 
-function liturgiaDaPalavra(l) {
-    const temSegunda = l.segundaLeitura && typeof l.segundaLeitura === 'object' && l.segundaLeitura.texto;
+function liturgiaDaPalavra(l, ordinario = false) {
+    const temSegunda = ordinario || (l.segundaLeitura && typeof l.segundaLeitura === 'object' && l.segundaLeitura.texto);
     const ev = l.evangelho;
     return `
         <div class="divisao"><span>Liturgia da Palavra</span></div>
@@ -235,7 +235,7 @@ function liturgiaDaPalavra(l) {
         ${fimDaLeitura()}` : ''}
 
         ${secao('Acclamatio ante Evangelium', 'Aclamação ao Evangelho', `
-            ${notaDoDia(escapar(notaAclamacao(l.liturgia)))}
+            ${ordinario ? '' : notaDoDia(escapar(notaAclamacao(l.liturgia)))}
             ${rubricaN(13, 'Segue-se o Aleluia ou outro canto estabelecido pelas rubricas, conforme o tempo litúrgico exige.')}`)}
 
         ${rubricaN(14, 'Enquanto isso, o sacerdote, quando se usa incenso, coloca-o no turíbulo.', 'abre')}
@@ -334,20 +334,20 @@ function credo(regra) {
                 ${linhas(CREDO_APOSTOLOS)}
             </div>
         </details>`;
-    if (regra.diz) return secao('Credo', 'Profissão de Fé', `${notaDoDia(escapar(regra.motivo))}${corpo}`);
+    if (regra.diz) return secao('Credo', 'Profissão de Fé', `${notaDoDia(regra.motivo && escapar(regra.motivo))}${corpo}`);
     return secao('Credo', 'Profissão de Fé', `
-        ${notaDoDia(escapar(regra.motivo))}
+        ${notaDoDia(regra.motivo && escapar(regra.motivo))}
         <details class="anexo outras-formulas">
             <summary>Profissão de fé</summary>
             <div class="anexo-corpo">${corpo}</div>
         </details>`);
 }
 
-function homiliaAteOracaoUniversal(l, data) {
+function homiliaAteOracaoUniversal(l, data, ordinario = false) {
     return `
         ${secao('Homilia', 'Homilia', `
             ${rubricaN(17, 'Em seguida, faz-se a homilia, que compete ao sacerdote ou diácono; ela é obrigatória em todos domingos e festas de preceito e recomendada também nos outros dias.')}`)}
-        ${credo(regraDoCredo(l.liturgia, data))}
+        ${credo(ordinario ? { diz: true } : regraDoCredo(l.liturgia, data))}
         ${secao('Oratio universalis', 'Oração Universal', `
             ${rubricaN(20, 'Em seguida, faz-se a oração universal ou dos fiéis.')}`)}`;
 }
@@ -468,26 +468,44 @@ function prefacioESanto() {
         ${rubricaN(32, 'Em todas as Missas, o sacerdote pode cantar as partes mais importantes da Oração Eucarística.', 'abre')}`;
 }
 
-function paginaMissa({ data, liturgia }) {
-    const l = liturgia;
+/**
+ * Página da Missa. Com `ordinario`, sai só o Ordinário — sem leituras, salmo,
+ * antífonas e orações do dia; Glória e Creio por extenso; Cânon com as formas
+ * comuns —, próprio para um livreto que serve a qualquer Missa.
+ */
+function paginaMissa({ data, liturgia, ordinario = false }) {
+    const l = ordinario ? {} : liturgia;
     const antifonas = l.antifonas || {};
     const [a, m, d] = data.split('-').map(Number);
-    const domingo = new Date(Date.UTC(a, m - 1, d)).getUTCDay() === 0;
-    const regra = regraDoGloria(l.liturgia, data);
+    const domingo = ordinario || new Date(Date.UTC(a, m - 1, d)).getUTCDay() === 0;
+    const regra = ordinario ? { diz: true } : regraDoGloria(l.liturgia, data);
+    const dataQ = escapar(data);
 
-    return `
-        ${cabecalhoCorrente(tempoLatim(l.liturgia), '', data)}
-        ${navegacaoDatas('/missa', data)}
-        ${cabeceira('calice', { anjos: true })}
+    const abertura = ordinario ? `
+        <header class="abertura">
+            <p class="rotulo-latim">Ordo Missæ</p>
+            <h1 class="titulo-pagina">${tituloRubroNegro('Ordinário da Missa')}</h1>
+            <p class="cor-liturgica">Sem as leituras e as orações próprias do dia</p>
+            ${fleurao()}
+            <p class="alternar-modo"><a class="botao" href="/missa?data=${dataQ}">Ver a Missa do dia</a> <button class="botao" type="button" data-imprimir>Imprimir livreto (PDF)</button></p>
+            <p class="alternar-modo nota-livreto">O livreto sai em A5, com a Oração Eucarística e a língua escolhidas abaixo. Na janela de impressão, escolha “Salvar como PDF”.</p>
+        </header>` : `
         <header class="abertura">
             <p class="rotulo-latim">Ordo Missæ</p>
             <h1 class="titulo-pagina">${tituloRubroNegro(escapar(l.liturgia || 'Liturgia do dia'))}</h1>
             ${l.cor ? `<p class="cor-liturgica"><span class="amostra" aria-hidden="true"></span>Cor litúrgica: ${escapar(l.cor)}</p>` : ''}
             ${fleurao()}
             <p class="so-impressao capa-livreto">${escapar(dataPorExtenso(data))}</p>
-            <p class="alternar-modo"><a class="botao" href="/?data=${escapar(data)}">Exibir só as leituras</a> <button class="botao" type="button" data-imprimir>Imprimir livreto (PDF)</button></p>
-            <p class="alternar-modo nota-livreto">O livreto sai em A5, com a Oração Eucarística e a língua escolhidas abaixo. Na janela de impressão, escolha “Salvar como PDF”.</p>
-        </header>
+            <p class="alternar-modo"><a class="botao" href="/?data=${dataQ}">Exibir só as leituras</a></p>
+            <p class="alternar-modo"><button class="botao" type="button" data-imprimir>Imprimir livreto (PDF)</button> <a class="botao" href="/missa?data=${dataQ}&amp;ordinario=1&amp;imprimir=1">Imprimir só o Ordinário</a></p>
+            <p class="alternar-modo nota-livreto">O livreto sai em A5, com a Oração Eucarística e a língua escolhidas abaixo. Na janela de impressão, escolha “Salvar como PDF”. «Só o Ordinário» deixa de fora as leituras e as orações do dia.</p>
+        </header>`;
+
+    return `
+        ${cabecalhoCorrente(ordinario ? 'Ordo Missæ' : tempoLatim(l.liturgia), '', data)}
+        ${ordinario ? '' : navegacaoDatas('/missa', data)}
+        ${cabeceira('calice', { anjos: true })}
+        ${abertura}
 
         <div class="corpo-missal ordo">
             <div class="divisao"><span>Ritos Iniciais</span></div>
@@ -501,11 +519,11 @@ function paginaMissa({ data, liturgia }) {
             ${kyrie()}
             ${gloria(regra)}
             ${coleta(l.dia)}
-            ${liturgiaDaPalavra(l)}
-            ${homiliaAteOracaoUniversal(l, data)}
+            ${liturgiaDaPalavra(l, ordinario)}
+            ${homiliaAteOracaoUniversal(l, data, ordinario)}
             ${preparacaoDasOferendas(l)}
             ${prefacioESanto()}
-            ${oracoesEucaristicas({ data, liturgia: l, domingo })}
+            ${oracoesEucaristicas({ data, liturgia: l, domingo, ordinario })}
         </div>
         ${vinhetaFinal()}`;
 }
