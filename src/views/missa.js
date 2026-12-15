@@ -1,4 +1,4 @@
-const { escapar } = require('../util');
+const { escapar, dataPorExtenso } = require('../util');
 const { fleurao, navegacaoDatas } = require('./layout');
 const { vereDignum, faixaSanctus, cabeceira, vinhetaFinal, cabecalhoCorrente, tempoLatim, tituloRubroNegro } = require('./ornamentos');
 const { oracoesEucaristicas } = require('./canon');
@@ -484,7 +484,9 @@ function paginaMissa({ data, liturgia }) {
             <h1 class="titulo-pagina">${tituloRubroNegro(escapar(l.liturgia || 'Liturgia do dia'))}</h1>
             ${l.cor ? `<p class="cor-liturgica"><span class="amostra" aria-hidden="true"></span>Cor litúrgica: ${escapar(l.cor)}</p>` : ''}
             ${fleurao()}
-            <p class="alternar-modo"><a class="botao" href="/?data=${escapar(data)}">Exibir só as leituras</a></p>
+            <p class="so-impressao capa-livreto">${escapar(dataPorExtenso(data))}</p>
+            <p class="alternar-modo"><a class="botao" href="/?data=${escapar(data)}">Exibir só as leituras</a> <button class="botao" type="button" data-imprimir>Imprimir livreto (PDF)</button></p>
+            <p class="alternar-modo nota-livreto">O livreto sai em A5, com a Oração Eucarística e a língua escolhidas abaixo. Na janela de impressão, escolha “Salvar como PDF”.</p>
         </header>
 
         <div class="corpo-missal ordo">

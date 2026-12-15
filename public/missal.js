@@ -29,6 +29,24 @@
         try { localStorage.setItem(CHAVE_LINGUA, evento.target.value); } catch (e) { /* ignora */ }
     });
 
+    /* Livreto: carrega as imagens adiadas antes de abrir a impressão. */
+    function carregarImagens() {
+        var imagens = Array.prototype.slice.call(document.images);
+        imagens.forEach(function (i) { i.loading = 'eager'; });
+        return Promise.all(imagens.map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; }));
+    }
+    window.addEventListener('beforeprint', carregarImagens);
+    document.addEventListener('click', function (evento) {
+        var botao = evento.target.closest && evento.target.closest('[data-imprimir]');
+        if (!botao) return;
+        botao.disabled = true;
+        var pronto = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        Promise.all([carregarImagens(), pronto]).then(function () {
+            botao.disabled = false;
+            window.print();
+        });
+    });
+
     var CHAVE_PRECE = 'breviario:prece';
     try {
         var prece = localStorage.getItem(CHAVE_PRECE);

@@ -1569,3 +1569,70 @@ label.prece:hover { border-color: var(--rubro); }
 .sa-despedida-r { margin: 0.25rem 0 0; font-size: 1.15em; font-weight: 600; }
 .canon-pagina-final { margin-top: 1.4rem; }
 .canon-agnus .agnus-abre { color: var(--rubro); font-variant: small-caps; letter-spacing: 0.05em; font-size: 1.06em; }
+
+/* --------------------------------------------------------------------------
+   Livreto do Ordinário da Missa (impressão em A5)
+   -------------------------------------------------------------------------- */
+.so-impressao { display: none; }
+.nota-livreto { margin-top: 0.3rem; font-size: 0.78rem; font-style: italic; color: var(--tinta-suave); }
+
+@page livreto {
+    size: A5;
+    margin: 13mm 12mm 15mm;
+    @bottom-center {
+        content: counter(page);
+        font-family: 'Cinzel', serif;
+        font-size: 8pt;
+        color: #a3201b;
+    }
+}
+@page livreto-capa { size: A5; margin: 12mm; }
+
+@media print {
+    body:has(.ordo) { background: #fff; font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body:has(.ordo) .frontispicio,
+    body:has(.ordo) .colofao,
+    body:has(.ordo) .corrente,
+    body:has(.ordo) .alternar-modo,
+    body:has(.ordo) .preces-menu,
+    body:has(.ordo) .canon-outras,
+    body:has(.ordo) .reclamante,
+    body:has(.ordo) .orelha,
+    body:has(.ordo) .marcadores,
+    body:has(.ordo) .vinheta { display: none !important; }
+    .folha:has(.ordo) {
+        page: livreto;
+        padding: 0;
+        background: #fff;
+        box-shadow: none;
+        max-width: none;
+    }
+    .folha:has(.ordo)::before,
+    .folha:has(.ordo)::after,
+    .folha:has(.ordo) .moldura::before,
+    .folha:has(.ordo) .moldura::after { display: none !important; }
+    .folha:has(.ordo) .moldura { padding: 0; border: 0; box-shadow: none; background: none; }
+
+    /* Capa: abertura da página, sozinha na primeira folha */
+    .folha:has(.ordo) .cabeceira { page: livreto-capa; margin-top: 22mm; }
+    .folha:has(.ordo) .abertura { page: livreto-capa; break-after: page; }
+    .folha:has(.ordo) .abertura .titulo-pagina { font-size: 22pt; }
+    .so-impressao { display: block; }
+    .capa-livreto { margin: 0.6rem 0 0; text-align: center; font-family: 'Cinzel', serif; font-size: 9pt; letter-spacing: 0.08em; color: #a3201b; }
+
+    /* Cada parte da Missa começa no alto da página */
+    .ordo .divisao, .sacra-rotulo { break-after: avoid; }
+    .sacra-prefacio { break-before: page; }
+    .canon-pagina { break-before: page; box-shadow: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+    .canon > .gravura-canon { break-before: page; break-after: page; break-inside: avoid; margin: 6mm auto 0; }
+    .canon > .gravura-canon img { max-height: 150mm; width: auto; margin: 0 auto; }
+
+    /* Nada de cortar no meio */
+    .sacra-altar, .sa-doxo-topo, .sa-triptico, figure, .canon-aclamacao, .canon-dialogo,
+    .canon-agnus p, .sa-despedida, .bloco.antifona, .resposta, .sanctus { break-inside: avoid; }
+    .canon-rubrica, .canon-secao, .rubrica, .canon-misterio, .cabecalho-bloco, h2, h3 { break-after: avoid; }
+    p { orphans: 3; widows: 3; }
+    .sa-credito { font-size: 6.5pt; }
+    .sacra-altar { margin-inline: 0 !important; }
+    a { color: inherit; text-decoration: none; }
+}
