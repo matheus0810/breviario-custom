@@ -39,7 +39,23 @@ const consagracao = (abertura, linhas, fecho = '') => `
         <p class="sa-palavras">${linhas.join('<br>')}</p>
         ${fecho ? `<p class="sa-abertura sa-fecho">${fecho}</p>` : ''}`;
 const misterio = (t) => `<p class="canon-misterio">${t}</p>`;
-const doxologia = (linhas) => `<div class="sacra-altar sa-simples"><div class="sa-campo"><p class="canon-doxologia">${linhas.join('<br>')}</p></div></div>`;
+/**
+ * Doxologia como sacra: no alto, um nicho gótico com um cálice verdadeiro
+ * (Hungria, c. 1450–80; Cleveland Museum of Art, 1990.3.1, CC0) entre dois
+ * letreiros; no campo, capitular lombarda e a primeira linha em versais vermelhas.
+ */
+const doxologia = (primeira, resto, [esquerda, direita]) => `
+        <div class="sacra-altar sa-doxo">
+            <div class="sa-doxo-topo">
+                <p class="sa-letreiro">${esquerda}</p>
+                <figure class="sa-arco sa-nicho"><img src="/static/canon/sacra-calice.webp" width="420" height="578" alt="Cálice de prata dourada e esmalte, Hungria, c. 1450–80" loading="lazy" decoding="async"></figure>
+                <p class="sa-letreiro">${direita}</p>
+            </div>
+            <div class="sa-campo">
+                <p class="canon-doxologia"><span class="sa-doxo-abre">${capitularCanon(primeira[0], 'linha')}<span class="sr">${primeira[0]}</span><span class="sa-caps">${primeira.slice(1)}</span></span>${resto.join('<br>')}</p>
+            </div>
+        </div>
+        <p class="sa-credito">Cálice, Hungria (Budapeste?), c. 1450–80 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
 const capitular = (letra, resto, html) => `${capitularCanon(letra)}<span class="sr">${letra}</span><span class="segunda">${resto}</span>${html}`;
 
 /*
@@ -231,7 +247,7 @@ function canonPt(proprio) {
         ${texto(`${ini('Por')} ele não cessais de criar e santificar, vivificar, abençoar estes bens e distribuí-los entre nós.`)}
 
         ${rubC('Ergue a patena com a hóstia e o cálice, dizendo:')}
-        ${doxologia(['Por Cristo, com Cristo, e em Cristo,', 'a vós, Deus Pai todo-poderoso,', 'na unidade do Espírito Santo,', 'toda a honra e toda a glória,', 'por todos os séculos dos séculos.'])}
+        ${doxologia('POR CRISTO, COM CRISTO, E EM CRISTO,', ['a vós, Deus Pai todo-poderoso,', 'na unidade do Espírito Santo,', 'toda a honra e toda a glória,', 'por todos os séculos dos séculos.'], ['Toda a honra', 'e toda a glória'])}
         ${assembleia('Amém.')}
         ${rubC('Segue-se o Rito da Comunhão.')}
         <p class="reclamante" aria-hidden="true">Obedientes</p>`;
@@ -316,7 +332,7 @@ function canonLa(proprio) {
         ${texto(`${ini('Per')} quem hæc ómnia, Dómine, semper bona creas, sanctíficas, vivíficas, benedícis, et præstas nobis.`)}
 
         ${rubC('Accipit patenam cum hostia et calicem, et utrumque elevans, dicit:')}
-        ${doxologia(['Per ipsum, et cum ipso, et in ipso,', 'est tibi Deo Patri omnipoténti,', 'in unitáte Spíritus Sancti,', 'omnis honor et glória', 'per ómnia sǽcula sæculórum.'])}
+        ${doxologia('PER IPSUM, ET CUM IPSO, ET IN IPSO,', ['est tibi Deo Patri omnipoténti,', 'in unitáte Spíritus Sancti,', 'omnis honor et glória', 'per ómnia sǽcula sæculórum.'], ['Omnis honor', 'et glória'])}
         ${rubC('Populus acclamat:', 'canon-rubrica-fim')}
         ${aclamacao('Amen.')}
         ${rubC('Deinde sequitur ritus communionis.')}

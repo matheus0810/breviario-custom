@@ -1369,15 +1369,47 @@ a:hover { color: var(--rubro-vivo); }
     color: #b8261c;
 }
 .sa-credito { margin: 0.5rem 0 0.8rem; text-align: center; font-size: 0.68em; font-style: italic; color: var(--tinta-suave); }
-.sa-simples { margin-top: 0.6rem; }
-.sa-simples .sa-campo { margin-top: 0; }
+.sa-doxo { margin-top: 0.7rem; }
+.sa-doxo-topo {
+    display: grid;
+    grid-template-columns: 1fr minmax(6.5rem, 9.5rem) 1fr;
+    align-items: end;
+    gap: 0.8rem;
+    padding: 10px 10px 0;
+}
+.sa-nicho { aspect-ratio: 3 / 3.9; }
+.sa-nicho img { object-position: 50% 40%; }
+.sa-letreiro {
+    margin: 0 0 1.1rem;
+    padding: 0.35rem 0;
+    border-top: 1px solid #b48a34;
+    border-bottom: 1px solid #b48a34;
+    font-family: 'UnifrakturMaguntia', serif;
+    font-size: 1.45em;
+    line-height: 1.15;
+    text-align: center;
+    color: #f3dc95;
+    text-shadow: 0 1px 0 #1c0d09;
+    hyphens: none;
+    -webkit-hyphens: none;
+}
 .canon-doxologia {
     margin: 0;
     text-align: center;
-    font-size: 1.4em;
-    line-height: 1.5;
+    font-size: 1.32em;
+    line-height: 1.55;
+    hyphens: none;
+    -webkit-hyphens: none;
 }
-.canon-doxologia::first-line { color: #b8261c; }
+.sa-doxo-abre { display: block; margin: 0 auto 0.3rem; max-width: 100%; text-wrap: balance; }
+.versal-linha { float: none; display: inline-block; width: 2.3em; height: 2.3em; vertical-align: -0.62em; margin: 0 0.02em 0 -0.2em; }
+.sa-caps {
+    color: #b8261c;
+    font-family: 'Libre Caslon Text', 'IM Fell DW Pica', serif;
+    font-weight: 700;
+    font-size: 0.9em;
+    letter-spacing: 0.02em;
+}
 .canon-rubrica-fim { margin: 0.9rem 0 0.3rem; break-before: avoid; }
 .canon-aclamacao { margin: 0; text-align: center; font-weight: 600; font-size: 1.12em; break-inside: avoid; }
 .reclamante {
