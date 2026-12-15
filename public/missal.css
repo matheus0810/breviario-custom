@@ -1545,3 +1545,26 @@ label.prece:hover { border-color: var(--rubro); }
     .folha { box-shadow: none; max-width: none; }
     .anexo { break-inside: avoid; }
 }
+
+/* ---------------------------------------- Rito da Comunhão e Ritos Finais */
+.canon-dialogo { margin: 0.35rem 0 0; text-align: center; font-size: 1.12em; }
+.canon-dialogo .r, .canon-antifona .r, .sa-despedida-r .r { color: var(--rubro); font-weight: 700; }
+.canon-formula { text-align: center; font-size: 1.1em; }
+.canon-secreta { font-style: italic; color: #3a2a20; }
+.canon-secreta::after { content: ''; display: block; clear: both; }
+.canon-agnus { margin: 0.4rem auto 0.6rem; text-align: center; font-size: 1.12em; line-height: 1.5; hyphens: none; }
+.canon-agnus p { margin: 0 0 0.55rem; }
+.canon-agnus .agnus-pax { color: var(--rubro); font-variant: small-caps; letter-spacing: 0.04em; font-size: 1.08em; }
+.canon-antifona { text-align: center; font-style: italic; }
+.canon-antifona .canon-ref { display: block; font-style: normal; font-size: 0.75em; color: var(--rubro); letter-spacing: 0.06em; }
+.canon-oracao-dia::after { content: ''; display: block; clear: both; }
+.sa-ecce .sa-nicho img { object-position: 50% 30%; }
+.sa-resposta { margin: 0.2rem auto 0; max-width: 26em; text-align: center; font-size: 1.15em; font-weight: 600; text-wrap: balance; hyphens: none; }
+.sa-bencao { margin: 0.6rem 0 0.4rem; }
+.sa-bencao .sa-campo { padding-block: 0.9rem 1.1rem; }
+.sa-bencao-cruz { margin: 0; text-align: center; color: var(--rubro); font-size: 2.6em; line-height: 1; }
+.sa-despedida { margin: 0.8rem 0 0.4rem; text-align: center; }
+.sa-despedida .sa-palavras { margin: 0; }
+.sa-despedida-r { margin: 0.25rem 0 0; font-size: 1.15em; font-weight: 600; }
+.canon-pagina-final { margin-top: 1.4rem; }
+.canon-agnus .agnus-abre { color: var(--rubro); font-variant: small-caps; letter-spacing: 0.05em; font-size: 1.06em; }

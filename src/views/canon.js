@@ -12,6 +12,7 @@
  */
 
 const { gravuraCanon, faixaCanon, capitularCanon, filigranaMargem } = require('./ornamentos');
+const { escapar } = require('../util');
 
 /* ------------------------------------------------------------ peças ---- */
 
@@ -35,7 +36,7 @@ const conclusao = (t) => `<p class="canon-conclusao">${par(t)}</p>`;
 const aclamacao = (t) => `<p class="canon-aclamacao"><span class="r">℟.</span> ${t}</p>`;
 /** Palavras do Senhor, como nas sacras: a abertura em preto e a fórmula em versais vermelhas. */
 const consagracao = (abertura, linhas, fecho = '') => `
-        <p class="sa-abertura">${abertura}</p>
+        ${abertura ? `<p class="sa-abertura">${abertura}</p>` : ""}
         <p class="sa-palavras">${linhas.join('<br>')}</p>
         ${fecho ? `<p class="sa-abertura sa-fecho">${fecho}</p>` : ''}`;
 const misterio = (t) => `<p class="canon-misterio">${t}</p>`;
@@ -56,6 +57,50 @@ const doxologia = (primeira, resto, [esquerda, direita]) => `
             </div>
         </div>
         <p class="sa-credito">Cálice, Hungria (Budapeste?), c. 1450–80 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
+const dialogo = (v, r) => `<p class="canon-dialogo"><span class="r">℣.</span> ${v}</p>${aclamacao(r)}`;
+
+/** Cordeiro de Deus: três invocações, a última com «dai-nos a paz». */
+const agnus = ([a, b, c], ultima) => `
+        <div class="canon-agnus">
+            ${[c, c, ultima].map((fim, i) => `<p><span class="agnus-abre">${a}</span><br>${b}<br><span class="${i === 2 ? 'agnus-pax' : ''}">${fim}</span></p>`).join('')}
+        </div>`;
+
+/*
+ * «Eis o Cordeiro de Deus» como sacra: São João Batista com o Cordeiro, de
+ * Petrus Christus (c. 1445; Cleveland Museum of Art, 1979.80, CC0), num nicho
+ * entre dois letreiros, como o cálice da doxologia.
+ */
+const ecce = ({ letreiros: [esquerda, direita], abertura, linhas, fecho = '', rubrica, resposta }) => `
+        <div class="sacra-altar sa-doxo sa-ecce">
+            <div class="sa-doxo-topo">
+                <p class="sa-letreiro">${esquerda}</p>
+                <figure class="sa-arco sa-nicho"><img src="/static/canon/sacra-batista.webp" width="420" height="578" alt="São João Batista segura o Cordeiro e aponta para ele" loading="lazy" decoding="async"></figure>
+                <p class="sa-letreiro">${direita}</p>
+            </div>
+            <div class="sa-campo">
+                ${consagracao(abertura, linhas, fecho)}
+                <p class="sa-divisa" aria-hidden="true"></p>
+                ${rubC(rubrica)}
+                <p class="sa-resposta">${resposta}</p>
+            </div>
+        </div>
+        <p class="sa-credito">São João Batista numa paisagem, atribuído a Petrus Christus, c. 1445 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
+
+/** Bênção final numa moldura de sacra, sem imagem. */
+const bencao = (abertura, linhas) => `
+        <div class="sacra-altar sa-bencao">
+            <div class="sa-campo">
+                <p class="sa-bencao-cruz" aria-hidden="true">✠</p>
+                ${consagracao(abertura, linhas)}
+            </div>
+        </div>`;
+
+const despedida = (v, r) => `
+        <div class="sa-despedida">
+            <p class="sa-palavras">${v.toUpperCase()}</p>
+            <p class="sa-despedida-r"><span class="r">℟.</span> ${r}</p>
+        </div>`;
+
 const capitular = (letra, resto, html) => `${capitularCanon(letra)}<span class="sr">${letra}</span><span class="segunda">${resto}</span>${html}`;
 
 /*
@@ -361,7 +406,66 @@ function comunhaoPt() {
         ${rubC('O sacerdote abre os braços e prossegue com o povo:')}
         <div class="canon-corpo">
             ${texto(capitular('P', 'ai', ' nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino, seja feita a vossa vontade, assim na terra como no céu. O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.'), 'canon-pater')}
-        </div>`;
+        </div>
+        ${rubC('<span class="n-item">125.</span> O sacerdote prossegue sozinho, de braços abertos:')}
+        ${texto(`${ini('Livrai-nos')} de todos os males, ó Pai, e dai-nos hoje a vossa paz. Ajudados pela vossa misericórdia, sejamos sempre livres do pecado e protegidos de todos os perigos, enquanto aguardamos a feliz esperança e a vinda do nosso Salvador, Jesus Cristo.`)}
+        ${rubC('O sacerdote une as mãos. O povo conclui a oração, aclamando:', 'canon-rubrica-fim')}
+        ${aclamacao('Vosso é o reino, o poder e a glória para sempre.')}
+
+        ${secao('Rito da Paz')}
+        ${rubC('<span class="n-item">126.</span> O sacerdote, de braços abertos, diz em voz alta:')}
+        ${texto(`${ini('Senhor')} Jesus Cristo, dissestes aos vossos Apóstolos: Eu vos deixo a paz, eu vos dou a minha paz. Não olheis os nossos pecados, mas a fé que anima vossa Igreja; dai-lhe, segundo o vosso desejo, a paz e a unidade. ${rub('Une as mãos e conclui:')} Vós, que sois Deus, com o Pai e o Espírito Santo.`)}
+        ${aclamacao('Amém.')}
+        ${rubC('<span class="n-item">127.</span> O sacerdote, voltado para o povo, estendendo e unindo as mãos, acrescenta:')}
+        ${dialogo('A paz do Senhor esteja sempre convosco.', 'O amor de Cristo nos uniu.')}
+        ${rubC('<span class="n-item">128.</span> Em seguida, se for oportuno, o diácono ou o sacerdote diz:')}
+        ${texto('Irmãos e irmãs, saudai-vos em Cristo Jesus.', 'canon-formula')}
+        <details class="canon-outras">
+            <summary>Outros convites</summary>
+            ${['Como filhos e filhas do Deus da paz, saudai-vos com um gesto de comunhão fraterna.',
+               'Em Jesus, que nos tornou todos irmãos e irmãs, saudai-vos com um sinal de reconciliação e de paz.',
+               'No Espírito de Cristo ressuscitado, saudai-vos com um sinal de paz.'].map((m) => `${rubC('Ou:', 'canon-ou')}${texto(m, 'canon-formula')}`).join('')}
+        </details>
+        ${rubC('E todos, segundo o costume do lugar, manifestam uns aos outros a paz, a comunhão e a caridade; o sacerdote dá a paz ao diácono ou ao ministro.')}
+
+        ${secao('Fração do Pão')}
+        ${rubC('<span class="n-item">129.</span> Em seguida, o sacerdote parte o pão consagrado sobre a patena e coloca um pedaço no cálice, rezando em silêncio:')}
+        ${texto(`${ini('Esta')} união do Corpo e do Sangue de Jesus, o Cristo e Senhor nosso, que vamos receber, nos faça participar da vida eterna.`, 'canon-secreta')}
+        ${rubC('<span class="n-item">130.</span> Enquanto isso, canta-se ou recita-se:')}
+        ${agnus(['Cordeiro de Deus,', 'que tirais o pecado do mundo,', 'tende piedade de nós.'], 'dai-nos a paz.')}
+        ${rubC('Essas palavras podem ser repetidas ainda mais vezes, se a fração do pão se prolongar. Contudo, na última vez se diz: dai-nos a paz.')}
+        ${rubC('<span class="n-item">131.</span> O sacerdote, de mãos unidas, reza em silêncio:')}
+        ${texto(`${ini('Senhor')} Jesus Cristo, Filho do Deus vivo, que, cumprindo a vontade do Pai e agindo com o Espírito Santo, pela vossa morte destes vida ao mundo, livrai-me por este vosso santíssimo Corpo e Sangue dos meus pecados e de todo mal; dai-me cumprir sempre a vossa vontade e jamais separar-me de vós.`, 'canon-secreta')}
+        ${rubC('Ou:', 'canon-ou')}
+        ${texto('Senhor Jesus Cristo, o vosso Corpo e o vosso Sangue, que vou receber, não se tornem causa de juízo e condenação; mas, por vossa bondade, sejam proteção e remédio para minha vida.', 'canon-secreta')}
+
+        ${rubC('<span class="n-item">132.</span> O sacerdote faz genuflexão, toma a hóstia na mão e, elevando-a um pouco sobre a patena ou sobre o cálice, diz em voz alta, voltado para o povo:')}
+        ${ecce({
+            letreiros: ['Eis o Cordeiro', 'de Deus'],
+            abertura: 'Felizes os convidados para a Ceia do Senhor.',
+            linhas: ['EIS O CORDEIRO DE DEUS,', 'QUE TIRA O PECADO DO MUNDO.'],
+            rubrica: 'E acrescenta, com o povo, uma só vez:',
+            resposta: 'Senhor, eu não sou digno(a) de que entreis em minha morada, mas dizei uma palavra e serei salvo(a).'
+        })}
+        <details class="canon-outras">
+            <summary>Outras fórmulas antes de «Eis o Cordeiro de Deus»</summary>
+            ${['Quem come minha carne e bebe meu sangue permanece em mim e eu nele.',
+               'Provai e vede como o Senhor é bom; feliz de quem nele encontra seu refúgio.',
+               'Eu sou o Pão vivo, que desceu do céu; se alguém come deste Pão, viverá eternamente.',
+               'Felizes os convidados para o banquete nupcial do Cordeiro.'].map((m) => `${rubC('Ou:', 'canon-ou')}${texto(m, 'canon-formula')}`).join('')}
+        </details>
+
+        ${secao('Comunhão')}
+        ${rubC('<span class="n-item">133.</span> O sacerdote, voltado para o altar, reza em silêncio:')}
+        ${texto('O Corpo de Cristo me guarde para a vida eterna.', 'canon-secreta')}
+        ${rubC('E reverentemente comunga o Corpo de Cristo. Depois, segura o cálice e reza em silêncio:')}
+        ${texto('O Sangue de Cristo me guarde para a vida eterna.', 'canon-secreta')}
+        ${rubC('E reverentemente comunga o Sangue de Cristo.')}
+        ${rubC('<span class="n-item">134.</span> Em seguida, toma a patena ou o cibório, aproxima-se dos que vão comungar e mostra a hóstia um pouco elevada a cada um deles, dizendo:')}
+        ${dialogo('O Corpo de Cristo.', 'Amém.')}
+        ${rubC('E comunga. O diácono ou o ministro extraordinário da distribuição da sagrada Comunhão, ao distribuir a sagrada Comunhão, procede do mesmo modo.')}
+        ${rubC('<span class="n-item">135.</span> Se houver Comunhão sob as duas espécies, observe-se o rito prescrito em seu lugar.')}
+        ${rubC('<span class="n-item">136.</span> Enquanto o sacerdote comunga o Corpo de Cristo, inicia-se o canto da Comunhão.')}`;
 }
 
 function comunhaoLa() {
@@ -372,7 +476,165 @@ function comunhaoLa() {
         ${rubC('Extendit manus et, una cum populo, pergit:')}
         <div class="canon-corpo">
             ${texto(capitular('P', 'ater', ' noster, qui es in cælis: sanctificétur nomen tuum; advéniat regnum tuum; fiat volúntas tua, sicut in cælo, et in terra. Panem nostrum cotidiánum da nobis hódie; et dimítte nobis débita nostra, sicut et nos dimíttimus debitóribus nostris; et ne nos indúcas in tentatiónem; sed líbera nos a malo.'), 'canon-pater')}
-        </div>`);
+        </div>
+        ${rubC('<span class="n-item">125.</span> Manibus extensis, sacerdos solus prosequitur, dicens:')}
+        ${texto(`${ini('Líbera')} nos, quǽsumus, Dómine, ab ómnibus malis, da propítius pacem in diébus nostris, ut, ope misericórdiæ tuæ adiúti, et a peccáto simus semper líberi et ab omni perturbatióne secúri: exspectántes beátam spem et advéntum Salvatóris nostri Iesu Christi.`)}
+        ${rubC('Iungit manus. Populus orationem concludit, acclamans:', 'canon-rubrica-fim')}
+        ${aclamacao('Quia tuum est regnum, et potéstas, et glória in sǽcula.')}
+
+        ${secao('Ritus pacis')}
+        ${rubC('<span class="n-item">126.</span> Deinde sacerdos, manibus extensis, clara voce dicit:')}
+        ${texto(`${ini('Dómine')} Iesu Christe, qui dixísti Apóstolis tuis: Pacem relínquo vobis, pacem meam do vobis: ne respícias peccáta nostra, sed fidem Ecclésiæ tuæ; eámque secúndum voluntátem tuam pacificáre et coadunáre dignéris. ${rub('Iungit manus.')} Qui vivis et regnas in sǽcula sæculórum.`)}
+        ${aclamacao('Amen.')}
+        ${rubC('<span class="n-item">127.</span> Sacerdos, ad populum conversus, extendens et iungens manus, subdit:')}
+        ${dialogo('Pax Dómini sit semper vobíscum.', 'Et cum spíritu tuo.')}
+        ${rubC('<span class="n-item">128.</span> Deinde, pro opportunitate, diaconus, vel sacerdos, subiungit:')}
+        ${texto('Offérte vobis pacem.', 'canon-formula')}
+        ${rubC('Et omnes, iuxta locorum consuetudines, pacem, communionem et caritatem sibi invicem significant; sacerdos pacem dat diacono vel ministro.')}
+
+        ${secao('Fractio panis')}
+        ${rubC('<span class="n-item">129.</span> Deinde accipit hostiam eamque super patenam frangit, et particulam immittit in calicem, dicens secreto:')}
+        ${texto(`${ini('Hæc')} commíxtio Córporis et Sánguinis Dómini nostri Iesu Christi fiat accipiéntibus nobis in vitam ætérnam.`, 'canon-secreta')}
+        ${rubC('<span class="n-item">130.</span> Interim cantatur vel dicitur:')}
+        ${agnus(['Agnus Dei,', 'qui tollis peccáta mundi:', 'miserére nobis.'], 'dona nobis pacem.')}
+        ${rubC('Quod etiam pluries repeti potest, si fractio panis protrahitur. Ultima tamen vice dicitur: dona nobis pacem.')}
+        ${rubC('<span class="n-item">131.</span> Sacerdos deinde, manibus iunctis, dicit secreto:')}
+        ${texto(`${ini('Dómine')} Iesu Christe, Fili Dei vivi, qui ex voluntáte Patris, cooperánte Spíritu Sancto, per mortem tuam mundum vivificásti: líbera me per hoc sacrosánctum Corpus et Sánguinem tuum ab ómnibus iniquitátibus meis et univérsis malis: et fac me tuis semper inhærére mandátis, et a te numquam separári permíttas.`, 'canon-secreta')}
+        ${rubC('Vel:', 'canon-ou')}
+        ${texto('Percéptio Córporis et Sánguinis tui, Dómine Iesu Christe, non mihi provéniat in iudícium et condemnatiónem: sed pro tua pietáte prosit mihi ad tutaméntum mentis et córporis, et ad medélam percipiéndam.', 'canon-secreta')}
+
+        ${rubC('<span class="n-item">132.</span> Sacerdos genuflectit, accipit hostiam, eamque aliquantulum elevatam super patenam vel super calicem tenens, versus ad populum, clara voce dicit:')}
+        ${ecce({
+            letreiros: ['Ecce Agnus', 'Dei'],
+            abertura: '',
+            linhas: ['ECCE AGNUS DEI,', 'ECCE QUI TOLLIT', 'PECCÁTA MUNDI.'],
+            fecho: 'Beáti qui ad cenam Agni vocáti sunt.',
+            rubrica: 'Et una cum populo semel subdit:',
+            resposta: 'Dómine, non sum dignus, ut intres sub téctum meum, sed tantum dic verbo, et sanábitur ánima mea.'
+        })}
+
+        ${secao('Communio')}
+        ${rubC('<span class="n-item">133.</span> Et sacerdos, versus ad altare, secreto dicit:')}
+        ${texto('Corpus Christi custódiat me in vitam ætérnam.', 'canon-secreta')}
+        ${rubC('Et reverenter sumit Corpus Christi. Deinde accipit calicem et secreto dicit:')}
+        ${texto('Sanguis Christi custódiat me in vitam ætérnam.', 'canon-secreta')}
+        ${rubC('Et reverenter sumit Sanguinem Christi.')}
+        ${rubC('<span class="n-item">134.</span> Postea accipit patenam vel pyxidem, accedit ad communicandos, et hostiam parum elevatam unicuique eorum ostendit, dicens:')}
+        ${dialogo('Corpus Christi.', 'Amen.')}
+        ${rubC('Et communicatur. Eo modo agit et diaconus, si sacram Communionem distribuit.')}
+        ${rubC('<span class="n-item">135.</span> Si adsint sub utraque specie communicandi, servetur ritus suo loco descriptus.')}
+        ${rubC('<span class="n-item">136.</span> Dum sacerdos sumit Corpus Christi, inchoatur cantus ad Communionem.')}`);
+}
+
+/* ---------------------------- depois da Comunhão e Ritos Finais ---- */
+
+function purificacaoPt() {
+    return `
+        ${rubC('<span class="n-item">137.</span> Terminada a Comunhão, o sacerdote, o diácono ou o acólito purifica a patena e o cálice. Enquanto se faz a purificação, o sacerdote reza em silêncio:')}
+        ${texto(`${ini('Fazei')}, Senhor, que conservemos num coração puro o que a nossa boca recebeu. E que esta dádiva temporal se transforme para nós em remédio eterno.`, 'canon-secreta')}
+        ${rubC('<span class="n-item">138.</span> Então o sacerdote pode voltar à cadeira. É aconselhável guardar algum tempo de silêncio sagrado ou proferir um salmo ou cântico de louvor.')}
+        ${rubC('<span class="n-item">139.</span> Em seguida, junto ao altar ou à cadeira, o sacerdote, de pé, voltado para o povo, diz de mãos unidas:')}
+        ${texto('Oremos.', 'canon-formula')}
+        ${rubC('E todos, com o sacerdote, rezam algum tempo em silêncio, se ainda não o fizeram. Em seguida, o sacerdote, de braços abertos, profere a oração Depois da Comunhão.')}`;
+}
+
+function purificacaoLa() {
+    return silabar(`
+        ${rubC('<span class="n-item">137.</span> Distributione Communionis expleta, sacerdos vel diaconus vel acolythus purificat patenam super calicem et ipsum calicem. Dum purificationem peragit, sacerdos dicit secreto:')}
+        ${texto(`${ini('Quod')} ore súmpsimus, Dómine, pura mente capiámus, et de múnere temporáli fiat nobis remédium sempitérnum.`, 'canon-secreta')}
+        ${rubC('<span class="n-item">138.</span> Tunc sacerdos ad sedem redire potest. Pro opportunitate sacrum silentium, per aliquod temporis spatium, servari, vel psalmus aut aliud canticum laudis aut hymnus proferri potest.')}
+        ${rubC('<span class="n-item">139.</span> Deinde, stans ad altare vel ad sedem, sacerdos, versus ad populum, iunctis manibus, dicit:')}
+        ${texto('Orémus.', 'canon-formula')}
+        ${rubC('Et omnes una cum sacerdote per aliquod temporis spatium in silentio orant, nisi silentium iam præcesserit. Deinde sacerdos, manibus extensis, dicit orationem post Communionem.')}`);
+}
+
+/** Antífona da Comunhão do dia (só há o texto em português). */
+function antifonaComunhao(texto_, la) {
+    if (!texto_) return '';
+    const m = String(texto_).match(/^(.*?)\s*(\((?:Cf\.\s*)?[^()]*\d[^()]*\))\s*$/);
+    const corpo = m ? m[1] : texto_;
+    const ref = m ? m[2].replace(/^\(|\)$/g, '') : '';
+    return `
+        ${secao(la ? 'Antiphona ad Communionem' : 'Antífona da Comunhão')}
+        ${la ? rubC('Textus diei lingua lusitana tantum præbetur.', 'canon-ou') : ''}
+        <p class="canon-texto canon-antifona" lang="pt-BR"><span class="r">Ant.</span> ${escapar(corpo)}${ref ? ` <span class="canon-ref">${escapar(ref)}</span>` : ''}</p>`;
+}
+
+/** Oração Depois da Comunhão do dia, com versal. */
+function oracaoDepoisComunhao(texto_, la) {
+    if (!texto_) return '';
+    const partes = String(texto_).split(/\n+/).map((p) => p.trim()).filter(Boolean);
+    const corpo = partes.map((p, i) => {
+        const t = escapar(p);
+        return i === 0 ? texto(`${capitularCanon(t[0], 'pequena')}<span class="sr">${t[0]}</span>${t.slice(1)}`, 'canon-oracao-dia') : texto(t);
+    }).join('');
+    return `
+        ${secao(la ? 'Oratio post Communionem' : 'Oração Depois da Comunhão')}
+        ${la ? rubC('Textus diei lingua lusitana tantum præbetur.', 'canon-ou') : ''}
+        <div lang="pt-BR">${corpo}</div>
+        ${rubC(la ? 'Populus in fine acclamat:' : 'Ao terminar, o povo aclama:', 'canon-rubrica-fim')}
+        ${aclamacao(la ? 'Amen.' : 'Amém.')}`;
+}
+
+function ritosFinaisPt() {
+    const despedidas = ['Ide em paz, e anunciai o Evangelho do Senhor.', 'Ide em paz, e glorificai o Senhor com vossa vida.', 'Em nome do Senhor, ide em paz e o Senhor vos acompanhe.', 'A alegria do Senhor seja a vossa força; ide em paz e o Senhor vos acompanhe.'];
+    return `
+        <p class="canon-sub">Ritos Finais</p>
+        ${rubC('<span class="n-item">140.</span> Se necessário, fazem-se breves comunicações ao povo.')}
+        ${rubC('<span class="n-item">141.</span> Em seguida, faz-se a despedida. O sacerdote, voltado para o povo, abre os braços e diz:')}
+        ${dialogo('O Senhor esteja convosco.', 'Ele está no meio de nós.')}
+        ${rubC('O sacerdote abençoa o povo, dizendo:')}
+        ${bencao('Abençoe-vos Deus todo-poderoso,', ['PAI E FILHO ✠', 'E ESPÍRITO SANTO.'])}
+        ${aclamacao('Amém.')}
+        ${rubC('<span class="n-item">142.</span> Em alguns dias ou ocasiões, esta fórmula de bênção poderá ser precedida, de acordo com as rubricas, por outra fórmula mais solene ou pela oração sobre o povo.')}
+        <details class="canon-outras">
+            <summary>Na Missa pontifical</summary>
+            ${rubC('<span class="n-item">143.</span> Na Missa pontifical, o celebrante recebe a mitra e, estendendo as mãos, diz:')}
+            ${dialogo('O Senhor esteja convosco.', 'Ele está no meio de nós.')}
+            ${dialogo('Bendito seja o nome do Senhor.', 'Agora e para sempre.')}
+            ${dialogo('Nossa proteção está no nome do Senhor.', 'Que fez o céu e a terra.')}
+            ${rubC('Então o celebrante recebe o báculo, se o utilizar, e diz:')}
+            ${texto(`Abençoe-vos Deus todo-poderoso, ${rub('e fazendo três vezes o sinal da cruz sobre o povo, acrescenta:')} Pai ${cruz} e Filho ${cruz} e Espírito ${cruz} Santo.`, 'canon-formula')}
+            ${aclamacao('Amém.')}
+        </details>
+        ${rubC('<span class="n-item">144.</span> Depois, o diácono ou o próprio sacerdote diz ao povo, de mãos unidas:')}
+        ${despedida('Ide em paz, e o Senhor vos acompanhe.', 'Graças a Deus.')}
+        <details class="canon-outras">
+            <summary>Outras despedidas</summary>
+            ${despedidas.map((d) => `${rubC('Ou:', 'canon-ou')}${texto(d, 'canon-formula')}`).join('')}
+        </details>
+        ${rubC('<span class="n-item">145.</span> Então o sacerdote beija o altar em sinal de veneração, como no início. Feita com os ministros a devida reverência, retira-se.')}
+        ${rubC('<span class="n-item">146.</span> Caso ocorra ainda alguma ação litúrgica, omite-se o rito de despedida.')}`;
+}
+
+function ritosFinaisLa() {
+    return silabar(`
+        <p class="canon-sub">Ritus conclusionis</p>
+        ${rubC('<span class="n-item">140.</span> Sequuntur, si necessariæ sint, breves annuntiationes ad populum.')}
+        ${rubC('<span class="n-item">141.</span> Deinde fit dimissio. Sacerdos, versus ad populum, extendens manus, dicit:')}
+        ${dialogo('Dóminus vobíscum.', 'Et cum spíritu tuo.')}
+        ${rubC('Sacerdos benedicit populum, dicens:')}
+        ${bencao('Benedícat vos omnípotens Deus,', ['PATER, ET FÍLIUS, ✠', 'ET SPÍRITUS SANCTUS.'])}
+        ${aclamacao('Amen.')}
+        ${rubC('<span class="n-item">142.</span> Quibusdam diebus vel occasionibus, huic formulæ benedictionis præmittitur, iuxta rubricas, alia formula benedictionis sollemnior, vel oratio super populum.')}
+        <details class="canon-outras">
+            <summary>In Missa pontificali</summary>
+            ${rubC('<span class="n-item">143.</span> In Missa pontificali celebrans accipit mitram et, extendens manus, dicit:')}
+            ${dialogo('Dóminus vobíscum.', 'Et cum spíritu tuo.')}
+            ${dialogo('Sit nomen Dómini benedíctum.', 'Ex hoc nunc et usque in sǽculum.')}
+            ${dialogo('Adiutórium nostrum in nómine Dómini.', 'Qui fecit cælum et terram.')}
+            ${rubC('Tunc celebrans, accepto, si eo utitur, baculo, dicit:')}
+            ${texto(`Benedícat vos omnípotens Deus, ${rub('ter signum crucis super populum faciens, addit:')} Pater, ${cruz} et Fílius, ${cruz} et Spíritus ${cruz} Sanctus.`, 'canon-formula')}
+            ${aclamacao('Amen.')}
+        </details>
+        ${rubC('<span class="n-item">144.</span> Deinde diaconus, vel ipse sacerdos, manibus iunctis, versus ad populum dicit:')}
+        ${despedida('Ite, missa est.', 'Deo grátias.')}
+        <details class="canon-outras">
+            <summary>Vel</summary>
+            ${['Ite ad Evangélium Dómini nuntiándum.', 'Ite in pace, glorificándo vita vestra Dóminum.', 'Ite in pace.'].map((d) => `${rubC('Vel:', 'canon-ou')}${texto(d, 'canon-formula')}`).join('')}
+        </details>
+        ${rubC('<span class="n-item">145.</span> Deinde sacerdos altare osculo de more veneratur, ut initio. Facta denique profunda inclinatione cum ministris, recedit.')}
+        ${rubC('<span class="n-item">146.</span> Si qua actio liturgica immediate sequatur, ritus dimissionis omittuntur.')}`);
 }
 
 /* ------------------------------------- Oração Eucarística II ---- */
@@ -631,6 +893,8 @@ function oe3La() {
 /** Menu das Orações Eucarísticas, com a escolha de língua, o Cânon Romano e o Pai-Nosso. */
 function oracoesEucaristicas({ data, liturgia, domingo }) {
     const proprio = communicantesDoDia(data, liturgia && liturgia.liturgia, domingo);
+    const antComunhao = liturgia && liturgia.antifonas && liturgia.antifonas.comunhao;
+    const posComunhao = liturgia && liturgia.comunhao;
     const oracoes = [
         { num: 'I', nome: 'Cânon Romano', latim: 'Canon Romanus', pronta: true },
         { num: 'II', nome: 'Oração Eucarística II', latim: 'Prex Eucharistica II', pronta: true },
@@ -704,9 +968,19 @@ function oracoesEucaristicas({ data, liturgia, domingo }) {
                         <span>Ordo Missæ</span><span class="canon-corrente-cruz" aria-hidden="true">✠</span><span>Ritus Communionis</span>
                     </header>
                     ${faixaCanon('<span class="rubra">P</span>ater <span class="rubra">N</span>oster')}
-                    <div class="canon-lingua so-pt" lang="pt-BR">${comunhaoPt()}</div>
-                    <div class="canon-lingua so-la" lang="la">${comunhaoLa()}</div>
+                    <div class="canon-lingua so-pt" lang="pt-BR">${comunhaoPt()}${antifonaComunhao(antComunhao, false)}${purificacaoPt()}${oracaoDepoisComunhao(posComunhao, false)}</div>
+                    <div class="canon-lingua so-la" lang="la">${comunhaoLa()}${antifonaComunhao(antComunhao, true)}${purificacaoLa()}${oracaoDepoisComunhao(posComunhao, true)}</div>
                     <footer class="canon-folio"><span aria-hidden="true">✠</span> Ritus Communionis <span aria-hidden="true">✠</span></footer>
+                </div>
+
+                <div class="canon-pagina canon-pagina-final" id="ritos-finais">
+                    <header class="canon-corrente">
+                        <span>Ordo Missæ</span><span class="canon-corrente-cruz" aria-hidden="true">✠</span><span>Ritus conclusionis</span>
+                    </header>
+                    ${faixaCanon('<span class="rubra">I</span>te, <span class="rubra">M</span>issa <span class="rubra">E</span>st')}
+                    <div class="canon-lingua so-pt" lang="pt-BR">${ritosFinaisPt()}</div>
+                    <div class="canon-lingua so-la" lang="la">${ritosFinaisLa()}</div>
+                    <footer class="canon-folio"><span aria-hidden="true">✠</span> Deo gratias <span aria-hidden="true">✠</span></footer>
                 </div>
             </article>
         </section>`;

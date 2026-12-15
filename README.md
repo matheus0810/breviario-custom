@@ -10,7 +10,7 @@ duplo como as sacras de altar.
 | Endereço | Conteúdo |
 | --- | --- |
 | `/` | Liturgia diária: antífonas, orações, leituras, salmo e evangelho da Missa |
-| `/missa` | Ordinário da Missa com o próprio do dia (por ora, dos Ritos Iniciais ao Pai-Nosso, com o Cânon Romano e as Orações Eucarísticas II e III inteiros, em português ou latim) |
+| `/missa` | Ordinário da Missa com o próprio do dia (dos Ritos Iniciais à bênção final, com o Cânon Romano e as Orações Eucarísticas II e III inteiros, em português ou latim) |
 | `/liturgia?hora=…` | Liturgia das Horas: `invitatorio`, `laudes`, `vesperas`, `completas` |
 
 Todas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`
@@ -36,7 +36,7 @@ As respostas ficam 6 h em cache na memória do servidor.
 
 Os evangelistas (`public/evangelistas/`) são recortes de uma foto de vitral de acervo público.
 
-A iluminura do Cânon (`public/canon/`) é *A Crucifixão*, frontispício do Cânon de um missal do Mestre de Otto van Moerdrecht (Utrecht, c. 1440–1450), do [Cleveland Museum of Art](https://www.clevelandart.org/art/1959.254), em domínio público (CC0). As faixas do título e a barra de folhagem da margem são recortes do Missal Caporali, fol. 186 (Bartolomeo Caporali, Perúgia, 1469, [2006.154.186.a](https://www.clevelandart.org/art/2006.154.186.a)). A consagração é montada como uma sacra de altar, com um tríptico de iluminuras: *A Última Ceia*, de Simon Bening (c. 1525–30, [2002.52](https://www.clevelandart.org/art/2002.52)), *A Missa de São Gregório*, das Horas de Isabel, a Católica (c. 1500, [1963.256.264.b](https://www.clevelandart.org/art/1963.256.264.b)) e *A Ressurreição*, de Francesco d’Antonio del Chierico (c. 1470–75, [1955.76](https://www.clevelandart.org/art/1955.76)) ; a doxologia, com um cálice húngaro de prata dourada e esmalte (c. 1450–80, [1990.3.1](https://www.clevelandart.org/art/1990.3.1)) — todas do Cleveland Museum of Art, CC0. O texto do Cânon usa as fontes IM Fell (tipos de chumbo do séc. XVII, digitalizados por Igino Marini); as capitulares lombardas são letras em UnifrakturCook, e as palavras da consagração, em Libre Caslon.
+A iluminura do Cânon (`public/canon/`) é *A Crucifixão*, frontispício do Cânon de um missal do Mestre de Otto van Moerdrecht (Utrecht, c. 1440–1450), do [Cleveland Museum of Art](https://www.clevelandart.org/art/1959.254), em domínio público (CC0). As faixas do título e a barra de folhagem da margem são recortes do Missal Caporali, fol. 186 (Bartolomeo Caporali, Perúgia, 1469, [2006.154.186.a](https://www.clevelandart.org/art/2006.154.186.a)). A consagração é montada como uma sacra de altar, com um tríptico de iluminuras: *A Última Ceia*, de Simon Bening (c. 1525–30, [2002.52](https://www.clevelandart.org/art/2002.52)), *A Missa de São Gregório*, das Horas de Isabel, a Católica (c. 1500, [1963.256.264.b](https://www.clevelandart.org/art/1963.256.264.b)) e *A Ressurreição*, de Francesco d’Antonio del Chierico (c. 1470–75, [1955.76](https://www.clevelandart.org/art/1955.76)) ; a doxologia, com um cálice húngaro de prata dourada e esmalte (c. 1450–80, [1990.3.1](https://www.clevelandart.org/art/1990.3.1)); e o «Eis o Cordeiro de Deus», com *São João Batista numa paisagem*, atribuído a Petrus Christus (c. 1445, [1979.80](https://www.clevelandart.org/art/1979.80)) — todas do Cleveland Museum of Art, CC0. O texto do Cânon usa as fontes IM Fell (tipos de chumbo do séc. XVII, digitalizados por Igino Marini); as capitulares lombardas são letras em UnifrakturCook, e as palavras da consagração, em Libre Caslon.
 
 ## Estrutura
 
