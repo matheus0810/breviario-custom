@@ -1271,9 +1271,10 @@ label.prece:hover { border-color: var(--rubro); }
 /* Capitulares lombardas das sacras (letra em SVG) */
 .versal { float: left; display: block; }
 .versal svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.versal .vs-letra { font-family: 'UnifrakturCook', 'UnifrakturMaguntia', serif; font-weight: 700; font-size: 112px; }
-.versal-grande { width: 4.5em; height: 4.5em; margin: 0.1em 0.3em 0 -0.15em; }
-.versal-pequena { width: 2.9em; height: 2.9em; margin: 0.06em 0.18em 0.1em -0.1em; }
+.versal .vs-letra { font-family: 'Cinzel', 'Trajan Pro', serif; font-weight: 700; font-size: 84px; }
+.versal svg { filter: drop-shadow(0 1px 1.5px rgba(60, 35, 10, 0.35)); }
+.versal-grande { width: 3.7em; height: 3.7em; margin: 0.2em 0.45em 0.1em 0; }
+.versal-pequena { width: 2.55em; height: 2.55em; margin: 0.14em 0.4em 0.1em 0; }
 .primeira, .canon-texto .segunda {
     color: #b8261c;
     font-variant: small-caps;
@@ -1423,7 +1424,7 @@ label.prece:hover { border-color: var(--rubro); }
     -webkit-hyphens: none;
 }
 .sa-doxo-abre { display: block; margin: 0 auto 0.3rem; max-width: 100%; text-wrap: balance; }
-.versal-linha { float: none; display: inline-block; width: 2.3em; height: 2.3em; vertical-align: -0.62em; margin: 0 0.02em 0 -0.2em; }
+.versal-linha { float: none; display: inline-block; width: 1.9em; height: 1.9em; vertical-align: -0.5em; margin: 0 0.25em 0 0; }
 .sa-caps {
     color: #b8261c;
     font-family: 'Libre Caslon Text', 'IM Fell DW Pica', serif;

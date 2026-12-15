@@ -287,20 +287,36 @@ function faixaCanon(titulo = '<span class="rubra">C</span>anon <span class="rubr
 }
 
 /*
- * Capitular “lombarda” das sacras de altar: letra gótica vermelha, em degradê,
- * com filete branco por dentro e contorno escuro. Cada uma leva ids próprios,
- * porque o texto em português ou em latim fica oculto (display: none) e um
- * degradê definido num bloco oculto não seria pintado no outro.
+ * Capitular em quadro, como as iniciais dos missais italianos do séc. XV:
+ * moldura de ouro brunido, fundo de cor (vermelho e azul, alternados) com
+ * filigrana branca, e uma capital romana dourada, bem legível. Cada uma leva
+ * ids próprios, porque o texto em português ou em latim fica oculto
+ * (display: none) e um degradê definido num bloco oculto não seria pintado
+ * no outro.
  */
+const FUNDOS = [['#a3241a', '#6e130c'], ['#1d3b7d', '#13285a']];
 let versais = 0;
 function capitularCanon(letra, tamanho = 'grande') {
-    const id = `vg${++versais}`;
-    const t = (extra) => `<text x="60" y="99" text-anchor="middle" class="vs-letra" ${extra}>${letra}</text>`;
+    const n = ++versais;
+    const id = `vg${n}`;
+    const [f1, f2] = FUNDOS[n % 2];
+    const ponto = (x, y) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#fff6dc" opacity=".6"/>`;
     return `<span class="versal versal-${tamanho}" aria-hidden="true"><svg viewBox="0 0 120 120">
-        <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d23c2b"/><stop offset=".55" stop-color="#b3241a"/><stop offset="1" stop-color="#8e1a12"/></linearGradient></defs>
-        ${t('fill="none" stroke="#fdf9ef" stroke-width="7"')}
-        ${t(`fill="url(#${id})" stroke="#5e100a" stroke-width="1.6" paint-order="stroke"`)}
-        ${t('class="vs-letra vs-filete" fill="none" stroke="#fff3e6" stroke-width=".9" transform="translate(60 60) scale(.93) translate(-60 -60)"')}
+        <defs>
+            <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6df8e"/><stop offset=".5" stop-color="#c9952f"/><stop offset="1" stop-color="#f0cf72"/></linearGradient>
+            <radialGradient id="${id}f" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></radialGradient>
+            <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9a6"/><stop offset=".45" stop-color="#e0b54a"/><stop offset=".55" stop-color="#c08f2a"/><stop offset="1" stop-color="#f2d37c"/></linearGradient>
+            <pattern id="${id}p" width="24" height="24" patternUnits="userSpaceOnUse" x="9" y="9">
+                <path d="M3 12c0-5 7-6 9-2s-2 6-4 4 0-4 2-3M12 12c2 4 9 3 9-2s-6-5-7-1 3 4 4 2" fill="none" stroke="#fff6dc" stroke-width=".9" stroke-linecap="round" opacity=".5"/>
+                ${ponto(0, 0)}${ponto(24, 0)}${ponto(0, 24)}${ponto(24, 24)}
+            </pattern>
+            <clipPath id="${id}c"><rect x="9" y="9" width="102" height="102"/></clipPath>
+        </defs>
+        <rect x="2" y="2" width="116" height="116" rx="3" fill="url(#${id}m)" stroke="#6b4a12" stroke-width="1.2"/>
+        <rect x="9" y="9" width="102" height="102" fill="url(#${id}f)" stroke="#5a3e0e" stroke-width="1"/>
+        <rect x="9" y="9" width="102" height="102" fill="url(#${id}p)"/>
+        <rect x="12.5" y="12.5" width="95" height="95" fill="none" stroke="#fff6dc" stroke-width=".7" opacity=".5"/>
+        <text x="60" y="89" text-anchor="middle" class="vs-letra" clip-path="url(#${id}c)" fill="url(#${id}l)" stroke="#3b2606" stroke-width="2.2" paint-order="stroke">${letra}</text>
     </svg></span>`;
 }
 
