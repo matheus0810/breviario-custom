@@ -1120,6 +1120,7 @@ a:hover { color: var(--rubro-vivo); }
 .prece-latim { font-size: 0.72rem; font-style: italic; color: var(--tinta-suave); }
 #prece-1:checked ~ .preces-menu label[for="prece-1"],
 #prece-2:checked ~ .preces-menu label[for="prece-2"],
+#prece-3:checked ~ .preces-menu label[for="prece-3"],
 .prece.ativa {
     border: 1px solid var(--rubro);
     outline: 1px solid var(--rubro);
@@ -1129,20 +1130,24 @@ a:hover { color: var(--rubro-vivo); }
 }
 #prece-1:checked ~ .preces-menu label[for="prece-1"] .prece-num,
 #prece-2:checked ~ .preces-menu label[for="prece-2"] .prece-num,
+#prece-3:checked ~ .preces-menu label[for="prece-3"] .prece-num,
 .prece.ativa .prece-num { color: #f3dc95; }
 #prece-1:checked ~ .preces-menu label[for="prece-1"] .prece-latim,
 #prece-2:checked ~ .preces-menu label[for="prece-2"] .prece-latim,
+#prece-3:checked ~ .preces-menu label[for="prece-3"] .prece-latim,
 .prece.ativa .prece-latim { color: #f0d7b0; }
 label.prece { cursor: pointer; }
 label.prece:hover { border-color: var(--rubro); }
 #prece-1:focus-visible ~ .preces-menu label[for="prece-1"],
-#prece-2:focus-visible ~ .preces-menu label[for="prece-2"] { box-shadow: 0 0 0 2px #f3dc95 inset; }
-#prece-1:checked ~ .canon .so-oe2,
-#prece-2:checked ~ .canon .so-oe1 { display: none; }
+#prece-2:focus-visible ~ .preces-menu label[for="prece-2"],
+#prece-3:focus-visible ~ .preces-menu label[for="prece-3"] { box-shadow: 0 0 0 2px #f3dc95 inset; }
+#prece-1:checked ~ .canon :is(.so-oe2, .so-oe3),
+#prece-2:checked ~ .canon :is(.so-oe1, .so-oe3),
+#prece-3:checked ~ .canon :is(.so-oe1, .so-oe2) { display: none; }
 .canon-oe2-abre { font-size: 1.45em; line-height: 1.45; }
 .canon-oe2-abre::after { content: ''; display: block; clear: both; }
 .canon-prefacio-proprio { margin-bottom: 0.6rem; }
-.canon-sanctus { text-align: center; font-style: italic; }
+.canon-sanctus { text-align: center; font-style: italic; font-size: 0.92em; color: var(--tinta-suave, #3a2a20); max-width: 30em; margin-inline: auto; }
 .prece.em-breve { opacity: .55; cursor: not-allowed; }
 
 .lingua-alterna {
