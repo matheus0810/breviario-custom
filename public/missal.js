@@ -29,6 +29,17 @@
         try { localStorage.setItem(CHAVE_LINGUA, evento.target.value); } catch (e) { /* ignora */ }
     });
 
+    var CHAVE_PRECE = 'breviario:prece';
+    try {
+        var prece = localStorage.getItem(CHAVE_PRECE);
+        var opcaoPrece = prece && document.getElementById('prece-' + prece);
+        if (opcaoPrece) opcaoPrece.checked = true;
+    } catch (e) { /* armazenamento indisponível */ }
+    document.addEventListener('change', function (evento) {
+        if (evento.target.name !== 'prece') return;
+        try { localStorage.setItem(CHAVE_PRECE, evento.target.value); } catch (e) { /* ignora */ }
+    });
+
     /* Campos que enviam o formulário ao mudar (data, salmo invitatório) */
     document.querySelectorAll('[data-auto-envio]').forEach(function (campo) {
         campo.addEventListener('change', function () {

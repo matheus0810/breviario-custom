@@ -1118,6 +1118,8 @@ a:hover { color: var(--rubro-vivo); }
 }
 .prece-nome { font-size: 0.82rem; line-height: 1.2; font-weight: 600; }
 .prece-latim { font-size: 0.72rem; font-style: italic; color: var(--tinta-suave); }
+#prece-1:checked ~ .preces-menu label[for="prece-1"],
+#prece-2:checked ~ .preces-menu label[for="prece-2"],
 .prece.ativa {
     border: 1px solid var(--rubro);
     outline: 1px solid var(--rubro);
@@ -1125,8 +1127,22 @@ a:hover { color: var(--rubro-vivo); }
     background: linear-gradient(#a3201b, #861914);
     color: #fbf1dc;
 }
+#prece-1:checked ~ .preces-menu label[for="prece-1"] .prece-num,
+#prece-2:checked ~ .preces-menu label[for="prece-2"] .prece-num,
 .prece.ativa .prece-num { color: #f3dc95; }
+#prece-1:checked ~ .preces-menu label[for="prece-1"] .prece-latim,
+#prece-2:checked ~ .preces-menu label[for="prece-2"] .prece-latim,
 .prece.ativa .prece-latim { color: #f0d7b0; }
+label.prece { cursor: pointer; }
+label.prece:hover { border-color: var(--rubro); }
+#prece-1:focus-visible ~ .preces-menu label[for="prece-1"],
+#prece-2:focus-visible ~ .preces-menu label[for="prece-2"] { box-shadow: 0 0 0 2px #f3dc95 inset; }
+#prece-1:checked ~ .canon .so-oe2,
+#prece-2:checked ~ .canon .so-oe1 { display: none; }
+.canon-oe2-abre { font-size: 1.45em; line-height: 1.45; }
+.canon-oe2-abre::after { content: ''; display: block; clear: both; }
+.canon-prefacio-proprio { margin-bottom: 0.6rem; }
+.canon-sanctus { text-align: center; font-style: italic; }
 .prece.em-breve { opacity: .55; cursor: not-allowed; }
 
 .lingua-alterna {
