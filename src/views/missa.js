@@ -497,7 +497,8 @@ function acoesLivreto({ dataQ, ordinario, dia }) {
                         ${opcao('ml-conteudo', 'dia', 'Com as leituras do dia', dia ? `${dia}: leituras, salmo, antífonas e orações próprias.` : 'Leituras, salmo, antífonas e orações próprias da data escolhida.', !ordinario)}
                         ${opcao('ml-conteudo', 'ordinario', 'Só o Ordinário', 'Sem as leituras e orações do dia; serve para qualquer Missa.', ordinario)}
                     </fieldset>
-                    <fieldset class="ml-grupo">
+                    <p class="ml-todas">O Ordinário traz as Orações Eucarísticas I, II e III, uma depois da outra.</p>
+                    <fieldset class="ml-grupo ml-grupo-prece">
                         <legend>Oração Eucarística</legend>
                         <div class="ml-chips">${chip('ml-prece', '1', 'I · Cânon Romano', true)}${chip('ml-prece', '2', 'II')}${chip('ml-prece', '3', 'III')}</div>
                     </fieldset>
@@ -550,7 +551,7 @@ function paginaMissa({ data, liturgia, ordinario = false }) {
         ${cabeceira('calice', { anjos: true })}
         ${abertura}
 
-        <div class="corpo-missal ordo">
+        <div class="corpo-missal ordo${ordinario ? ' ordo-ordinario' : ''}">
             <div class="divisao"><span>Ritos Iniciais</span></div>
 
             ${rubricaN(1, 'Reunido o povo, o sacerdote dirige-se com os ministros ao altar, enquanto se executa o canto de entrada.', 'abre')}

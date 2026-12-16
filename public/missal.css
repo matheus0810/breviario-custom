@@ -1628,6 +1628,9 @@ label.prece:hover { border-color: var(--rubro); }
 .ml-chip span { display: block; padding: 0.35rem 0.8rem; border: 1px solid #dccaa5; background: #fffdf7; font-size: 0.92rem; }
 .ml-chip input:checked + span { border-color: var(--rubro); background: var(--rubro); color: #fbf6ea; }
 .ml-chip input:focus-visible + span { outline: 2px solid var(--rubro); outline-offset: 2px; }
+.ml-todas { display: none; margin: 0 0 0.85rem; font-size: 0.88rem; font-style: italic; color: var(--tinta-suave); }
+.ml-form:has(input[name="ml-conteudo"][value="ordinario"]:checked) .ml-grupo-prece { display: none; }
+.ml-form:has(input[name="ml-conteudo"][value="ordinario"]:checked) .ml-todas { display: block; }
 .ml-nota { margin: 0.2rem 0 0.9rem; font-size: 0.82rem; font-style: italic; color: var(--tinta-suave); }
 .ml-acoes { display: flex; justify-content: flex-end; align-items: center; gap: 0.9rem; }
 .ml-cancelar { border: 0; background: none; color: var(--tinta-suave); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -1683,6 +1686,8 @@ label.prece:hover { border-color: var(--rubro); }
     /* Cada parte da Missa começa no alto da página */
     .ordo .divisao, .sacra-rotulo { break-after: avoid; }
     .sacra-prefacio { break-before: page; }
+    /* No livreto do Ordinário entram todas as Orações Eucarísticas */
+    .ordo-ordinario .canon .canon-pagina { display: block !important; }
     .canon-pagina { break-before: page; box-shadow: none !important; border: 0 !important; outline: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
     .canon > .gravura-canon { break-before: page; break-after: page; break-inside: avoid; margin: 6mm auto 0; }
     .canon > .gravura-canon img { max-height: 150mm; width: auto; margin: 0 auto; }
