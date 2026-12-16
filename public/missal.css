@@ -1574,7 +1574,65 @@ label.prece:hover { border-color: var(--rubro); }
    Livreto do Ordinário da Missa (impressão em A5)
    -------------------------------------------------------------------------- */
 .so-impressao { display: none; }
-.nota-livreto { margin-top: 0.3rem; font-size: 0.78rem; font-style: italic; color: var(--tinta-suave); }
+
+/* Botões do alto da Missa: dois, do mesmo tamanho, lado a lado */
+.acoes-missa { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.9rem; margin: 0.4rem 0 0; }
+.acoes-missa .botao {
+    min-width: 11.5rem;
+    margin: 0;
+    padding: 0.6rem 1.1rem;
+    color: var(--rubro);
+    background: linear-gradient(#fffaf0, #f4e9d2);
+    font: inherit;
+    font-family: var(--fonte-titulo);
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+.acoes-missa .botao:hover,
+.acoes-missa .botao:focus-visible { background: var(--rubro); color: #fbf6ea; }
+@media (max-width: 420px) { .acoes-missa .botao { min-width: 0; flex: 1 1 0; padding-inline: 0.5rem; letter-spacing: 0.1em; } }
+
+/* Janela «Baixar PDF» */
+.modal-livreto {
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--rubro);
+    outline: 1px solid var(--rubro);
+    outline-offset: 4px;
+    background: var(--folha, #fbf6ea);
+    color: var(--tinta);
+    box-shadow: 0 0 0 8px var(--folha, #fbf6ea), 0 0 0 9px rgba(163, 32, 27, .5), 0 24px 60px rgba(20, 10, 5, .5);
+    overflow: auto;
+}
+.modal-livreto::backdrop { background: rgba(28, 16, 10, 0.62); backdrop-filter: blur(2px); }
+.ml-form { position: relative; padding: 1.3rem 1.4rem 1.2rem; text-align: left; }
+.ml-form .rotulo-latim { margin: 0; text-align: center; }
+.ml-titulo { margin: 0.1rem 0 0.9rem; text-align: center; font-family: var(--fonte-titulo); font-weight: 600; font-size: 1.25rem; color: var(--rubro); letter-spacing: 0.04em; }
+.ml-fechar { position: absolute; top: 0.35rem; right: 0.5rem; border: 0; background: none; color: var(--rubro); font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 0.2rem 0.4rem; }
+.ml-grupo { margin: 0 0 0.85rem; padding: 0; border: 0; }
+.ml-grupo legend { padding: 0; margin-bottom: 0.35rem; font-family: var(--fonte-titulo); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rubro); }
+.ml-opcao { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 0.4rem; padding: 0.55rem 0.7rem; border: 1px solid #dccaa5; background: #fffdf7; cursor: pointer; }
+.ml-opcao:has(input:checked) { border-color: var(--rubro); box-shadow: inset 3px 0 0 var(--rubro); background: #fff8ec; }
+.ml-opcao input { margin: 0.3rem 0 0; accent-color: var(--rubro); }
+.ml-opcao-corpo { display: flex; flex-direction: column; }
+.ml-opcao-titulo { font-weight: 600; font-size: 1rem; }
+.ml-opcao-detalhe { font-size: 0.82rem; font-style: italic; color: var(--tinta-suave); line-height: 1.35; }
+.ml-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ml-chip { position: relative; cursor: pointer; }
+.ml-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ml-chip span { display: block; padding: 0.35rem 0.8rem; border: 1px solid #dccaa5; background: #fffdf7; font-size: 0.92rem; }
+.ml-chip input:checked + span { border-color: var(--rubro); background: var(--rubro); color: #fbf6ea; }
+.ml-chip input:focus-visible + span { outline: 2px solid var(--rubro); outline-offset: 2px; }
+.ml-nota { margin: 0.2rem 0 0.9rem; font-size: 0.82rem; font-style: italic; color: var(--tinta-suave); }
+.ml-acoes { display: flex; justify-content: flex-end; align-items: center; gap: 0.9rem; }
+.ml-cancelar { border: 0; background: none; color: var(--tinta-suave); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ml-gerar { color: #fbf6ea; background: var(--rubro); font-family: var(--fonte-titulo); font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; }
+.ml-gerar:hover, .ml-gerar:focus-visible { background: #861914; }
 
 @page livreto {
     size: A5;
@@ -1594,6 +1652,8 @@ label.prece:hover { border-color: var(--rubro); }
     body:has(.ordo) .colofao,
     body:has(.ordo) .corrente,
     body:has(.ordo) .alternar-modo,
+    body:has(.ordo) .acoes-missa,
+    body:has(.ordo) .modal-livreto,
     body:has(.ordo) .preces-menu,
     body:has(.ordo) .canon-outras,
     body:has(.ordo) .reclamante,

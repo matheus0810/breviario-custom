@@ -36,23 +36,64 @@
         return Promise.all(imagens.map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; }));
     }
     window.addEventListener('beforeprint', carregarImagens);
-    document.addEventListener('click', function (evento) {
-        var botao = evento.target.closest && evento.target.closest('[data-imprimir]');
-        if (!botao) return;
-        botao.disabled = true;
+    function imprimir() {
         var pronto = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        Promise.all([carregarImagens(), pronto]).then(function () {
-            botao.disabled = false;
-            window.print();
+        return Promise.all([carregarImagens(), pronto]).then(function () { window.print(); });
+    }
+    function guardar(chave, valor) {
+        try { localStorage.setItem(chave, valor); } catch (e) { /* ignora */ }
+    }
+    function marcar(id) {
+        var campo = document.getElementById(id);
+        if (campo) campo.checked = true;
+    }
+    function escolhido(formulario, nome) {
+        var campo = formulario.querySelector('input[name="' + nome + '"]:checked');
+        return campo ? campo.value : '';
+    }
+
+    /* Janela «Baixar PDF»: com ou sem as leituras, Oração Eucarística e língua */
+    var modal = document.getElementById('modal-livreto');
+    if (modal && typeof modal.showModal === 'function') {
+        document.addEventListener('click', function (evento) {
+            if (!evento.target.closest || !evento.target.closest('[data-abrir-livreto]')) return;
+            /* a janela começa com o que já está escolhido na página */
+            var prece = document.querySelector('input[name="prece"]:checked');
+            var lingua = document.querySelector('input[name="lingua-canon"]:checked');
+            if (prece) modal.querySelector('input[name="ml-prece"][value="' + prece.value + '"]').checked = true;
+            if (lingua) modal.querySelector('input[name="ml-lingua"][value="' + lingua.value + '"]').checked = true;
+            modal.showModal();
         });
-    });
+        /* clique fora do cartão fecha a janela */
+        modal.addEventListener('click', function (evento) {
+            if (evento.target === modal) modal.close('cancelar');
+        });
+        modal.querySelector('[data-gerar-livreto]').addEventListener('click', function () {
+            var form = modal.querySelector('form');
+            var conteudo = escolhido(form, 'ml-conteudo');
+            var prece = escolhido(form, 'ml-prece');
+            var lingua = escolhido(form, 'ml-lingua');
+            guardar(CHAVE_LINGUA, lingua);
+            guardar('breviario:prece', prece);
+            if (conteudo !== modal.dataset.modo) {
+                location.href = conteudo === 'ordinario' ? modal.dataset.urlOrdinario : modal.dataset.urlDia;
+                return;
+            }
+            marcar('lingua-' + lingua);
+            marcar('prece-' + prece);
+            modal.close();
+            setTimeout(imprimir, 120);
+        });
+    } else if (modal) {
+        /* navegador sem <dialog>: imprime direto o que está na página */
+        document.addEventListener('click', function (evento) {
+            if (evento.target.closest && evento.target.closest('[data-abrir-livreto]')) imprimir();
+        });
+    }
 
     /* /missa?…&imprimir=1 abre a impressão assim que a página carrega. */
     if (/[?&]imprimir=1\b/.test(location.search)) {
-        window.addEventListener('load', function () {
-            var botao = document.querySelector('[data-imprimir]');
-            if (botao) setTimeout(function () { botao.click(); }, 300);
-        });
+        window.addEventListener('load', function () { setTimeout(imprimir, 300); });
     }
 
     var CHAVE_PRECE = 'breviario:prece';

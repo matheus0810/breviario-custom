@@ -469,6 +469,52 @@ function prefacioESanto() {
 }
 
 /**
+ * Botões do alto da página e a janela «Baixar PDF»: com ou sem as leituras do
+ * dia, a Oração Eucarística e a língua. O PDF sai da impressão do navegador.
+ */
+function acoesLivreto({ dataQ, ordinario, dia }) {
+    const opcao = (nome, valor, titulo, detalhe, marcada) => `
+                <label class="ml-opcao"><input type="radio" name="${nome}" value="${valor}"${marcada ? ' checked' : ''}>
+                    <span class="ml-opcao-corpo"><span class="ml-opcao-titulo">${titulo}</span>${detalhe ? `<span class="ml-opcao-detalhe">${detalhe}</span>` : ''}</span></label>`;
+    const chip = (nome, valor, rotulo, marcada) => `<label class="ml-chip"><input type="radio" name="${nome}" value="${valor}"${marcada ? ' checked' : ''}><span>${rotulo}</span></label>`;
+    return `
+            <div class="acoes-missa">
+                ${ordinario
+        ? `<a class="botao" href="/missa?data=${dataQ}">Missa do dia</a>`
+        : `<a class="botao" href="/?data=${dataQ}">Só as leituras</a>`}
+                <button class="botao" type="button" data-abrir-livreto aria-haspopup="dialog">Baixar PDF</button>
+            </div>
+            <dialog class="modal-livreto" id="modal-livreto" aria-labelledby="ml-titulo"
+                data-modo="${ordinario ? 'ordinario' : 'dia'}"
+                data-url-dia="/missa?data=${dataQ}&amp;imprimir=1"
+                data-url-ordinario="/missa?data=${dataQ}&amp;ordinario=1&amp;imprimir=1">
+                <form method="dialog" class="ml-form">
+                    <button class="ml-fechar" value="cancelar" aria-label="Fechar">×</button>
+                    <p class="rotulo-latim">Libellus Missæ</p>
+                    <h2 class="ml-titulo" id="ml-titulo">Baixar livreto em PDF</h2>
+                    <fieldset class="ml-grupo">
+                        <legend>Conteúdo</legend>
+                        ${opcao('ml-conteudo', 'dia', 'Com as leituras do dia', dia ? `${dia}: leituras, salmo, antífonas e orações próprias.` : 'Leituras, salmo, antífonas e orações próprias da data escolhida.', !ordinario)}
+                        ${opcao('ml-conteudo', 'ordinario', 'Só o Ordinário', 'Sem as leituras e orações do dia; serve para qualquer Missa.', ordinario)}
+                    </fieldset>
+                    <fieldset class="ml-grupo">
+                        <legend>Oração Eucarística</legend>
+                        <div class="ml-chips">${chip('ml-prece', '1', 'I · Cânon Romano', true)}${chip('ml-prece', '2', 'II')}${chip('ml-prece', '3', 'III')}</div>
+                    </fieldset>
+                    <fieldset class="ml-grupo">
+                        <legend>Língua</legend>
+                        <div class="ml-chips">${chip('ml-lingua', 'pt', 'Português', true)}${chip('ml-lingua', 'la', 'Latim')}</div>
+                    </fieldset>
+                    <p class="ml-nota">Sai em A5, uma página por folha. Na janela de impressão, escolha <b>Salvar como PDF</b>.</p>
+                    <div class="ml-acoes">
+                        <button class="ml-cancelar" value="cancelar">Cancelar</button>
+                        <button class="botao ml-gerar" type="button" data-gerar-livreto>Gerar PDF</button>
+                    </div>
+                </form>
+            </dialog>`;
+}
+
+/**
  * Página da Missa. Com `ordinario`, sai só o Ordinário — sem leituras, salmo,
  * antífonas e orações do dia; Glória e Creio por extenso; Cânon com as formas
  * comuns —, próprio para um livreto que serve a qualquer Missa.
@@ -487,8 +533,7 @@ function paginaMissa({ data, liturgia, ordinario = false }) {
             <h1 class="titulo-pagina">${tituloRubroNegro('Ordinário da Missa')}</h1>
             <p class="cor-liturgica">Sem as leituras e as orações próprias do dia</p>
             ${fleurao()}
-            <p class="alternar-modo"><a class="botao" href="/missa?data=${dataQ}">Ver a Missa do dia</a> <button class="botao" type="button" data-imprimir>Imprimir livreto (PDF)</button></p>
-            <p class="alternar-modo nota-livreto">O livreto sai em A5, com a Oração Eucarística e a língua escolhidas abaixo. Na janela de impressão, escolha “Salvar como PDF”.</p>
+            ${acoesLivreto({ dataQ, ordinario, dia: '' })}
         </header>` : `
         <header class="abertura">
             <p class="rotulo-latim">Ordo Missæ</p>
@@ -496,9 +541,7 @@ function paginaMissa({ data, liturgia, ordinario = false }) {
             ${l.cor ? `<p class="cor-liturgica"><span class="amostra" aria-hidden="true"></span>Cor litúrgica: ${escapar(l.cor)}</p>` : ''}
             ${fleurao()}
             <p class="so-impressao capa-livreto">${escapar(dataPorExtenso(data))}</p>
-            <p class="alternar-modo"><a class="botao" href="/?data=${dataQ}">Exibir só as leituras</a></p>
-            <p class="alternar-modo"><button class="botao" type="button" data-imprimir>Imprimir livreto (PDF)</button> <a class="botao" href="/missa?data=${dataQ}&amp;ordinario=1&amp;imprimir=1">Imprimir só o Ordinário</a></p>
-            <p class="alternar-modo nota-livreto">O livreto sai em A5, com a Oração Eucarística e a língua escolhidas abaixo. Na janela de impressão, escolha “Salvar como PDF”. «Só o Ordinário» deixa de fora as leituras e as orações do dia.</p>
+            ${acoesLivreto({ dataQ, ordinario, dia: escapar(l.liturgia || '') })}
         </header>`;
 
     return `
