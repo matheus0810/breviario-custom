@@ -111,7 +111,7 @@ const capitular = (letra, resto, html) => `${capitularCanon(letra)}<span class="
 const ARCOS = [
     { img: 'sacra-gregorio', w: 600, h: 898, lado: 'lateral', alt: 'A Missa de São Gregório: Cristo aparece sobre o altar no momento da consagração' },
     { img: 'sacra-trindade', w: 600, h: 896, lado: 'central', alt: 'A Trindade: o Pai, de tiara, sustenta a cruz e oferece o Filho crucificado; entre eles, o Espírito Santo em forma de pomba' },
-    { img: 'sacra-calice-sangue', w: 480, h: 675, lado: 'lateral', alt: 'Cristo crucificado entre videiras; um anjo recolhe num cálice o sangue da sua mão' }
+    { img: 'sacra-ceia', w: 480, h: 675, lado: 'lateral', alt: 'A Última Ceia: Cristo abençoa entre os apóstolos; no centro da mesa, o cálice dourado e o pão' }
 ];
 const sacra = (conteudo) => `
         <div class="sacra-altar">
@@ -120,7 +120,7 @@ const sacra = (conteudo) => `
             </div>
             <div class="sa-campo">${conteudo}</div>
         </div>
-        <p class="sa-credito">A Missa de São Gregório, Hans Baldung, Estrasburgo, 1511 · A Trindade, Laurent Girardin, Lyon, c. 1460 · Cristo Crucificado, vitral, Inglaterra, c. 1480–1500 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
+        <p class="sa-credito">A Missa de São Gregório, Hans Baldung, Estrasburgo, 1511 · A Trindade, Laurent Girardin, Lyon, c. 1460 · A Última Ceia, medalhão de esmalte, França, fim do séc. XV — The Cleveland Museum of Art, domínio público (CC0).</p>`;
 
 /** Aclamação da assembleia (só no Missal do Brasil). */
 const assembleia = (t) => `${rubC('A assembleia aclama:', 'canon-rubrica-fim')}${aclamacao(t)}`;
