@@ -109,9 +109,9 @@ const capitular = (letra, resto, html) => `${capitularCanon(letra)}<span class="
  * relato da instituição no campo de pergaminho.
  */
 const ARCOS = [
-    { img: 'sacra-ceia', w: 640, h: 510, lado: 'lateral', alt: 'A Última Ceia' },
-    { img: 'sacra-gregorio', w: 560, h: 830, lado: 'central', alt: 'A Missa de São Gregório: Cristo aparece sobre o altar no momento da consagração' },
-    { img: 'sacra-ressurreicao', w: 420, h: 808, lado: 'lateral', alt: 'A Ressurreição' }
+    { img: 'sacra-isaac', w: 480, h: 676, lado: 'lateral', alt: 'O sacrifício de Isaac: Abraão ergue a espada e o anjo o detém; ao lado, o cordeiro' },
+    { img: 'sacra-gregorio', w: 600, h: 898, lado: 'central', alt: 'A Missa de São Gregório: Cristo aparece sobre o altar no momento da consagração' },
+    { img: 'sacra-calice-sangue', w: 480, h: 675, lado: 'lateral', alt: 'Cristo crucificado entre videiras; um anjo recolhe num cálice o sangue da sua mão' }
 ];
 const sacra = (conteudo) => `
         <div class="sacra-altar">
@@ -120,7 +120,7 @@ const sacra = (conteudo) => `
             </div>
             <div class="sa-campo">${conteudo}</div>
         </div>
-        <p class="sa-credito">A Última Ceia, Simon Bening, Bruges, c. 1525–30 · A Missa de São Gregório, Horas de Isabel, a Católica, c. 1500 · A Ressurreição, Francesco d’Antonio del Chierico, Florença, c. 1470–75 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
+        <p class="sa-credito">O Sacrifício de Isaac, William de Brailes, Londres, c. 1230 · A Missa de São Gregório, Hans Baldung, Estrasburgo, 1511 · Cristo Crucificado, vitral, Inglaterra, c. 1480–1500 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
 
 /** Aclamação da assembleia (só no Missal do Brasil). */
 const assembleia = (t) => `${rubC('A assembleia aclama:', 'canon-rubrica-fim')}${aclamacao(t)}`;
