@@ -66,15 +66,15 @@ const agnus = ([a, b, c], ultima) => `
         </div>`;
 
 /*
- * «Eis o Cordeiro de Deus» como sacra: o Cordeiro do Apocalipse, esmalte de um
- * cofre românico (c. 1100–1150; Cleveland Museum of Art, 1949.16, CC0), num
+ * «Eis o Cordeiro de Deus» como sacra: o Cordeiro do Apocalipse, de uma folha
+ * de Beato de Liébana (Espanha, c. 1180; Metropolitan Museum, 1991.232.1, CC0), num
  * nicho entre dois letreiros, como a iluminura da doxologia.
  */
 const ecce = ({ letreiros: [esquerda, direita], abertura, linhas, fecho = '', rubrica, resposta }) => `
         <div class="sacra-altar sa-doxo sa-ecce">
             <div class="sa-doxo-topo">
                 <p class="sa-letreiro">${esquerda}</p>
-                <figure class="sa-arco sa-nicho"><img src="/static/canon/sacra-cordeiro.webp" width="420" height="580" alt="O Cordeiro de Deus, com o nimbo e a cruz-estandarte, num medalhão de esmalte azul" loading="lazy" decoding="async"></figure>
+                <figure class="sa-arco sa-nicho"><img src="/static/canon/sacra-cordeiro.webp" width="420" height="579" alt="O Cordeiro ao pé da cruz, da qual pendem o Alfa e o Ômega, entre dois anjos" loading="lazy" decoding="async"></figure>
                 <p class="sa-letreiro">${direita}</p>
             </div>
             <div class="sa-campo">
@@ -84,7 +84,7 @@ const ecce = ({ letreiros: [esquerda, direita], abertura, linhas, fecho = '', ru
                 <p class="sa-resposta">${resposta}</p>
             </div>
         </div>
-        <p class="sa-credito">O Cordeiro de Deus, tampa de um cofre de esmalte champlevé, norte da Alemanha (?), c. 1100–1150 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
+        <p class="sa-credito">O Cordeiro ao pé da cruz, folha de um Beato de Liébana (comentário ao Apocalipse), Espanha, c. 1180 — <a href="https://www.metmuseum.org/art/collection/search/466190" rel="noopener">The Metropolitan Museum of Art</a>, domínio público (CC0).</p>`;
 
 /** Bênção final numa moldura de sacra, sem imagem. */
 const bencao = (abertura, linhas) => `
