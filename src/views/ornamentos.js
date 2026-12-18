@@ -257,17 +257,17 @@ function faixaSanctus() {
    ========================================================================== */
 
 /**
- * Frontispício do Cânon: a Crucifixão, folha iluminada de um missal (Mestre de
- * Otto van Moerdrecht, c. 1440–1450). Cleveland Museum of Art, 1959.254 — CC0.
+ * Frontispício do Cânon: a Crucifixão, folha iluminada de um missal (Boêmia ou
+ * Silésia, c. 1480). Cleveland Museum of Art, 1949.205 — CC0.
  */
 function gravuraCanon() {
     return `<figure class="gravura-canon">
     <img src="/static/canon/crucifixao-760.webp"
         srcset="/static/canon/crucifixao-760.webp 760w, /static/canon/crucifixao-1400.webp 1400w"
-        sizes="(max-width: 520px) 92vw, 30rem" width="760" height="995" loading="lazy" decoding="async"
-        alt="Iluminura da Crucifixão: Cristo entre os dois ladrões; a Virgem desfalecida amparada pelas santas mulheres; o centurião a cavalo; anjos na margem dourada.">
-    <figcaption><i>A Crucifixão</i>, frontispício do Cânon de um missal — Mestre de Otto van Moerdrecht, Utrecht, c. 1440–1450.
-        <a href="https://www.clevelandart.org/art/1959.254" rel="noopener">The Cleveland Museum of Art</a>, domínio público (CC0).</figcaption>
+        sizes="(max-width: 520px) 92vw, 30rem" width="760" height="1058" loading="lazy" decoding="async"
+        alt="Iluminura da Crucifixão sobre fundo de ouro: Cristo na cruz, anjos recolhendo o sangue em cálices; a Virgem e São João de pé; um bispo e um clérigo ajoelhados.">
+    <figcaption><i>A Crucifixão</i>, folha de um missal — Boêmia ou Silésia, c. 1480.
+        <a href="https://www.clevelandart.org/art/1949.205" rel="noopener">The Cleveland Museum of Art</a>, domínio público (CC0).</figcaption>
 </figure>`;
 }
 
