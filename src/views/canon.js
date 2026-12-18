@@ -155,8 +155,20 @@ function silabarPalavra(p) {
     letras.forEach((c, idx) => { if (validos.includes(idx)) out += '&shy;'; out += c; });
     return out;
 }
-const silabar = (html) => html.split(/(<[^>]+>|&[#\w]+;)/).map((parte, i) =>
-    i % 2 ? parte : parte.replace(/[A-Za-zÀ-ÿæœǽÆŒ]+/g, silabarPalavra)).join('');
+/* Rubricas ficam em português mesmo no texto latino: a silabação latina não lhes toca. */
+const EM_PORTUGUES = /^<[a-z]+[^>]*\bclass="(?:rub|canon-rubrica|rubrica)\b/;
+function silabar(html) {
+    let fundo = 0;
+    return html.split(/(<[^>]+>|&[#\w]+;)/).map((parte, i) => {
+        if (i % 2) {
+            if (parte[0] !== '<' || parte.startsWith('<!') || /\/>$/.test(parte) || /^<(br|img|input|hr|wbr)\b/i.test(parte)) return parte;
+            if (fundo) fundo += parte[1] === '/' ? -1 : 1;
+            else if (EM_PORTUGUES.test(parte)) fundo = 1;
+            return parte;
+        }
+        return fundo ? parte : parte.replace(/[A-Za-zÀ-ÿæœǽÆŒ]+/g, silabarPalavra);
+    }).join('');
+}
 
 /* ----------------------------------------------- próprios do dia ---- */
 
@@ -305,82 +317,82 @@ function canonLa(proprio) {
     const pascal = proprio === 'pascoa';
     return silabar(`
         <p class="canon-sub">Prex Eucharistica I, seu Canon Romanus</p>
-        ${rubC('Sacerdos, manibus extensis, dicit:')}
+        ${rubC('O sacerdote, de braços abertos, diz:')}
         <div class="canon-corpo">
             ${filigranaMargem()}
-            ${texto(capitular('T', 'e', ` ígitur, clementíssime Pater, per Iesum Christum, Fílium tuum, Dóminum nostrum, súpplices rogámus ac pétimus, ${rub('iungit manus et dicit:')} uti accépta hábeas ${rub('signat semel super panem et calicem simul, dicens:')} et benedícas ${cruz} hæc dona, hæc múnera, hæc sancta sacrifícia illibáta, ${rub('extensis manibus prosequitur:')} in primis, quæ tibi offérimus pro Ecclésia tua sancta cathólica: quam pacificáre, custodíre, adunáre et régere dignéris toto orbe terrárum: una cum fámulo tuo Papa nostro ${N} et Antístite nostro ${N} et ómnibus orthodóxis atque cathólicæ et apostólicæ fídei cultóribus.`))}
+            ${texto(capitular('T', 'e', ` ígitur, clementíssime Pater, per Iesum Christum, Fílium tuum, Dóminum nostrum, súpplices rogámus ac pétimus, ${rub('une as mãos e diz:')} uti accépta hábeas ${rub('traça o sinal da cruz, ao mesmo tempo sobre o pão e o cálice, dizendo:')} et benedícas ${cruz} hæc dona, hæc múnera, hæc sancta sacrifícia illibáta, ${rub('de braços abertos, prossegue:')} in primis, quæ tibi offérimus pro Ecclésia tua sancta cathólica: quam pacificáre, custodíre, adunáre et régere dignéris toto orbe terrárum: una cum fámulo tuo Papa nostro ${N} et Antístite nostro ${N} et ómnibus orthodóxis atque cathólicæ et apostólicæ fídei cultóribus.`))}
         </div>
 
         ${secao('Commemoratio pro vivis')}
-        ${texto(`${ini('Meménto')}, Dómine, famulórum famularúmque tuárum ${N} et ${N} ${rub('Iungit manus et orat aliquantulum pro quibus orare intendit. Deinde, manibus extensis, prosequitur:')} et ómnium circumstántium, quorum tibi fides cógnita est et nota devótio, pro quibus tibi offérimus: vel qui tibi ófferunt hoc sacrifícium laudis, pro se suísque ómnibus: pro redemptióne animárum suárum, pro spe salútis et incolumitátis suæ: tibíque reddunt vota sua ætérno Deo, vivo et vero.`)}
+        ${texto(`${ini('Meménto')}, Dómine, famulórum famularúmque tuárum ${N} et ${N} ${rub('Une as mãos e reza por alguns momentos em silêncio por aqueles que quer recordar. De braços abertos, prossegue:')} et ómnium circumstántium, quorum tibi fides cógnita est et nota devótio, pro quibus tibi offérimus: vel qui tibi ófferunt hoc sacrifícium laudis, pro se suísque ómnibus: pro redemptióne animárum suárum, pro spe salútis et incolumitátis suæ: tibíque reddunt vota sua ætérno Deo, vivo et vero.`)}
 
         ${secao(`Infra Actionem${comm.rotulo ? ` <span class="canon-secao-dia">· ${comm.rotulo}</span>` : ''}`)}
         ${texto(`${ini(comm.inicio)} sed et beáti Ioseph, eiúsdem Vírginis Sponsi, et beatórum Apostolórum ac Mártyrum tuórum, Petri et Pauli, Andréæ, ${par('Iacóbi, Ioánnis, Thomæ, Iacóbi, Philíppi, Bartholomǽi, Matthǽi, Simónis et Thaddǽi: Lini, Cleti, Cleméntis, Xysti, Cornélii, Cypriáni, Lauréntii, Chrysógoni, Ioánnis et Pauli, Cosmæ et Damiáni')} et ómnium Sanctórum tuórum; quorum méritis precibúsque concédas, ut in ómnibus protectiónis tuæ muniámur auxílio.`)}
         ${conclusao('Per Christum Dóminum nostrum. Amen.')}
 
-        ${rubC('Manibus extensis, prosequitur:')}
+        ${rubC('De braços abertos, prossegue:')}
         ${pascal ? secao('<span class="canon-secao-dia">A Missa Vigiliæ paschalis usque ad dominicam II Paschæ</span>') : ''}
         ${texto(pascal
         ? `${ini('Hanc')} ígitur oblatiónem servitútis nostræ, sed et cunctæ famíliæ tuæ, quam tibi offérimus pro his quoque, quos regeneráre dignátus es ex aqua et Spíritu Sancto, tríbuens eis remissiónem ómnium peccatórum, quǽsumus, Dómine, ut placátus accípias: diésque nostros in tua pace dispónas, atque ab ætérna damnatióne nos éripi et in electórum tuórum iúbeas grege numerári.`
         : `${ini('Hanc')} ígitur oblatiónem servitútis nostræ, sed et cunctæ famíliæ tuæ, quǽsumus, Dómine, ut placátus accípias: diésque nostros in tua pace dispónas, atque ab ætérna damnatióne nos éripi et in electórum tuórum iúbeas grege numerári.`)}
-        ${rubC('Iungit manus.')}
+        ${rubC('Une as mãos.')}
         ${conclusao('Per Christum Dóminum nostrum. Amen.')}
 
-        ${rubC('Tenens manus expansas super oblata, dicit:')}
+        ${rubC('Estendendo as mãos sobre as oferendas, diz:')}
         ${texto(`${ini('Quam')} oblatiónem tu, Deus, in ómnibus, quǽsumus, benedíctam, adscríptam, ratam, rationábilem, acceptabilémque fácere dignéris: ut nobis Corpus et Sanguis fiat dilectíssimi Fílii tui, Dómini nostri Iesu Christi.`)}
-        ${rubC('Iungit manus.')}
+        ${rubC('Une as mãos.')}
 
-        ${rubC('In formulis quæ sequuntur, verba Domini proferantur distincte et aperte, prouti natura eorundem verborum requirit.')}
+        ${rubC('O relato da instituição da Eucaristia seja proferido de modo claro e audível, como requer a sua natureza.')}
         ${sacra(`
-            ${texto(`${ini('Qui')}, prídie quam paterétur, ${rub('accipit panem, eumque parum elevatum super altare tenens, prosequitur:')} accépit panem in sanctas ac venerábiles manus suas, ${rub('elevat oculos,')} et elevátis óculis in cælum ad te Deum Patrem suum omnipoténtem, tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
-            ${rubC('parum se inclinat')}
+            ${texto(`${ini('Qui')}, prídie quam paterétur, ${rub('toma o pão e, mantendo-o um pouco elevado acima do altar, prossegue:')} accépit panem in sanctas ac venerábiles manus suas, ${rub('eleva os olhos,')} et elevátis óculis in cælum ad te Deum Patrem suum omnipoténtem, tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
+            ${rubC('inclina-se levemente')}
             ${consagracao('Accípite et manducáte ex hoc omnes:', ['HOC EST ENIM CORPUS MEUM,', 'QUOD PRO VOBIS TRADÉTUR.'])}
-            ${rubC('Hostiam consecratam ostendit populo, reponit super patenam, et genuflexus adorat.')}
+            ${rubC('Mostra ao povo a hóstia consagrada, coloca-a na patena e genuflete em adoração.')}
             <p class="sa-divisa" aria-hidden="true"></p>
-            ${rubC('Postea prosequitur:')}
-            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('accipit calicem, eumque parum elevatum super altare tenens, prosequitur:')} accípiens et hunc præclárum cálicem in sanctas ac venerábiles manus suas, item tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
-            ${rubC('parum se inclinat')}
+            ${rubC('Então prossegue:')}
+            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('toma o cálice nas mãos e, mantendo-o um pouco elevado acima do altar, prossegue:')} accípiens et hunc præclárum cálicem in sanctas ac venerábiles manus suas, item tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
+            ${rubC('inclina-se levemente')}
             ${consagracao('Accípite et bíbite ex eo omnes:', ['HIC EST ENIM CALIX SÁNGUINIS MEI', 'NOVI ET ÆTÉRNI TESTAMÉNTI,', 'QUI PRO VOBIS ET PRO MULTIS EFFUNDÉTUR', 'IN REMISSIÓNEM PECCATÓRUM.'], 'Hoc fácite in meam commemoratiónem.')}
-            ${rubC('Calicem ostendit populo, deponit super corporale, et genuflexus adorat.')}`)}
+            ${rubC('Mostra o cálice ao povo, coloca-o sobre o corporal e genuflete em adoração.')}`)}
 
-        ${rubC('Deinde dicit:')}
+        ${rubC('Em seguida, diz:')}
         ${misterio('Mystérium fídei.')}
-        ${rubC('Et populus prosequitur, acclamans:', 'canon-rubrica-fim')}
+        ${rubC('E o povo prossegue, aclamando:', 'canon-rubrica-fim')}
         ${aclamacao('Mortem tuam annuntiámus, Dómine, et tuam resurrectiónem confitémur, donec vénias.')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${aclamacao('Quotiescúmque manducámus panem hunc et cálicem bíbimus, mortem tuam annuntiámus, Dómine, donec vénias.')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${aclamacao('Salvátor mundi, salva nos, qui per crucem et resurrectiónem tuam liberásti nos.')}
 
-        ${rubC('Deinde sacerdos, extensis manibus, dicit:')}
+        ${rubC('O sacerdote, de braços abertos, diz:')}
         ${texto(`${ini('Unde')} et mémores, Dómine, nos servi tui, sed et plebs tua sancta, eiúsdem Christi, Fílii tui, Dómini nostri, tam beátæ passiónis, necnon et ab ínferis resurrectiónis, sed et in cælos gloriósæ ascensiónis: offérimus præcláræ maiestáti tuæ de tuis donis ac datis hóstiam puram, hóstiam sanctam, hóstiam immaculátam, Panem sanctum vitæ ætérnæ et Cálicem salútis perpétuæ.`)}
         ${texto(`${ini('Supra')} quæ propítio ac seréno vultu respícere dignéris: et accépta habére, sícuti accépta habére dignátus es múnera púeri tui iusti Abel, et sacrifícium Patriárchæ nostri Abrahæ, et quod tibi óbtulit summus sacérdos tuus Melchísedech, sanctum sacrifícium, immaculátam hóstiam.`)}
 
-        ${rubC('Inclinatus, iunctis manibus, prosequitur:')}
-        ${texto(`${ini('Súpplices')} te rogámus, omnípotens Deus: iube hæc perférri per manus sancti Angeli tui in sublíme altáre tuum, in conspéctu divínæ maiestátis tuæ; ut, quotquot ex hac altáris participatióne sacrosánctum Fílii tui Corpus et Sánguinem sumpsérimus, ${rub('erigit se atque seipsum signat, dicens:')} omni benedictióne cælésti et grátia repleámur.`)}
-        ${rubC('Iungit manus.')}
+        ${rubC('Une as mãos e, inclinando-se, diz:')}
+        ${texto(`${ini('Súpplices')} te rogámus, omnípotens Deus: iube hæc perférri per manus sancti Angeli tui in sublíme altáre tuum, in conspéctu divínæ maiestátis tuæ; ut, quotquot ex hac altáris participatióne sacrosánctum Fílii tui Corpus et Sánguinem sumpsérimus, ${rub('ergue-se e faz sobre si o sinal da cruz, dizendo:')} omni benedictióne cælésti et grátia repleámur.`)}
+        ${rubC('Une as mãos.')}
         ${conclusao('Per Christum Dóminum nostrum. Amen.')}
 
         ${secao('Commemoratio pro defunctis')}
-        ${rubC('Manibus extensis, dicit:')}
+        ${rubC('De braços abertos, diz:')}
         ${texto(`${ini('Meménto')} étiam, Dómine, famulórum famularúmque tuárum ${N} et ${N}, qui nos præcessérunt cum signo fídei, et dórmiunt in somno pacis.`)}
-        ${rubC('Iungit manus et orat aliquantulum pro iis defunctis, pro quibus orare intendit. Deinde, extensis manibus, prosequitur:')}
+        ${rubC('Une as mãos e, em silêncio, reza brevemente pelos defuntos que deseja recordar. De braços abertos, prossegue:')}
         ${texto('Ipsis, Dómine, et ómnibus in Christo quiescéntibus, locum refrigérii, lucis et pacis, ut indúlgeas, deprecámur.')}
-        ${rubC('Iungit manus.')}
+        ${rubC('Une as mãos.')}
         ${conclusao('Per Christum Dóminum nostrum. Amen.')}
 
-        ${rubC('Manu dextera percutit sibi pectus, dicens:')}
-        ${texto(`${ini('Nobis')} quoque peccatóribus fámulis tuis, ${rub('et extensis manibus prosequitur:')} de multitúdine miseratiónum tuárum sperántibus, partem áliquam et societátem donáre dignéris cum tuis sanctis Apóstolis et Martýribus: cum Ioánne, Stéphano, Matthía, Bárnaba, ${par('Ignátio, Alexándro, Marcellíno, Petro, Felicitáte, Perpétua, Agatha, Lúcia, Agnéte, Cæcília, Anastásia')} et ómnibus Sanctis tuis: intra quorum nos consórtium, non æstimátor mériti, sed véniæ, quǽsumus, largítor admítte.`)}
-        ${rubC('Iungit manus.')}
+        ${rubC('Bate no peito, dizendo:')}
+        ${texto(`${ini('Nobis')} quoque peccatóribus fámulis tuis, ${rub('e, de braços abertos, prossegue:')} de multitúdine miseratiónum tuárum sperántibus, partem áliquam et societátem donáre dignéris cum tuis sanctis Apóstolis et Martýribus: cum Ioánne, Stéphano, Matthía, Bárnaba, ${par('Ignátio, Alexándro, Marcellíno, Petro, Felicitáte, Perpétua, Agatha, Lúcia, Agnéte, Cæcília, Anastásia')} et ómnibus Sanctis tuis: intra quorum nos consórtium, non æstimátor mériti, sed véniæ, quǽsumus, largítor admítte.`)}
+        ${rubC('Une as mãos.')}
         ${texto('Per Christum Dóminum nostrum.')}
-        ${rubC('Et prosequitur:')}
+        ${rubC('E prossegue:')}
         ${texto(`${ini('Per')} quem hæc ómnia, Dómine, semper bona creas, sanctíficas, vivíficas, benedícis, et præstas nobis.`)}
 
-        ${rubC('Accipit patenam cum hostia et calicem, et utrumque elevans, dicit:')}
+        ${rubC('Ergue a patena com a hóstia e o cálice, dizendo:')}
         ${doxologia('PER IPSUM, ET CUM IPSO, ET IN IPSO,', ['est tibi Deo Patri omnipoténti,', 'in unitáte Spíritus Sancti,', 'omnis honor et glória', 'per ómnia sǽcula sæculórum.'], ['Omnis honor', 'et glória'])}
-        ${rubC('Populus acclamat:', 'canon-rubrica-fim')}
+        ${rubC('O povo aclama:', 'canon-rubrica-fim')}
         ${aclamacao('Amen.')}
-        ${rubC('Deinde sequitur ritus communionis.')}
+        ${rubC('Segue-se o Rito da Comunhão.')}
         <p class="reclamante" aria-hidden="true">Præcéptis</p>`);
 }
 
@@ -471,59 +483,59 @@ function comunhaoPt() {
 function comunhaoLa() {
     return silabar(`
         <p class="canon-sub">Ritus Communionis · Oratio dominica</p>
-        ${rubC('<span class="n-item">124.</span> Calice et patena depositis, sacerdos, iunctis manibus, dicit:')}
+        ${rubC('<span class="n-item">124.</span> Tendo colocado o cálice e a patena sobre o altar, o sacerdote diz, de mãos unidas:')}
         ${texto(`${ini('Præcéptis')} salutáribus móniti, et divína institutióne formáti, audémus dícere:`)}
-        ${rubC('Extendit manus et, una cum populo, pergit:')}
+        ${rubC('O sacerdote abre os braços e prossegue com o povo:')}
         <div class="canon-corpo">
             ${texto(capitular('P', 'ater', ' noster, qui es in cælis: sanctificétur nomen tuum; advéniat regnum tuum; fiat volúntas tua, sicut in cælo, et in terra. Panem nostrum cotidiánum da nobis hódie; et dimítte nobis débita nostra, sicut et nos dimíttimus debitóribus nostris; et ne nos indúcas in tentatiónem; sed líbera nos a malo.'), 'canon-pater')}
         </div>
-        ${rubC('<span class="n-item">125.</span> Manibus extensis, sacerdos solus prosequitur, dicens:')}
+        ${rubC('<span class="n-item">125.</span> O sacerdote prossegue sozinho, de braços abertos:')}
         ${texto(`${ini('Líbera')} nos, quǽsumus, Dómine, ab ómnibus malis, da propítius pacem in diébus nostris, ut, ope misericórdiæ tuæ adiúti, et a peccáto simus semper líberi et ab omni perturbatióne secúri: exspectántes beátam spem et advéntum Salvatóris nostri Iesu Christi.`)}
-        ${rubC('Iungit manus. Populus orationem concludit, acclamans:', 'canon-rubrica-fim')}
+        ${rubC('O sacerdote une as mãos. O povo conclui a oração, aclamando:', 'canon-rubrica-fim')}
         ${aclamacao('Quia tuum est regnum, et potéstas, et glória in sǽcula.')}
 
         ${secao('Ritus pacis')}
-        ${rubC('<span class="n-item">126.</span> Deinde sacerdos, manibus extensis, clara voce dicit:')}
-        ${texto(`${ini('Dómine')} Iesu Christe, qui dixísti Apóstolis tuis: Pacem relínquo vobis, pacem meam do vobis: ne respícias peccáta nostra, sed fidem Ecclésiæ tuæ; eámque secúndum voluntátem tuam pacificáre et coadunáre dignéris. ${rub('Iungit manus.')} Qui vivis et regnas in sǽcula sæculórum.`)}
+        ${rubC('<span class="n-item">126.</span> O sacerdote, de braços abertos, diz em voz alta:')}
+        ${texto(`${ini('Dómine')} Iesu Christe, qui dixísti Apóstolis tuis: Pacem relínquo vobis, pacem meam do vobis: ne respícias peccáta nostra, sed fidem Ecclésiæ tuæ; eámque secúndum voluntátem tuam pacificáre et coadunáre dignéris. ${rub('Une as mãos.')} Qui vivis et regnas in sǽcula sæculórum.`)}
         ${aclamacao('Amen.')}
-        ${rubC('<span class="n-item">127.</span> Sacerdos, ad populum conversus, extendens et iungens manus, subdit:')}
+        ${rubC('<span class="n-item">127.</span> O sacerdote, voltado para o povo, estendendo e unindo as mãos, acrescenta:')}
         ${dialogo('Pax Dómini sit semper vobíscum.', 'Et cum spíritu tuo.')}
-        ${rubC('<span class="n-item">128.</span> Deinde, pro opportunitate, diaconus, vel sacerdos, subiungit:')}
+        ${rubC('<span class="n-item">128.</span> Em seguida, se for oportuno, o diácono ou o sacerdote diz:')}
         ${texto('Offérte vobis pacem.', 'canon-formula')}
-        ${rubC('Et omnes, iuxta locorum consuetudines, pacem, communionem et caritatem sibi invicem significant; sacerdos pacem dat diacono vel ministro.')}
+        ${rubC('E todos, segundo o costume do lugar, manifestam uns aos outros a paz, a comunhão e a caridade; o sacerdote dá a paz ao diácono ou ao ministro.')}
 
         ${secao('Fractio panis')}
-        ${rubC('<span class="n-item">129.</span> Deinde accipit hostiam eamque super patenam frangit, et particulam immittit in calicem, dicens secreto:')}
+        ${rubC('<span class="n-item">129.</span> Em seguida, o sacerdote parte o pão consagrado sobre a patena e coloca um pedaço no cálice, rezando em silêncio:')}
         ${texto(`${ini('Hæc')} commíxtio Córporis et Sánguinis Dómini nostri Iesu Christi fiat accipiéntibus nobis in vitam ætérnam.`, 'canon-secreta')}
-        ${rubC('<span class="n-item">130.</span> Interim cantatur vel dicitur:')}
+        ${rubC('<span class="n-item">130.</span> Enquanto isso, canta-se ou recita-se:')}
         ${agnus(['Agnus Dei,', 'qui tollis peccáta mundi:', 'miserére nobis.'], 'dona nobis pacem.')}
-        ${rubC('Quod etiam pluries repeti potest, si fractio panis protrahitur. Ultima tamen vice dicitur: dona nobis pacem.')}
-        ${rubC('<span class="n-item">131.</span> Sacerdos deinde, manibus iunctis, dicit secreto:')}
+        ${rubC('Essas palavras podem ser repetidas ainda mais vezes, se a fração do pão se prolongar. Contudo, na última vez se diz: dona nobis pacem.')}
+        ${rubC('<span class="n-item">131.</span> O sacerdote, de mãos unidas, reza em silêncio:')}
         ${texto(`${ini('Dómine')} Iesu Christe, Fili Dei vivi, qui ex voluntáte Patris, cooperánte Spíritu Sancto, per mortem tuam mundum vivificásti: líbera me per hoc sacrosánctum Corpus et Sánguinem tuum ab ómnibus iniquitátibus meis et univérsis malis: et fac me tuis semper inhærére mandátis, et a te numquam separári permíttas.`, 'canon-secreta')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${texto('Percéptio Córporis et Sánguinis tui, Dómine Iesu Christe, non mihi provéniat in iudícium et condemnatiónem: sed pro tua pietáte prosit mihi ad tutaméntum mentis et córporis, et ad medélam percipiéndam.', 'canon-secreta')}
 
-        ${rubC('<span class="n-item">132.</span> Sacerdos genuflectit, accipit hostiam, eamque aliquantulum elevatam super patenam vel super calicem tenens, versus ad populum, clara voce dicit:')}
+        ${rubC('<span class="n-item">132.</span> O sacerdote faz genuflexão, toma a hóstia na mão e, elevando-a um pouco sobre a patena ou sobre o cálice, diz em voz alta, voltado para o povo:')}
         ${ecce({
             letreiros: ['Ecce Agnus', 'Dei'],
             abertura: '',
             linhas: ['ECCE AGNUS DEI,', 'ECCE QUI TOLLIT', 'PECCÁTA MUNDI.'],
             fecho: 'Beáti qui ad cenam Agni vocáti sunt.',
-            rubrica: 'Et una cum populo semel subdit:',
+            rubrica: 'E acrescenta, com o povo, uma só vez:',
             resposta: 'Dómine, non sum dignus, ut intres sub téctum meum, sed tantum dic verbo, et sanábitur ánima mea.'
         })}
 
         ${secao('Communio')}
-        ${rubC('<span class="n-item">133.</span> Et sacerdos, versus ad altare, secreto dicit:')}
+        ${rubC('<span class="n-item">133.</span> O sacerdote, voltado para o altar, reza em silêncio:')}
         ${texto('Corpus Christi custódiat me in vitam ætérnam.', 'canon-secreta')}
-        ${rubC('Et reverenter sumit Corpus Christi. Deinde accipit calicem et secreto dicit:')}
+        ${rubC('E reverentemente comunga o Corpo de Cristo. Depois, segura o cálice e reza em silêncio:')}
         ${texto('Sanguis Christi custódiat me in vitam ætérnam.', 'canon-secreta')}
-        ${rubC('Et reverenter sumit Sanguinem Christi.')}
-        ${rubC('<span class="n-item">134.</span> Postea accipit patenam vel pyxidem, accedit ad communicandos, et hostiam parum elevatam unicuique eorum ostendit, dicens:')}
+        ${rubC('E reverentemente comunga o Sangue de Cristo.')}
+        ${rubC('<span class="n-item">134.</span> Em seguida, toma a patena ou o cibório, aproxima-se dos que vão comungar e mostra a hóstia um pouco elevada a cada um deles, dizendo:')}
         ${dialogo('Corpus Christi.', 'Amen.')}
-        ${rubC('Et communicatur. Eo modo agit et diaconus, si sacram Communionem distribuit.')}
-        ${rubC('<span class="n-item">135.</span> Si adsint sub utraque specie communicandi, servetur ritus suo loco descriptus.')}
-        ${rubC('<span class="n-item">136.</span> Dum sacerdos sumit Corpus Christi, inchoatur cantus ad Communionem.')}`);
+        ${rubC('E comunga. O diácono ou o ministro extraordinário da distribuição da sagrada Comunhão, ao distribuir a sagrada Comunhão, procede do mesmo modo.')}
+        ${rubC('<span class="n-item">135.</span> Se houver Comunhão sob as duas espécies, observe-se o rito prescrito em seu lugar.')}
+        ${rubC('<span class="n-item">136.</span> Enquanto o sacerdote comunga o Corpo de Cristo, inicia-se o canto da Comunhão.')}`);
 }
 
 /* ---------------------------- depois da Comunhão e Ritos Finais ---- */
@@ -540,12 +552,12 @@ function purificacaoPt() {
 
 function purificacaoLa() {
     return silabar(`
-        ${rubC('<span class="n-item">137.</span> Distributione Communionis expleta, sacerdos vel diaconus vel acolythus purificat patenam super calicem et ipsum calicem. Dum purificationem peragit, sacerdos dicit secreto:')}
+        ${rubC('<span class="n-item">137.</span> Terminada a Comunhão, o sacerdote, o diácono ou o acólito purifica a patena e o cálice. Enquanto se faz a purificação, o sacerdote reza em silêncio:')}
         ${texto(`${ini('Quod')} ore súmpsimus, Dómine, pura mente capiámus, et de múnere temporáli fiat nobis remédium sempitérnum.`, 'canon-secreta')}
-        ${rubC('<span class="n-item">138.</span> Tunc sacerdos ad sedem redire potest. Pro opportunitate sacrum silentium, per aliquod temporis spatium, servari, vel psalmus aut aliud canticum laudis aut hymnus proferri potest.')}
-        ${rubC('<span class="n-item">139.</span> Deinde, stans ad altare vel ad sedem, sacerdos, versus ad populum, iunctis manibus, dicit:')}
+        ${rubC('<span class="n-item">138.</span> Então o sacerdote pode voltar à cadeira. É aconselhável guardar algum tempo de silêncio sagrado ou proferir um salmo ou cântico de louvor.')}
+        ${rubC('<span class="n-item">139.</span> Em seguida, junto ao altar ou à cadeira, o sacerdote, de pé, voltado para o povo, diz de mãos unidas:')}
         ${texto('Orémus.', 'canon-formula')}
-        ${rubC('Et omnes una cum sacerdote per aliquod temporis spatium in silentio orant, nisi silentium iam præcesserit. Deinde sacerdos, manibus extensis, dicit orationem post Communionem.')}`);
+        ${rubC('E todos, com o sacerdote, rezam algum tempo em silêncio, se ainda não o fizeram. Em seguida, o sacerdote, de braços abertos, profere a oração Depois da Comunhão.')}`);
 }
 
 /** Antífona da Comunhão do dia (só há o texto em português). */
@@ -556,7 +568,7 @@ function antifonaComunhao(texto_, la) {
     const ref = m ? m[2].replace(/^\(|\)$/g, '') : '';
     return `
         ${secao(la ? 'Antiphona ad Communionem' : 'Antífona da Comunhão')}
-        ${la ? rubC('Textus diei lingua lusitana tantum præbetur.', 'canon-ou') : ''}
+        ${la ? rubC('Texto do dia somente em português.', 'canon-ou') : ''}
         <p class="canon-texto canon-antifona" lang="pt-BR"><span class="r">Ant.</span> ${escapar(corpo)}${ref ? ` <span class="canon-ref">${escapar(ref)}</span>` : ''}</p>`;
 }
 
@@ -570,9 +582,9 @@ function oracaoDepoisComunhao(texto_, la) {
     }).join('');
     return `
         ${secao(la ? 'Oratio post Communionem' : 'Oração Depois da Comunhão')}
-        ${la ? rubC('Textus diei lingua lusitana tantum præbetur.', 'canon-ou') : ''}
+        ${la ? rubC('Texto do dia somente em português.', 'canon-ou') : ''}
         <div lang="pt-BR">${corpo}</div>
-        ${rubC(la ? 'Populus in fine acclamat:' : 'Ao terminar, o povo aclama:', 'canon-rubrica-fim')}
+        ${rubC('Ao terminar, o povo aclama:', 'canon-rubrica-fim')}
         ${aclamacao(la ? 'Amen.' : 'Amém.')}`;
 }
 
@@ -610,31 +622,31 @@ function ritosFinaisPt() {
 function ritosFinaisLa() {
     return silabar(`
         <p class="canon-sub">Ritus conclusionis</p>
-        ${rubC('<span class="n-item">140.</span> Sequuntur, si necessariæ sint, breves annuntiationes ad populum.')}
-        ${rubC('<span class="n-item">141.</span> Deinde fit dimissio. Sacerdos, versus ad populum, extendens manus, dicit:')}
+        ${rubC('<span class="n-item">140.</span> Se necessário, fazem-se breves comunicações ao povo.')}
+        ${rubC('<span class="n-item">141.</span> Em seguida, faz-se a despedida. O sacerdote, voltado para o povo, abre os braços e diz:')}
         ${dialogo('Dóminus vobíscum.', 'Et cum spíritu tuo.')}
-        ${rubC('Sacerdos benedicit populum, dicens:')}
+        ${rubC('O sacerdote abençoa o povo, dizendo:')}
         ${bencao('Benedícat vos omnípotens Deus,', ['PATER, ET FÍLIUS, ✠', 'ET SPÍRITUS SANCTUS.'])}
         ${aclamacao('Amen.')}
-        ${rubC('<span class="n-item">142.</span> Quibusdam diebus vel occasionibus, huic formulæ benedictionis præmittitur, iuxta rubricas, alia formula benedictionis sollemnior, vel oratio super populum.')}
+        ${rubC('<span class="n-item">142.</span> Em alguns dias ou ocasiões, esta fórmula de bênção poderá ser precedida, de acordo com as rubricas, por outra fórmula mais solene ou pela oração sobre o povo.')}
         <details class="canon-outras">
             <summary>In Missa pontificali</summary>
-            ${rubC('<span class="n-item">143.</span> In Missa pontificali celebrans accipit mitram et, extendens manus, dicit:')}
+            ${rubC('<span class="n-item">143.</span> Na Missa pontifical, o celebrante recebe a mitra e, estendendo as mãos, diz:')}
             ${dialogo('Dóminus vobíscum.', 'Et cum spíritu tuo.')}
             ${dialogo('Sit nomen Dómini benedíctum.', 'Ex hoc nunc et usque in sǽculum.')}
             ${dialogo('Adiutórium nostrum in nómine Dómini.', 'Qui fecit cælum et terram.')}
-            ${rubC('Tunc celebrans, accepto, si eo utitur, baculo, dicit:')}
-            ${texto(`Benedícat vos omnípotens Deus, ${rub('ter signum crucis super populum faciens, addit:')} Pater, ${cruz} et Fílius, ${cruz} et Spíritus ${cruz} Sanctus.`, 'canon-formula')}
+            ${rubC('Então o celebrante recebe o báculo, se o utilizar, e diz:')}
+            ${texto(`Benedícat vos omnípotens Deus, ${rub('e fazendo três vezes o sinal da cruz sobre o povo, acrescenta:')} Pater, ${cruz} et Fílius, ${cruz} et Spíritus ${cruz} Sanctus.`, 'canon-formula')}
             ${aclamacao('Amen.')}
         </details>
-        ${rubC('<span class="n-item">144.</span> Deinde diaconus, vel ipse sacerdos, manibus iunctis, versus ad populum dicit:')}
+        ${rubC('<span class="n-item">144.</span> Depois, o diácono ou o próprio sacerdote diz ao povo, de mãos unidas:')}
         ${despedida('Ite, missa est.', 'Deo grátias.')}
         <details class="canon-outras">
             <summary>Vel</summary>
-            ${['Ite ad Evangélium Dómini nuntiándum.', 'Ite in pace, glorificándo vita vestra Dóminum.', 'Ite in pace.'].map((d) => `${rubC('Vel:', 'canon-ou')}${texto(d, 'canon-formula')}`).join('')}
+            ${['Ite ad Evangélium Dómini nuntiándum.', 'Ite in pace, glorificándo vita vestra Dóminum.', 'Ite in pace.'].map((d) => `${rubC('Ou:', 'canon-ou')}${texto(d, 'canon-formula')}`).join('')}
         </details>
-        ${rubC('<span class="n-item">145.</span> Deinde sacerdos altare osculo de more veneratur, ut initio. Facta denique profunda inclinatione cum ministris, recedit.')}
-        ${rubC('<span class="n-item">146.</span> Si qua actio liturgica immediate sequatur, ritus dimissionis omittuntur.')}`);
+        ${rubC('<span class="n-item">145.</span> Então o sacerdote beija o altar em sinal de veneração, como no início. Feita com os ministros a devida reverência, retira-se.')}
+        ${rubC('<span class="n-item">146.</span> Caso ocorra ainda alguma ação litúrgica, omite-se o rito de despedida.')}`);
 }
 
 /* ------------------------------------- Oração Eucarística II ---- */
@@ -715,43 +727,43 @@ function oe2Pt() {
 function oe2La() {
     return silabar(`
         <p class="canon-sub">Prex Eucharistica II</p>
-        ${prefacioProprio('Præfatio propria', 'Quamvis præfatione propria instructa sit, Prex eucharistica hæc adhiberi potest etiam cum aliis præfationibus, cum iis præsertim quæ mysterium salutis compendiose repræsentant, v. gr. cum præfationibus communibus.', `
+        ${prefacioProprio('Præfatio propria', 'Embora tenha prefácio próprio, esta Oração Eucarística pode ser usada também com outros prefácios, sobretudo aqueles que de maneira sucinta apresentem o mistério da salvação, por exemplo, os prefácios comuns.', `
             ${texto(`${ini('Vere')} dignum et iustum est, æquum et salutáre, nos tibi, sancte Pater, semper et ubíque grátias ágere per Fílium dilectiónis tuæ Iesum Christum, Verbum tuum per quod cuncta fecísti: quem misísti nobis Salvatórem et Redemptórem, incarnátum de Spíritu Sancto et ex Vírgine natum.`)}
             ${texto('Qui voluntátem tuam adímplens et pópulum tibi sanctum acquírens exténdit manus cum paterétur, ut mortem sólveret et resurrectiónem manifestáret.')}
             ${texto('Et ídeo cum Angelis et ómnibus Sanctis glóriam tuam prædicámus, una voce dicéntes:')}
             ${texto('Sanctus, Sanctus, Sanctus Dóminus Deus Sábaoth. Pleni sunt cæli et terra glória tua. Hosánna in excélsis. Benedíctus qui venit in nómine Dómini. Hosánna in excélsis.', 'canon-sanctus')}`)}
-        ${rubC('Sacerdos, manibus extensis, dicit:')}
+        ${rubC('O sacerdote, de braços abertos, diz:')}
         <div class="canon-corpo">
             ${filigranaMargem()}
             ${texto(capitular('V', 'ere', ' Sanctus es, Dómine, fons omnis sanctitátis.'), 'canon-oe2-abre')}
         </div>
-        ${rubC('Iungit manus, easque expansas super oblata tenens, dicit:')}
-        ${texto(`${ini('Hæc')} ergo dona, quǽsumus, Spíritus tui rore sanctífica, ${rub('iungit manus et signat semel super panem et calicem simul, dicens:')} ut nobis Corpus et ${cruz} Sanguis fiant Dómini nostri Iesu Christi.`)}
-        ${rubC('Iungit manus.')}
+        ${rubC('Une as mãos e, estendendo-as sobre as oferendas, diz:')}
+        ${texto(`${ini('Hæc')} ergo dona, quǽsumus, Spíritus tui rore sanctífica, ${rub('une as mãos e traça o sinal da cruz, ao mesmo tempo sobre o pão e o cálice, dizendo:')} ut nobis Corpus et ${cruz} Sanguis fiant Dómini nostri Iesu Christi.`)}
+        ${rubC('Une as mãos.')}
 
-        ${rubC('In formulis quæ sequuntur, verba Domini proferantur distincte et aperte, prouti natura eorundem verborum requirit.')}
+        ${rubC('O relato da instituição da Eucaristia seja proferido de modo claro e audível, como requer a sua natureza.')}
         ${sacra(`
-            ${texto(`${ini('Qui')} cum Passióni voluntárie traderétur, ${rub('accipit panem, eumque parum elevatum super altare tenens, prosequitur:')} accépit panem et grátias agens fregit, dedítque discípulis suis, dicens:`)}
-            ${rubC('parum se inclinat')}
+            ${texto(`${ini('Qui')} cum Passióni voluntárie traderétur, ${rub('toma o pão e, mantendo-o um pouco elevado acima do altar, prossegue:')} accépit panem et grátias agens fregit, dedítque discípulis suis, dicens:`)}
+            ${rubC('inclina-se levemente')}
             ${consagracao('Accípite et manducáte ex hoc omnes:', ['HOC EST ENIM CORPUS MEUM,', 'QUOD PRO VOBIS TRADÉTUR.'])}
-            ${rubC('Hostiam consecratam ostendit populo, reponit super patenam, et genuflexus adorat.')}
+            ${rubC('Mostra ao povo a hóstia consagrada, coloca-a na patena e genuflete em adoração.')}
             <p class="sa-divisa" aria-hidden="true"></p>
-            ${rubC('Postea prosequitur:')}
-            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('accipit calicem, eumque parum elevatum super altare tenens, prosequitur:')} accípiens et cálicem íterum tibi grátias agens dedit discípulis suis, dicens:`)}
-            ${rubC('parum se inclinat')}
+            ${rubC('Então prossegue:')}
+            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('toma o cálice nas mãos e, mantendo-o um pouco elevado acima do altar, prossegue:')} accípiens et cálicem íterum tibi grátias agens dedit discípulis suis, dicens:`)}
+            ${rubC('inclina-se levemente')}
             ${consagracao('Accípite et bíbite ex eo omnes:', ['HIC EST ENIM CALIX SÁNGUINIS MEI', 'NOVI ET ÆTÉRNI TESTAMÉNTI,', 'QUI PRO VOBIS ET PRO MULTIS EFFUNDÉTUR', 'IN REMISSIÓNEM PECCATÓRUM.'], 'Hoc fácite in meam commemoratiónem.')}
-            ${rubC('Calicem ostendit populo, deponit super corporale, et genuflexus adorat.')}`)}
+            ${rubC('Mostra o cálice ao povo, coloca-o sobre o corporal e genuflete em adoração.')}`)}
 
-        ${rubC('Deinde dicit:')}
+        ${rubC('Em seguida, diz:')}
         ${misterio('Mystérium fídei.')}
-        ${rubC('Et populus prosequitur, acclamans:', 'canon-rubrica-fim')}
+        ${rubC('E o povo prossegue, aclamando:', 'canon-rubrica-fim')}
         ${aclamacao('Mortem tuam annuntiámus, Dómine, et tuam resurrectiónem confitémur, donec vénias.')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${aclamacao('Quotiescúmque manducámus panem hunc et cálicem bíbimus, mortem tuam annuntiámus, Dómine, donec vénias.')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${aclamacao('Salvátor mundi, salva nos, qui per crucem et resurrectiónem tuam liberásti nos.')}
 
-        ${rubC('Deinde sacerdos, extensis manibus, dicit:')}
+        ${rubC('O sacerdote, de braços abertos, diz:')}
         ${texto(`${ini('Mémores')} ígitur mortis et resurrectiónis eius, tibi, Dómine, panem vitæ et cálicem salútis offérimus, grátias agéntes quia nos dignos habuísti astáre coram te et tibi ministráre.`)}
         ${texto(`${ini('Et')} súpplices deprecámur ut Córporis et Sánguinis Christi partícipes a Spíritu Sancto congregémur in unum.`)}
         ${texto(`${ini('Recordáre')}, Dómine, Ecclésiæ tuæ toto orbe diffúsæ, ut eam in caritáte perfícias una cum Papa nostro ${N} et Epíscopo nostro ${N} et univérso clero.`)}
@@ -760,13 +772,13 @@ function oe2La() {
             ${texto(`Meménto fámuli tui ${par('fámulæ tuæ')} ${N}, quem ${par('quam')} ${par('hódie')} ad te ex hoc mundo vocásti. Concéde, ut, qui ${par('quæ')} complantátus ${par('complantáta')} fuit similitúdini mortis Fílii tui, simul fiat et resurrectiónis ipsíus.`)}
         </details>
         ${texto(`${ini('Meménto')} étiam fratrum nostrórum, qui in spe resurrectiónis dormiérunt, omniúmque in tua miseratióne defunctórum, et eos in lumen vultus tui admítte.`)}
-        ${texto(`${ini('Omnium')} nostrum, quǽsumus, miserére, ut cum beáta Dei Genetríce Vírgine María, beáto Ioseph, eius Sponso, beátis Apóstolis et ómnibus Sanctis, qui tibi a sǽculo placuérunt, ætérnæ vitæ mereámur esse consórtes, et te laudémus et glorificémus ${rub('iungit manus')} per Fílium tuum Iesum Christum.`)}
+        ${texto(`${ini('Omnium')} nostrum, quǽsumus, miserére, ut cum beáta Dei Genetríce Vírgine María, beáto Ioseph, eius Sponso, beátis Apóstolis et ómnibus Sanctis, qui tibi a sǽculo placuérunt, ætérnæ vitæ mereámur esse consórtes, et te laudémus et glorificémus ${rub('une as mãos')} per Fílium tuum Iesum Christum.`)}
 
-        ${rubC('Accipit patenam cum hostia et calicem, et utrumque elevans, dicit:')}
+        ${rubC('Ergue a patena com a hóstia e o cálice, dizendo:')}
         ${doxologia('PER IPSUM, ET CUM IPSO, ET IN IPSO,', ['est tibi Deo Patri omnipoténti,', 'in unitáte Spíritus Sancti,', 'omnis honor et glória', 'per ómnia sǽcula sæculórum.'], ['Omnis honor', 'et glória'])}
-        ${rubC('Populus acclamat:', 'canon-rubrica-fim')}
+        ${rubC('O povo aclama:', 'canon-rubrica-fim')}
         ${aclamacao('Amen.')}
-        ${rubC('Deinde sequitur ritus communionis.')}
+        ${rubC('Segue-se o Rito da Comunhão.')}
         <p class="reclamante" aria-hidden="true">Præcéptis</p>`);
 }
 
@@ -836,55 +848,55 @@ function oe3Pt() {
 function oe3La() {
     return silabar(`
         <p class="canon-sub">Prex Eucharistica III</p>
-        ${rubC('Sequitur Præfatio iuxta rubricas proferenda, quæ concluditur:')}
+        ${rubC('Segue-se, conforme as rubricas, o prefácio, com a conclusão:')}
         ${texto('Sanctus, Sanctus, Sanctus Dóminus Deus Sábaoth. Pleni sunt cæli et terra glória tua. Hosánna in excélsis. Benedíctus qui venit in nómine Dómini. Hosánna in excélsis.', 'canon-sanctus')}
-        ${rubC('Sacerdos, manibus extensis, dicit:')}
+        ${rubC('O sacerdote, de braços abertos, diz:')}
         <div class="canon-corpo">
             ${filigranaMargem()}
             ${texto(capitular('V', 'ere', ' Sanctus es, Dómine, et mérito te laudat omnis a te cóndita creatúra, quia per Fílium tuum, Dóminum nostrum Iesum Christum, Spíritus Sancti operánte virtúte, vivíficas et sanctíficas univérsa, et pópulum tibi congregáre non désinis, ut a solis ortu usque ad occásum oblátio munda offerátur nómini tuo.'))}
         </div>
-        ${rubC('Iungit manus, easque expansas super oblata tenens, dicit:')}
-        ${texto(`${ini('Súpplices')} ergo te, Dómine, deprecámur, ut hæc múnera, quæ tibi sacránda detúlimus, eódem Spíritu sanctificáre dignéris, ${rub('iungit manus et signat semel super panem et calicem simul, dicens:')} ut Corpus et ${cruz} Sanguis fiant Fílii tui Dómini nostri Iesu Christi, ${rub('iungit manus')} cuius mandáto hæc mystéria celebrámus.`)}
+        ${rubC('Une as mãos e, estendendo-as sobre as oferendas, diz:')}
+        ${texto(`${ini('Súpplices')} ergo te, Dómine, deprecámur, ut hæc múnera, quæ tibi sacránda detúlimus, eódem Spíritu sanctificáre dignéris, ${rub('une as mãos e traça o sinal da cruz, ao mesmo tempo sobre o pão e o cálice, dizendo:')} ut Corpus et ${cruz} Sanguis fiant Fílii tui Dómini nostri Iesu Christi, ${rub('une as mãos')} cuius mandáto hæc mystéria celebrámus.`)}
 
-        ${rubC('In formulis quæ sequuntur, verba Domini proferantur distincte et aperte, prouti natura eorundem verborum requirit.')}
+        ${rubC('O relato da instituição da Eucaristia seja proferido de modo claro e audível, como requer a sua natureza.')}
         ${sacra(`
-            ${texto(`${ini('Ipse')} enim in qua nocte tradebátur ${rub('accipit panem, eumque parum elevatum super altare tenens, prosequitur:')} accépit panem et tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
-            ${rubC('parum se inclinat')}
+            ${texto(`${ini('Ipse')} enim in qua nocte tradebátur ${rub('toma o pão e, mantendo-o um pouco elevado acima do altar, prossegue:')} accépit panem et tibi grátias agens benedíxit, fregit, dedítque discípulis suis, dicens:`)}
+            ${rubC('inclina-se levemente')}
             ${consagracao('Accípite et manducáte ex hoc omnes:', ['HOC EST ENIM CORPUS MEUM,', 'QUOD PRO VOBIS TRADÉTUR.'])}
-            ${rubC('Hostiam consecratam ostendit populo, reponit super patenam, et genuflexus adorat.')}
+            ${rubC('Mostra ao povo a hóstia consagrada, coloca-a na patena e genuflete em adoração.')}
             <p class="sa-divisa" aria-hidden="true"></p>
-            ${rubC('Postea prosequitur:')}
-            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('accipit calicem, eumque parum elevatum super altare tenens, prosequitur:')} accípiens cálicem, et tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
-            ${rubC('parum se inclinat')}
+            ${rubC('Então prossegue:')}
+            ${texto(`${ini('Símili')} modo, postquam cenátum est, ${rub('toma o cálice nas mãos e, mantendo-o um pouco elevado acima do altar, prossegue:')} accípiens cálicem, et tibi grátias agens benedíxit, dedítque discípulis suis, dicens:`)}
+            ${rubC('inclina-se levemente')}
             ${consagracao('Accípite et bíbite ex eo omnes:', ['HIC EST ENIM CALIX SÁNGUINIS MEI', 'NOVI ET ÆTÉRNI TESTAMÉNTI,', 'QUI PRO VOBIS ET PRO MULTIS EFFUNDÉTUR', 'IN REMISSIÓNEM PECCATÓRUM.'], 'Hoc fácite in meam commemoratiónem.')}
-            ${rubC('Calicem ostendit populo, deponit super corporale, et genuflexus adorat.')}`)}
+            ${rubC('Mostra o cálice ao povo, coloca-o sobre o corporal e genuflete em adoração.')}`)}
 
-        ${rubC('Deinde dicit:')}
+        ${rubC('Em seguida, diz:')}
         ${misterio('Mystérium fídei.')}
-        ${rubC('Et populus prosequitur, acclamans:', 'canon-rubrica-fim')}
+        ${rubC('E o povo prossegue, aclamando:', 'canon-rubrica-fim')}
         ${aclamacao('Mortem tuam annuntiámus, Dómine, et tuam resurrectiónem confitémur, donec vénias.')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${aclamacao('Quotiescúmque manducámus panem hunc et cálicem bíbimus, mortem tuam annuntiámus, Dómine, donec vénias.')}
-        ${rubC('Vel:', 'canon-ou')}
+        ${rubC('Ou:', 'canon-ou')}
         ${aclamacao('Salvátor mundi, salva nos, qui per crucem et resurrectiónem tuam liberásti nos.')}
-        ${rubC('Deinde sacerdos, extensis manibus, dicit:')}
+        ${rubC('O sacerdote, de braços abertos, diz:')}
         ${texto(`${ini('Mémores')} ígitur, Dómine, eiúsdem Fílii tui salutíferæ passiónis necnon mirábilis resurrectiónis et ascensiónis in cælum, sed et præstolántes álterum eius advéntum, offérimus tibi, grátias referéntes, hoc sacrifícium vivum et sanctum.`)}
         ${texto(`${ini('Réspice')}, quǽsumus, in oblatiónem Ecclésiæ tuæ et, agnóscens Hóstiam, cuius voluísti immolatióne placári, concéde, ut qui Córpore et Sánguine Fílii tui refícimur, Spíritu eius Sancto repléti, unum corpus et unus spíritus inveniámur in Christo.`)}
-        ${texto(`${ini('Ipse')} nos tibi perfíciat munus ætérnum, ut cum eléctis tuis hereditátem cónsequi valeámus, in primis cum beatíssima Vírgine, Dei Genetríce, María, cum beáto Ioseph, eius Sponso, cum beátis Apóstolis tuis et gloriósis Martýribus ${par(`cum Sancto ${N}: ${rub('Sancto diei vel patrono')}`)} et ómnibus Sanctis, quorum intercessióne perpétuo apud te confídimus adiuvári.`)}
+        ${texto(`${ini('Ipse')} nos tibi perfíciat munus ætérnum, ut cum eléctis tuis hereditátem cónsequi valeámus, in primis cum beatíssima Vírgine, Dei Genetríce, María, cum beáto Ioseph, eius Sponso, cum beátis Apóstolis tuis et gloriósis Martýribus ${par(`cum Sancto ${N}: ${rub('Santo do dia ou padroeiro')}`)} et ómnibus Sanctis, quorum intercessióne perpétuo apud te confídimus adiuvári.`)}
         ${texto(`${ini('Hæc')} Hóstia nostræ reconciliatiónis profíciat, quǽsumus, Dómine, ad totíus mundi pacem atque salútem. Ecclésiam tuam, peregrinántem in terra, in fide et caritáte firmáre dignéris cum fámulo tuo Papa nostro ${N} et Epíscopo nostro ${N}, cum episcopáli órdine et univérso clero et omni pópulo acquisitiónis tuæ.`)}
         ${texto(`${ini('Votis')} huius famíliæ, quam tibi astáre voluísti, adésto propítius. Omnes fílios tuos ubíque dispérsos tibi, clemens Pater, miserátus coniúnge.`)}
-        ${texto(`${ini('Fratres')} nostros defúnctos et omnes qui, tibi placéntes, ex hoc sǽculo transiérunt, in regnum tuum benígnus admítte, ubi fore sperámus, ut simul glória tua perénniter satiémur, ${rub('iungit manus')} per Christum Dóminum nostrum, per quem mundo bona cuncta largíris.`)}
+        ${texto(`${ini('Fratres')} nostros defúnctos et omnes qui, tibi placéntes, ex hoc sǽculo transiérunt, in regnum tuum benígnus admítte, ubi fore sperámus, ut simul glória tua perénniter satiémur, ${rub('une as mãos')} per Christum Dóminum nostrum, per quem mundo bona cuncta largíris.`)}
         <details class="canon-outras">
             <summary>In Missis pro defunctis dici potest</summary>
             ${texto(`Meménto fámuli tui ${par('fámulæ tuæ')} ${N}, quem ${par('quam')} ${par('hódie')} ad te ex hoc mundo vocásti. Concéde, ut, qui ${par('quæ')} complantátus ${par('complantáta')} fuit similitúdini mortis Fílii tui, simul fiat et resurrectiónis ipsíus, quando mórtuos suscitábit in carne de terra et corpus humilitátis nostræ configurábit córpori claritátis suæ.`)}
-            ${texto(`Sed et fratres nostros defúnctos, et omnes qui, tibi placéntes, ex hoc sǽculo transiérunt, in regnum tuum benígnus admítte, ubi fore sperámus, ut simul glória tua perénniter satiémur, quando omnem lácrimam abstérges ab óculis nostris, quia te, sícuti es, Deum nostrum vidéntes, tibi símiles érimus cuncta per sǽcula, et te sine fine laudábimus, ${rub('iungit manus')} per Christum Dóminum nostrum, per quem mundo bona cuncta largíris.`)}
+            ${texto(`Sed et fratres nostros defúnctos, et omnes qui, tibi placéntes, ex hoc sǽculo transiérunt, in regnum tuum benígnus admítte, ubi fore sperámus, ut simul glória tua perénniter satiémur, quando omnem lácrimam abstérges ab óculis nostris, quia te, sícuti es, Deum nostrum vidéntes, tibi símiles érimus cuncta per sǽcula, et te sine fine laudábimus, ${rub('une as mãos')} per Christum Dóminum nostrum, per quem mundo bona cuncta largíris.`)}
         </details>
 
-        ${rubC('Accipit patenam cum hostia et calicem, et utrumque elevans, dicit:')}
+        ${rubC('Ergue a patena com a hóstia e o cálice, dizendo:')}
         ${doxologia('PER IPSUM, ET CUM IPSO, ET IN IPSO,', ['est tibi Deo Patri omnipoténti,', 'in unitáte Spíritus Sancti,', 'omnis honor et glória', 'per ómnia sǽcula sæculórum.'], ['Omnis honor', 'et glória'])}
-        ${rubC('Populus acclamat:', 'canon-rubrica-fim')}
+        ${rubC('O povo aclama:', 'canon-rubrica-fim')}
         ${aclamacao('Amen.')}
-        ${rubC('Deinde sequitur ritus communionis.')}
+        ${rubC('Segue-se o Rito da Comunhão.')}
         <p class="reclamante" aria-hidden="true">Præcéptis</p>`);
 }
 

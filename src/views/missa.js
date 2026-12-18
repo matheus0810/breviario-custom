@@ -487,61 +487,61 @@ function latino(html) {
     return pronto.replace(/<!--g(\d+)-->/g, (_, n) => guardados[n]);
 }
 
-const notaVernacula = () => rubrica('Textus diei lingua lusitana tantum præbetur.', 'nota-vernacula');
+const notaVernacula = () => rubrica('Texto do dia somente em português.', 'nota-vernacula');
 
 function ritosIniciaisLa(l, { domingo, regra, antifonaEntrada }) {
     const gloriaLa = `
-        ${rubricaN(8, 'Deinde, quando præscribitur, cantatur vel dicitur hymnus:')}
+        ${rubricaN(8, 'Quando for prescrito, canta-se ou recita-se em seguida o hino:')}
         ${emLinhas(GLORIA_LA, true)}`;
     return `
         <div class="divisao"><span>Ritus initiales</span></div>
 
-        ${rubricaN(1, 'Populo congregato, sacerdos cum ministris ad altare accedit, dum cantus ad introitum peragitur.', 'abre')}
+        ${rubricaN(1, 'Reunido o povo, o sacerdote dirige-se com os ministros ao altar, enquanto se executa o canto de entrada.', 'abre')}
         ${antifonaEntrada ? `${notaVernacula()}${guarda(antifonaEntrada)}` : ''}
-        ${rubrica('Cum ad altare pervenerit, facta cum ministris profunda inclinatione, osculo altare veneratur et, pro opportunitate, crucem et altare incensat. Postea cum ministris sedem petit.')}
+        ${rubrica('Chegando ao altar, faz com os ministros uma profunda inclinação, beija o altar em sinal de veneração e, se for oportuno, incensa a cruz e o altar. Depois se dirige com os ministros à cadeira.')}
 
         ${secao('Salutatio', 'Saudação', `
-            ${rubrica('Cantu ad introitum absoluto, sacerdos et fideles, stantes, signant se signo crucis, dum sacerdos, ad populum conversus, dicit:')}
+            ${rubrica('Terminado o canto de entrada, o sacerdote e os fiéis, todos de pé, fazem o sinal da cruz, enquanto o sacerdote, voltado para o povo, diz:')}
             ${fala('P', 'In nómine Patris, et Fílii, et Spíritus Sancti.', SINAL_CRUZ)}
-            ${rubrica('Populus respondet:')}
+            ${rubrica('O povo responde:')}
             ${fala('R', 'Amen.')}
-            ${rubricaN(2, 'Deinde sacerdos, manus extendens, populum salutat, dicens:')}
+            ${rubricaN(2, 'Em seguida, o sacerdote, abrindo os braços, saúda o povo com uma das seguintes fórmulas:')}
             ${formula('a', '', 'Grátia Dómini nostri Iesu Christi, et cáritas Dei, et communicátio Sancti Spíritus sit cum ómnibus vobis.')}
-            ${rubrica('Vel:', 'ou')}
+            ${rubrica('Ou:', 'ou')}
             ${formula('b', '', 'Grátia vobis et pax a Deo Patre nostro et Dómino Iesu Christo.')}
-            ${rubrica('Vel:', 'ou')}
+            ${rubrica('Ou:', 'ou')}
             ${formula('c', '', 'Dóminus vobíscum.')}
-            ${rubrica('Populus respondet:')}
+            ${rubrica('O povo responde:')}
             ${fala('R', 'Et cum spíritu tuo.')}
             <div class="nota-bispo">
-                ${rubrica('Episcopus, loco <span class="negro">Dóminus vobíscum</span>, in hac prima salutatione dicit:')}
+                ${rubrica('O Bispo, em lugar de <span class="negro">Dóminus vobíscum</span>, nesta primeira saudação diz:')}
                 ${fala('P', 'Pax vobis.')}
             </div>
-            ${rubricaN(3, 'Sacerdos, vel diaconus vel alius minister, potest brevissimis verbis introducere fideles in Missam diei.')}`)}
+            ${rubricaN(3, 'O sacerdote, o diácono ou outro ministro poderá, com brevíssimas palavras, introduzir os fiéis na Missa do dia.')}`)}
 
         ${secao('Actus pænitentialis', 'Ato Penitencial', `
-            ${domingo ? rubrica('* Die dominica, præsertim tempore paschali, loco consueti actus pænitentialis, quandoque fieri potest benedictio et aspersio aquæ in memoriam baptismi.', 'nota-rodape') : ''}
-            ${rubricaN(4, 'Deinde sequitur actus pænitentialis ad quem sacerdos fideles invitat, dicens:')}
+            ${domingo ? rubrica('* Aos domingos, especialmente no tempo pascal, no lugar do Ato Penitencial habitual pode-se fazer a bênção e a aspersão da água em memória do Batismo.', 'nota-rodape') : ''}
+            ${rubricaN(4, 'Segue-se o ato penitencial, para o qual o sacerdote convida os fiéis, dizendo:')}
             ${fala('P', CONVITE_LA)}
-            ${rubrica('Fit brevis pausa silentii. Postea omnes simul formulam confessionis generalis perficiunt:')}
+            ${rubrica('Faz-se breve silêncio. Depois, todos juntos fazem a confissão:')}
             <div class="texto confissao">
                 <p>Confíteor Deo omnipoténti et vobis, fratres, quia peccávi nimis cogitatióne, verbo, ópere et omissióne:</p>
-                ${rubrica('et, percutientes sibi pectus, dicunt:', 'interna')}
+                ${rubrica('e, batendo no peito, dizem:', 'interna')}
                 <p>mea culpa, mea culpa, mea máxima culpa.</p>
-                ${rubrica('Deinde prosequuntur:', 'interna')}
+                ${rubrica('E prosseguem:', 'interna')}
                 <p>Ideo precor beátam Maríam semper Vírginem, omnes Angelos et Sanctos, et vos, fratres, oráre pro me ad Dóminum Deum nostrum.</p>
             </div>
-            ${rubrica('Sequitur absolutio sacerdotis:')}
+            ${rubrica('Segue-se a absolvição sacerdotal:')}
             ${fala('P', ABSOLVICAO_LA)}
-            ${rubrica('Populus respondet:')}
+            ${rubrica('O povo responde:')}
             ${fala('R', 'Amen.')}
 
             <details class="anexo outras-formulas">
-                <summary>Aliæ formulæ</summary>
+                <summary>Outras fórmulas</summary>
                 <div class="anexo-corpo">
-                    ${rubricaN(5, 'Sacerdos fideles invitat ad actum pænitentialem:')}
+                    ${rubricaN(5, 'O sacerdote convida os fiéis ao ato penitencial:')}
                     ${fala('P', CONVITE_LA)}
-                    ${rubrica('Fit brevis pausa silentii. Postea sacerdos dicit:')}
+                    ${rubrica('Após um momento de silêncio, o sacerdote diz:')}
                     ${fala('P', 'Miserére nostri, Dómine.')}
                     ${fala('R', 'Quia peccávimus tibi.')}
                     ${fala('P', 'Osténde nobis, Dómine, misericórdiam tuam.')}
@@ -549,9 +549,9 @@ function ritosIniciaisLa(l, { domingo, regra, antifonaEntrada }) {
                     ${fala('P', ABSOLVICAO_LA)}
                     ${fala('R', 'Amen.')}
 
-                    ${rubricaN(6, 'Sacerdos fideles invitat ad actum pænitentialem:')}
+                    ${rubricaN(6, 'O sacerdote convida os fiéis ao ato penitencial:')}
                     ${fala('P', CONVITE_LA)}
-                    ${rubrica('Fit brevis pausa silentii. Postea sacerdos, vel diaconus vel alius minister, sequentes, vel alias, invocationes cum <span class="negro">Kýrie, eléison</span> profert:')}
+                    ${rubrica('Após um momento de silêncio, o sacerdote, o diácono ou outro ministro propõe as seguintes invocações ou outras semelhantes com <span class="negro">Kýrie, eléison</span>:')}
                     ${fala('P', 'Qui missus es sanáre contrítos corde: Kýrie, eléison.')}
                     ${fala('R', 'Kýrie, eléison.')}
                     ${fala('P', 'Qui peccatóres vocáre venísti: Christe, eléison.')}
@@ -564,7 +564,7 @@ function ritosIniciaisLa(l, { domingo, regra, antifonaEntrada }) {
             </details>`)}
 
         ${secao('Kyrie', 'Kýrie', `
-            ${rubricaN(7, 'Sequuntur invocationes <span class="negro">Kýrie, eléison</span>, nisi iam præcesserint in aliqua formula actus pænitentialis.')}
+            ${rubricaN(7, 'Seguem-se as invocações <span class="negro">Kýrie, eléison</span>, caso já não tenham ocorrido no ato penitencial.')}
             ${fala('P', 'Kýrie, eléison.')}${fala('R', 'Kýrie, eléison.')}
             ${fala('P', 'Christe, eléison.')}${fala('R', 'Christe, eléison.')}
             ${fala('P', 'Kýrie, eléison.')}${fala('R', 'Kýrie, eléison.')}`)}
@@ -573,22 +573,22 @@ function ritosIniciaisLa(l, { domingo, regra, antifonaEntrada }) {
         ? `${guardaNota(regra.motivo && escapar(regra.motivo))}${gloriaLa}`
         : `${guardaNota(regra.motivo && escapar(regra.motivo))}
             <details class="anexo outras-formulas">
-                <summary>Hymnus Glória in excélsis</summary>
+                <summary>Hino Glória in excélsis</summary>
                 <div class="anexo-corpo">${gloriaLa}</div>
             </details>`)}
 
-        ${rubricaN(9, 'Quo hymno expleto, sacerdos, manibus iunctis, dicit:')}
+        ${rubricaN(9, 'Terminado o hino, de mãos unidas, o sacerdote diz:')}
         ${fala('P', 'Orémus.')}
-        ${rubrica('Et omnes una cum sacerdote per aliquod temporis spatium in silentio orant. Tunc sacerdos, manibus extensis, dicit orationem collectam;')}
+        ${rubrica('E todos oram com o sacerdote, por algum tempo, em silêncio. Então o sacerdote, de braços abertos, profere a oração Coleta;')}
         ${l.dia ? `${notaVernacula()}${guarda(oracao('Collecta', 'Oração do Dia', l.dia, { amem: false }))}` : ''}
-        ${rubrica('qua expleta, populus acclamat:')}
+        ${rubrica('ao terminar, o povo aclama:')}
         ${fala('R', 'Amen.')}`;
 }
 
 const fimDaLeituraLa = () => `
-        ${rubrica('Ad finem lectionis significandam, lector acclamat:')}
+        ${rubrica('Para indicar o fim da leitura, o leitor aclama:')}
         ${fala('L', 'Verbum Dómini.')}
-        ${rubrica('Omnes respondent:')}
+        ${rubrica('Todos respondem:')}
         ${fala('R', 'Deo grátias.')}`;
 
 function liturgiaDaPalavraLa(l, ordinario = false) {
@@ -597,50 +597,50 @@ function liturgiaDaPalavraLa(l, ordinario = false) {
     const temLeituras = !ordinario && (l.primeiraLeitura || ev);
     return `
         <div class="divisao"><span>Liturgia verbi</span></div>
-        ${temLeituras ? rubrica('Lectiones diei lingua lusitana tantum præbentur.', 'nota-vernacula') : ''}
+        ${temLeituras ? rubrica('Leituras do dia somente em português.', 'nota-vernacula') : ''}
 
-        ${rubricaN(10, 'Deinde lector ad ambonem pergit, et legit primam lectionem, quam omnes sedentes auscultant.', 'abre')}
+        ${rubricaN(10, 'O leitor dirige-se ao ambão e proclama a primeira leitura, que todos ouvem sentados.', 'abre')}
         ${guarda(leitura('Lectio prima', 'Primeira Leitura', l.primeiraLeitura, { conclusao: false }))}
         ${fimDaLeituraLa()}
 
-        ${rubricaN(11, 'Psalmista, seu cantor, psalmum cantat vel dicit, populo responsum proferente.', 'abre')}
+        ${rubricaN(11, 'O salmista ou o cantor canta ou recita o salmo, e o povo, o refrão.', 'abre')}
         ${guarda(salmo(l.salmo))}
 
         ${temSegunda ? `
-        ${rubricaN(12, 'Postea, si habenda sit secunda lectio, lector eam ex ambone legit, ut supra.', 'abre')}
+        ${rubricaN(12, 'Se houver uma segunda leitura, o leitor a proclama do ambão, como descrito acima.', 'abre')}
         ${guarda(leitura('Lectio altera', 'Segunda Leitura', l.segundaLeitura, { conclusao: false }))}
         ${fimDaLeituraLa()}` : ''}
 
         ${secao('Acclamatio ante Evangelium', 'Aclamação ao Evangelho', `
             ${ordinario ? '' : guardaNota(escapar(notaAclamacao(l.liturgia)))}
-            ${rubricaN(13, 'Sequitur Allelúia, vel alter cantus a rubricis statutus, prouti tempus liturgicum postulat.')}`)}
+            ${rubricaN(13, 'Segue-se o Aleluia ou outro canto estabelecido pelas rubricas, conforme o tempo litúrgico exige.')}`)}
 
-        ${rubricaN(14, 'Interim sacerdos incensum, si adhibetur, imponit. Postea diaconus, Evangelium prolaturus, ante sacerdotem profunde inclinatus, benedictionem petit, submissa voce dicens:', 'abre')}
+        ${rubricaN(14, 'Enquanto isso, o sacerdote, quando se usa incenso, coloca-o no turíbulo. O diácono, que vai proclamar o Evangelho, inclinando-se profundamente diante do sacerdote, pede a bênção em voz baixa:', 'abre')}
         ${emSilencio('D', 'Iube, domne, benedícere.')}
-        ${rubrica('Sacerdos submissa voce dicit:')}
+        ${rubrica('O sacerdote diz em voz baixa:')}
         ${emSilencio('P', 'Dóminus sit in corde tuo et in lábiis tuis: ut digne et competénter annúnties Evangélium suum: in nómine Patris, et Fílii, <span class="r">✠</span> et Spíritus Sancti.')}
-        ${rubrica('Diaconus signat se signo crucis et respondet:')}
+        ${rubrica('O diácono faz o sinal da cruz e responde:')}
         ${fala('D', 'Amen.')}
-        ${rubrica('Si vero non adest diaconus, sacerdos ante altare inclinatus secreto dicit:')}
+        ${rubrica('Se não houver diácono, o sacerdote, inclinado diante do altar, reza em silêncio:')}
         ${emSilencio('P', 'Munda cor meum ac lábia mea, omnípotens Deus, ut sanctum Evangélium tuum digne váleam nuntiáre.')}
 
-        ${rubricaN(15, 'Postea diaconus, vel sacerdos, ad ambonem pergit, ministris pro opportunitate cum incenso et cereis eum comitantibus, et dicit:', 'abre')}
+        ${rubricaN(15, 'O diácono ou o sacerdote dirige-se ao ambão, acompanhado, se for oportuno, pelos ministros com o incenso e velas, e diz:', 'abre')}
         ${fala('P', 'Dóminus vobíscum.')}
-        ${rubrica('Populus respondet:')}
+        ${rubrica('O povo responde:')}
         ${fala('R', 'Et cum spíritu tuo.')}
-        ${rubrica('Diaconus, vel sacerdos:')}
+        ${rubrica('O diácono ou o sacerdote diz:')}
         ${fala('P', `Léctio sancti Evangélii secúndum ${escapar(evangelistaLatim(segundoQuem(ev))).replace(/\.$/, '')}.`, SINAL_CRUZ)}
-        ${rubrica('et interim signat librum et seipsum in fronte, ore et pectore.')}
-        ${rubrica('Populus acclamat:')}
+        ${rubrica('E, enquanto isso, faz o sinal da cruz sobre o livro e, depois, sobre si mesmo, na fronte, na boca e no peito.')}
+        ${rubrica('O povo aclama:')}
         ${fala('R', 'Glória tibi, Dómine.')}
-        ${rubrica('Deinde diaconus, vel sacerdos, librum, si incensum adhibetur, thurificat, et Evangelium proclamat.')}
+        ${rubrica('Então o diácono ou o sacerdote, se for o caso, incensa o livro, e proclama o Evangelho.')}
         ${guarda(leitura('Evangelium', 'Evangelho', ev, { evangelho: true, conclusao: false, titulo: false }))}
 
-        ${rubricaN(16, 'Expleto Evangelio, diaconus, vel sacerdos acclamat:')}
+        ${rubricaN(16, 'Terminado o Evangelho, o diácono ou o sacerdote aclama:')}
         ${fala('P', 'Verbum Dómini.')}
-        ${rubrica('Omnes respondent:')}
+        ${rubrica('Todos respondem:')}
         ${fala('R', 'Laus tibi, Christe.')}
-        ${rubrica('Deinde librum osculatur dicens secreto:')}
+        ${rubrica('Depois beija o livro, dizendo em silêncio:')}
         ${emSilencio('P', 'Per evangélica dicta deleántur nostra delícta.')}`;
 }
 
@@ -657,71 +657,71 @@ function evangelistaLatim(nome) {
 function homiliaAteOracaoUniversalLa(l, data, ordinario = false) {
     const regra = ordinario ? { diz: true } : regraDoCredo(l.liturgia, data);
     const corpo = `
-        ${rubricaN(18, 'Homilia expleta, cantatur vel dicitur, quando præscribitur, symbolum seu professio fidei:')}
+        ${rubricaN(18, 'Terminada a homilia, quando prescrito, canta-se ou recita-se o símbolo ou profissão de fé:')}
         ${emLinhas(CREDO_NICENO_LA, true)}
         <details class="anexo outras-formulas">
-            <summary>Symbolum Apostolorum</summary>
+            <summary>Símbolo dos Apóstolos</summary>
             <div class="anexo-corpo">
-                ${rubricaN(19, 'Loco symboli nicæno-constantinopolitani, præsertim tempore Quadragesimæ et tempore paschali, adhiberi potest symbolum baptismale Ecclesiæ Romanæ sic dictum Apostolorum.')}
+                ${rubricaN(19, 'No lugar do símbolo niceno-constantinopolitano, pode-se usar, sobretudo nos tempos da Quaresma e da Páscoa, a profissão de fé batismal da Igreja Romana, o assim chamado símbolo dos Apóstolos:')}
                 ${emLinhas(CREDO_APOSTOLOS_LA, true)}
             </div>
         </details>`;
     return `
         ${secao('Homilia', 'Homilia', `
-            ${rubricaN(17, 'Deinde fit homilia, quæ a sacerdote vel diacono habenda est omnibus diebus dominicis et festis de præcepto; aliis diebus commendatur.')}`)}
+            ${rubricaN(17, 'Em seguida, faz-se a homilia, que compete ao sacerdote ou diácono; ela é obrigatória em todos domingos e festas de preceito e recomendada também nos outros dias.')}`)}
         ${secao('Credo', 'Profissão de Fé', regra.diz
         ? `${guardaNota(regra.motivo && escapar(regra.motivo))}${corpo}`
         : `${guardaNota(regra.motivo && escapar(regra.motivo))}
             <details class="anexo outras-formulas">
-                <summary>Professio fidei</summary>
+                <summary>Profissão de fé</summary>
                 <div class="anexo-corpo">${corpo}</div>
             </details>`)}
         ${secao('Oratio universalis', 'Oração Universal', `
-            ${rubricaN(20, 'Deinde fit oratio universalis, seu oratio fidelium.')}`)}`;
+            ${rubricaN(20, 'Em seguida, faz-se a oração universal ou dos fiéis.')}`)}`;
 }
 
 function preparacaoDasOferendasLa(l) {
     const linhas = (ls) => ls.join('<br>');
     const aclamacao = `
-            ${rubrica('Si vero cantus ad offertorium non peragitur, sacerdoti licet hæc verba elata voce proferre; in fine populus acclamare potest:')}
+            ${rubrica('Se o canto da preparação das oferendas não continuar, o sacerdote poderá recitar em voz alta as palavras acima, e o povo acrescentar a aclamação:')}
             ${fala('R', 'Benedíctus Deus in sǽcula.')}`;
     return `
         <div class="divisao"><span>Liturgia eucharistica</span></div>
 
         ${secao('Præparatio donorum', 'Preparação das Oferendas', `
-            ${rubricaN(21, 'His absolutis, incipit cantus ad offertorium. Interim ministri corporale, purificatorium, calicem, pallam et missale super altare collocant.')}
-            ${rubricaN(22, 'Expedit ut fideles participationem suam oblatione manifestent, afferendo sive panem et vinum ad Eucharistiæ celebrationem, sive alia dona, quibus necessitatibus Ecclesiæ et pauperum subveniatur.')}
+            ${rubricaN(21, 'Inicia-se o canto da preparação das oferendas, enquanto os ministros colocam no altar o corporal, o sanguinho, o cálice, a pala e o Missal.')}
+            ${rubricaN(22, 'Convém que os fiéis expressem sua participação trazendo uma oferenda, seja pão e vinho para a celebração da Eucaristia, seja outro donativo para auxílio da comunidade e dos pobres.')}
 
-            ${rubricaN(23, 'Sacerdos, stans ad altare, accipit patenam cum pane, eamque ambabus manibus aliquantulum elevatam super altare tenet, submissa voce dicens:')}
+            ${rubricaN(23, 'O sacerdote, de pé junto ao altar, recebe a patena com o pão em suas mãos e, levantando-a um pouco sobre o altar, diz em silêncio:')}
             ${emSilencio('P', linhas(['Benedíctus es, Dómine, Deus univérsi,', 'quia de tua largitáte accépimus panem,', 'quem tibi offérimus,', 'fructum terræ et óperis mánuum hóminum:', 'ex quo nobis fiet panis vitæ.']))}
-            ${rubrica('Deinde deponit patenam cum pane super corporale.')}
+            ${rubrica('Em seguida, coloca a patena com o pão sobre o corporal.')}
             ${aclamacao}
 
-            ${rubricaN(24, 'Diaconus, vel sacerdos, infundit vinum et parum aquæ in calicem, dicens secreto:')}
+            ${rubricaN(24, 'O diácono ou o sacerdote coloca o vinho e um pouco d’água no cálice, rezando em silêncio:')}
             ${emSilencio('P', linhas(['Per huius aquæ et vini mystérium', 'eius efficiámur divinitátis consórtes,', 'qui humanitátis nostræ fíeri dignátus est párticeps.']))}
 
-            ${rubricaN(25, 'Postea sacerdos accipit calicem, eumque ambabus manibus aliquantulum elevatum super altare tenet, submissa voce dicens:')}
+            ${rubricaN(25, 'Em seguida, o sacerdote recebe o cálice em suas mãos e, elevando-o um pouco sobre o altar, diz em silêncio:')}
             ${emSilencio('P', linhas(['Benedíctus es, Dómine, Deus univérsi,', 'quia de tua largitáte accépimus vinum,', 'quod tibi offérimus,', 'fructum vitis et óperis mánuum hóminum,', 'ex quo nobis fiet potus spiritális.']))}
-            ${rubrica('Deinde calicem super corporale deponit.')}
+            ${rubrica('Coloca o cálice sobre o corporal.')}
             ${aclamacao}
 
-            ${rubricaN(26, 'Postea sacerdos, profunde inclinatus, dicit secreto:')}
+            ${rubricaN(26, 'Em seguida o sacerdote, profundamente inclinado, reza em silêncio:')}
             ${emSilencio('P', linhas(['In spíritu humilitátis et in ánimo contríto', 'suscipiámur a te, Dómine;', 'et sic fiat sacrifícium nostrum in conspéctu tuo hódie,', 'ut pláceat tibi, Dómine Deus.']))}
 
-            ${rubricaN(27, 'Et, pro opportunitate, incensat oblata, crucem et altare. Postea vero diaconus vel alius minister incensat sacerdotem et populum.')}
+            ${rubricaN(27, 'E, se for oportuno, incensa as oferendas, a cruz e o altar. Depois, o diácono ou outro ministro incensa o sacerdote e o povo.')}
 
-            ${rubricaN(28, 'Deinde sacerdos, stans ad latus altaris, lavat manus, dicens secreto:')}
+            ${rubricaN(28, 'Em seguida, o sacerdote, de pé ao lado do altar, lava as mãos, dizendo em silêncio:')}
             ${emSilencio('P', linhas(['Lava me, Dómine, ab iniquitáte mea,', 'et a peccáto meo munda me.']))}`)}
 
         ${secao('Orate, fratres', 'Convite à Oração', `
-            ${rubricaN(29, 'Stans postea in medio altaris, versus ad populum, extendens et iungens manus, dicit:')}
+            ${rubricaN(29, 'Estando, depois, no meio do altar e voltado para o povo, o sacerdote estende e une as mãos e diz:')}
             ${fala('P', linhas(['Oráte, fratres:', 'ut meum ac vestrum sacrifícium', 'acceptábile fiat apud Deum Patrem omnipoténtem.']))}
-            ${rubrica('Populus surgit et respondet:')}
+            ${rubrica('O povo se levanta e responde:')}
             ${fala('R', linhas(['Suscípiat Dóminus sacrifícium de mánibus tuis', 'ad laudem et glóriam nóminis sui,', 'ad utilitátem quoque nostram', 'totiúsque Ecclésiæ suæ sanctæ.']))}`)}
 
-        ${rubricaN(30, 'Deinde sacerdos, manibus extensis, dicit orationem super oblata;', 'abre')}
+        ${rubricaN(30, 'Em seguida, abrindo os braços, o sacerdote profere a oração sobre as oferendas;', 'abre')}
         ${l.oferendas ? `${notaVernacula()}${guarda(oracao('Super oblata', 'Sobre as Oferendas', l.oferendas, { amem: false }))}` : ''}
-        ${rubrica('qua conclusa, populus acclamat:')}
+        ${rubrica('ao terminar, o povo aclama:')}
         ${fala('R', 'Amen.')}`;
 }
 
@@ -854,7 +854,7 @@ function paginaMissa({ data, liturgia, ordinario = false }) {
                     <label for="lingua-pt"><span class="lingua-marca" aria-hidden="true">✠</span>Português</label>
                     <label for="lingua-la" lang="la"><span class="lingua-marca" aria-hidden="true">✠</span>Latine</label>
                 </div>
-                <p class="lingua-nota so-la">Ordo Missæ em latim (Missale Romanum, 2002). Leituras e orações do dia seguem em português.</p>
+                <p class="lingua-nota so-la">Textos em latim (Missale Romanum, 2002); rubricas, leituras e orações do dia em português.</p>
             </div>
 
             <div class="ordo-lingua so-pt" lang="pt-BR">
