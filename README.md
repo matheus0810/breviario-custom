@@ -10,7 +10,7 @@ duplo como as sacras de altar.
 | Endereço | Conteúdo |
 | --- | --- |
 | `/` | Liturgia diária: antífonas, orações, leituras, salmo e evangelho da Missa |
-| `/missa` | Ordinário da Missa com o próprio do dia (dos Ritos Iniciais à bênção final; com `?ordinario=1`, só o Ordinário, sem leituras nem orações do dia; com o Cânon Romano e as Orações Eucarísticas II e III inteiros, em português ou latim) |
+| `/missa` | Ordinário da Missa com o próprio do dia (dos Ritos Iniciais à bênção final; com `?ordinario=1`, só o Ordinário, sem leituras nem orações do dia; com o Cânon Romano e as Orações Eucarísticas II e III inteiros; a Missa inteira em português ou latim, com as leituras e orações do dia sempre em português) |
 | `/liturgia?hora=…` | Liturgia das Horas: `invitatorio`, `laudes`, `vesperas`, `completas` |
 
 Todas aceitam `?data=AAAA-MM-DD`. No Invitatório, `?salmo=94s|23s|66s|99s`

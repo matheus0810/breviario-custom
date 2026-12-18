@@ -908,8 +908,6 @@ function oracoesEucaristicas({ data, liturgia, domingo, ordinario = false }) {
 
     return `
         <section class="preces" aria-labelledby="titulo-preces">
-            <input type="radio" name="lingua-canon" id="lingua-pt" class="lingua-opcao" value="pt" checked>
-            <input type="radio" name="lingua-canon" id="lingua-la" class="lingua-opcao" value="la">
             <input type="radio" name="prece" id="prece-1" class="lingua-opcao" value="1" checked>
             <input type="radio" name="prece" id="prece-2" class="lingua-opcao" value="2">
             <input type="radio" name="prece" id="prece-3" class="lingua-opcao" value="3">
@@ -986,4 +984,4 @@ function oracoesEucaristicas({ data, liturgia, domingo, ordinario = false }) {
         </section>`;
 }
 
-module.exports = { oracoesEucaristicas, communicantesDoDia, silabarPalavra };
+module.exports = { oracoesEucaristicas, communicantesDoDia, silabarPalavra, silabar };

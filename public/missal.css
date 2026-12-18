@@ -1169,14 +1169,20 @@ label.prece:hover { border-color: var(--rubro); }
 }
 .lingua-alterna label + label { border-left: 1px solid var(--rubro); }
 .lingua-marca { display: none; margin-right: 0.45em; }
-#lingua-pt:checked ~ .preces-menu label[for="lingua-pt"],
-#lingua-la:checked ~ .preces-menu label[for="lingua-la"] { background: var(--rubro); color: #fbf1dc; }
-#lingua-pt:checked ~ .preces-menu label[for="lingua-pt"] .lingua-marca,
-#lingua-la:checked ~ .preces-menu label[for="lingua-la"] .lingua-marca { display: inline; }
-#lingua-pt:focus-visible ~ .preces-menu label[for="lingua-pt"],
-#lingua-la:focus-visible ~ .preces-menu label[for="lingua-la"] { box-shadow: 0 0 0 2px #f3dc95 inset; }
-#lingua-pt:checked ~ .canon .so-la,
-#lingua-la:checked ~ .canon .so-pt { display: none; }
+/* A chave de língua fica no alto da Missa e vale para tudo, do sinal da cruz à bênção. */
+#lingua-pt:checked ~ * label[for="lingua-pt"],
+#lingua-la:checked ~ * label[for="lingua-la"] { background: var(--rubro); color: #fbf1dc; }
+#lingua-pt:checked ~ * label[for="lingua-pt"] .lingua-marca,
+#lingua-la:checked ~ * label[for="lingua-la"] .lingua-marca { display: inline; }
+#lingua-pt:focus-visible ~ * label[for="lingua-pt"],
+#lingua-la:focus-visible ~ * label[for="lingua-la"] { box-shadow: 0 0 0 2px #f3dc95 inset; }
+#lingua-pt:checked ~ .so-la, #lingua-pt:checked ~ * .so-la,
+#lingua-la:checked ~ .so-pt, #lingua-la:checked ~ * .so-pt { display: none; }
+.lingua-topo { text-align: center; margin: 0.4rem 0 1.6rem; }
+.lingua-topo .lingua-alterna { margin-top: 0; background: var(--papel, transparent); }
+.lingua-nota { margin: 0.7rem auto 0; max-width: 32em; font-size: 0.85rem; font-style: italic; color: var(--tinta-suave, #5a4636); }
+.rubrica.nota-vernacula { font-style: italic; }
+@media print { .lingua-topo { display: none !important; } }
 
 /* Gravura de página inteira */
 .gravura-canon {
