@@ -49,14 +49,14 @@ const doxologia = (primeira, resto, [esquerda, direita]) => `
         <div class="sacra-altar sa-doxo">
             <div class="sa-doxo-topo">
                 <p class="sa-letreiro">${esquerda}</p>
-                <figure class="sa-arco sa-nicho"><img src="/static/canon/sacra-calice.webp" width="420" height="578" alt="Cálice de prata dourada e esmalte, Hungria, c. 1450–80" loading="lazy" decoding="async"></figure>
+                <figure class="sa-arco sa-nicho"><img src="/static/canon/sacra-per-ipsum.webp" width="420" height="576" alt="Inicial P de «Per omnia sæcula sæculorum»: um sacerdote celebra a Missa, de mãos erguidas diante do altar; ao lado, um acólito" loading="lazy" decoding="async"></figure>
                 <p class="sa-letreiro">${direita}</p>
             </div>
             <div class="sa-campo">
                 <p class="canon-doxologia"><span class="sa-doxo-abre">${capitularCanon(primeira[0], 'linha')}<span class="sr">${primeira[0]}</span><span class="sa-caps">${primeira.slice(1)}</span></span>${resto.join('<br>')}</p>
             </div>
         </div>
-        <p class="sa-credito">Cálice, Hungria (Budapeste?), c. 1450–80 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
+        <p class="sa-credito">Inicial P de «Per omnia sæcula sæculorum», missal da catedral de Beauvais, c. 1300 — The Cleveland Museum of Art, domínio público (CC0).</p>`;
 const dialogo = (v, r) => `<p class="canon-dialogo"><span class="r">℣.</span> ${v}</p>${aclamacao(r)}`;
 
 /** Cordeiro de Deus: três invocações, a última com «dai-nos a paz». */
